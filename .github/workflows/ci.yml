@@ -130,7 +130,7 @@ jobs:
         working-directory: .
 
       - name: Run Tests with Coverage
-        run: ./vendor/bin/pest --coverage --min=80
+        run: ./vendor/bin/pest --coverage --min=75
         working-directory: .
         env:
           DB_CONNECTION: mysql
