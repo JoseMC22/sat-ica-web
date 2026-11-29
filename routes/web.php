@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\About\AboutPageController;
+use App\Http\Controllers\About\LegalDocumentController;
+use App\Http\Controllers\About\TransparencyItemController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\MediaController;
@@ -11,11 +14,15 @@ use App\Http\Controllers\BannerTrackingController;
 use App\Http\Controllers\TwoFactor\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use App\Http\Middleware\AdvancedRateLimit;
+use App\Models\AboutPage;
+use App\Models\LegalDocument;
+use App\Models\TransparencyItem;
 use App\Services\BannerRotationService;
 use App\Services\OrgChartService;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -39,6 +46,82 @@ Route::get('/', static fn () => view('welcome', [
 Route::get('/organigrama', static fn () => view('org-chart.public', [
     'units' => app(OrgChartService::class)->tree(),
 ]))->name('organigrama.public');
+
+/*
+|--------------------------------------------------------------------------
+| Public "Quiénes Somos" pages (S10)
+|--------------------------------------------------------------------------
+|
+| Server-rendered institutional pages. Every query is gated by the `published`
+| scope, so no draft title, body or file ever reaches a public document, and
+| every filter is a bound parameter taken from the query string (no JS).
+|
+* `/quienes-somos` — the four canonical sections plus the directive team
+|   (published top-level OrgUnit heads: name, position and photo only).
+| * `/transparencia` — the editable disclosure block and the published items.
+| * `/normativa` — published legal documents grouped by type, filterable with
+|   `?type=` (an unknown value falls back to the full listing).
+|
+*/
+Route::get('/quienes-somos', static function () {
+    $pages = AboutPage::query()
+        ->published()
+        ->get()
+        ->keyBy(static fn (AboutPage $page): string => (string) $page->key);
+
+    $heads = [];
+
+    foreach (app(OrgChartService::class)->tree() as $unit) {
+        $headTitle = $unit['head_title'] ?? null;
+
+        if (is_string($headTitle) && $headTitle !== '') {
+            $heads[] = $unit;
+        }
+    }
+
+    return view('about.show', [
+        'pages' => $pages,
+        'heads' => $heads,
+    ]);
+})->name('about.public');
+
+Route::get('/transparencia', static function () {
+    $disclosure = AboutPage::query()
+        ->published()
+        ->where('key', AboutPage::TRANSPARENCY_KEY)
+        ->first();
+
+    return view('about.transparencia', [
+        'disclosure' => $disclosure,
+        'items'      => TransparencyItem::query()
+            ->published()
+            ->orderByDesc('published_at')
+            ->orderBy('title')
+            ->get(),
+    ]);
+})->name('transparencia.public');
+
+Route::get('/normativa', static function (Request $request) {
+    $requested = $request->query('type');
+    $type      = is_string($requested) && array_key_exists($requested, LegalDocument::TYPE_LABELS)
+        ? $requested
+        : null;
+
+    $query = LegalDocument::query()
+        ->published()
+        ->orderByDesc('published_at')
+        ->orderBy('title');
+
+    if ($type !== null) {
+        $query->where('document_type', $type);
+    }
+
+    return view('about.normativa', [
+        'documents'    => $query->get()->groupBy('document_type'),
+        'types'        => LegalDocument::TYPE_LABELS,
+        'selectedType' => $type,
+    ]);
+})->name('normativa.public');
 
 /*
 |--------------------------------------------------------------------------
@@ -133,6 +216,44 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
         Route::get('/org-units/{orgUnit}/edit', [OrgUnitController::class, 'edit'])->name('org-units.edit');
         Route::put('/org-units/{orgUnit}', [OrgUnitController::class, 'update'])->name('org-units.update');
         Route::delete('/org-units/{orgUnit}', [OrgUnitController::class, 'destroy'])->name('org-units.destroy');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Admin panel - "Quiénes Somos" (S10)
+|--------------------------------------------------------------------------
+|
+| Editorial roles only (same guard as the article module): the pages, the
+| normativa and the transparency portal share one module because they are the
+| same institutional-content workflow. Every write is validated by a
+| FormRequest, documents go through SecureFileUpload::uploadDocument() and the
+| models are audited (S2).
+|
+*/
+Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin'])])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(static function (): void {
+        Route::get('/about-pages', [AboutPageController::class, 'index'])->name('about-pages.index');
+        Route::get('/about-pages/create', [AboutPageController::class, 'create'])->name('about-pages.create');
+        Route::post('/about-pages', [AboutPageController::class, 'store'])->name('about-pages.store');
+        Route::get('/about-pages/{aboutPage}/edit', [AboutPageController::class, 'edit'])->name('about-pages.edit');
+        Route::put('/about-pages/{aboutPage}', [AboutPageController::class, 'update'])->name('about-pages.update');
+        Route::delete('/about-pages/{aboutPage}', [AboutPageController::class, 'destroy'])->name('about-pages.destroy');
+
+        Route::get('/legal-documents', [LegalDocumentController::class, 'index'])->name('legal-documents.index');
+        Route::get('/legal-documents/create', [LegalDocumentController::class, 'create'])->name('legal-documents.create');
+        Route::post('/legal-documents', [LegalDocumentController::class, 'store'])->name('legal-documents.store');
+        Route::get('/legal-documents/{legalDocument}/edit', [LegalDocumentController::class, 'edit'])->name('legal-documents.edit');
+        Route::put('/legal-documents/{legalDocument}', [LegalDocumentController::class, 'update'])->name('legal-documents.update');
+        Route::delete('/legal-documents/{legalDocument}', [LegalDocumentController::class, 'destroy'])->name('legal-documents.destroy');
+
+        Route::get('/transparency-items', [TransparencyItemController::class, 'index'])->name('transparency-items.index');
+        Route::get('/transparency-items/create', [TransparencyItemController::class, 'create'])->name('transparency-items.create');
+        Route::post('/transparency-items', [TransparencyItemController::class, 'store'])->name('transparency-items.store');
+        Route::get('/transparency-items/{transparencyItem}/edit', [TransparencyItemController::class, 'edit'])->name('transparency-items.edit');
+        Route::put('/transparency-items/{transparencyItem}', [TransparencyItemController::class, 'update'])->name('transparency-items.update');
+        Route::delete('/transparency-items/{transparencyItem}', [TransparencyItemController::class, 'destroy'])->name('transparency-items.destroy');
     });
 
 /*

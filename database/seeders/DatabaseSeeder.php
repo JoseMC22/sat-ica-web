@@ -23,5 +23,8 @@ class DatabaseSeeder extends Seeder
             'name'  => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Canonical "Quiénes Somos" pages (S10): created once, never overwritten.
+        $this->call(AboutPagesSeeder::class);
     }
 }
