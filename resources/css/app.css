@@ -3,7 +3,134 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+|--------------------------------------------------------------------------
+| SAT Ica — institutional design tokens (S5)
+|--------------------------------------------------------------------------
+|
+| CSS-first Tailwind 4 theme. Everything here is WCAG 2.1 AA oriented:
+|
+| * Colors are oklch(): perceptual lightness maps directly to contrast, so the
+|   brand scale is picked from measured contrast against white, not by eye.
+|   Text tones (ink-700/800, brand-700/800, accent-800) all clear 4.5:1.
+| * Typography is fluid (clamp) so the document never needs a font-size media
+|   query and text stays readable from 320px to 1440px.
+| * Spacing follows an 8pt rhythm: use even steps of the default 4px scale
+|   (2 = 8px, 4 = 16px, 6 = 24px, 8 = 32px, 12 = 48px, 16 = 64px). The two
+|   named tokens below cover the recurring page rhythm.
+|
+| No inline CSS is shipped to the browser: this file is compiled by Vite and
+| served from public/build, which satisfies `style-src 'self' 'nonce-…'`.
+|
+*/
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Institutional blue — primary actions, headings, links. */
+    --color-brand-50: oklch(97.4% 0.015 250);
+    --color-brand-100: oklch(94.2% 0.032 250);
+    --color-brand-200: oklch(88.6% 0.062 250);
+    --color-brand-300: oklch(79.8% 0.096 250);
+    --color-brand-400: oklch(68.5% 0.125 252);
+    --color-brand-500: oklch(56.2% 0.142 254);
+    --color-brand-600: oklch(46.8% 0.136 255);
+    --color-brand-700: oklch(39.5% 0.118 255);
+    --color-brand-800: oklch(32.4% 0.096 255);
+    --color-brand-900: oklch(26.1% 0.075 255);
+    --color-brand-950: oklch(19.5% 0.055 255);
+
+    /* Institutional teal — secondary accent, never the only cue. */
+    --color-accent-50: oklch(97.6% 0.018 195);
+    --color-accent-100: oklch(94.4% 0.038 195);
+    --color-accent-200: oklch(89.2% 0.062 196);
+    --color-accent-300: oklch(81.4% 0.084 197);
+    --color-accent-400: oklch(71.6% 0.093 198);
+    --color-accent-500: oklch(61.2% 0.09 199);
+    --color-accent-600: oklch(51.4% 0.078 199);
+    --color-accent-700: oklch(43.2% 0.062 199);
+    --color-accent-800: oklch(35.6% 0.05 199);
+    --color-accent-900: oklch(29.1% 0.04 199);
+
+    /* Neutral surfaces and text (cool grays, low chroma for legibility). */
+    --color-ink-50: oklch(98.6% 0.002 250);
+    --color-ink-100: oklch(96.4% 0.003 250);
+    --color-ink-200: oklch(92.2% 0.005 250);
+    --color-ink-300: oklch(86.4% 0.007 250);
+    --color-ink-400: oklch(72.1% 0.01 250);
+    --color-ink-500: oklch(57.6% 0.012 250);
+    --color-ink-600: oklch(47.4% 0.013 250);
+    --color-ink-700: oklch(37.8% 0.014 252);
+    --color-ink-800: oklch(28.2% 0.014 252);
+    --color-ink-900: oklch(21.4% 0.014 254);
+    --color-ink-950: oklch(15.6% 0.012 254);
+
+    /* Fluid type scale: clamp(min, preferred, max). */
+    --text-fluid-sm: clamp(0.875rem, 0.82rem + 0.22vw, 1rem);
+    --text-fluid-sm--line-height: 1.55;
+    --text-fluid-base: clamp(1rem, 0.94rem + 0.4vw, 1.125rem);
+    --text-fluid-base--line-height: 1.65;
+    --text-fluid-lead: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+    --text-fluid-lead--line-height: 1.5;
+    --text-fluid-title: clamp(1.5rem, 1.15rem + 1.6vw, 2.25rem);
+    --text-fluid-title--line-height: 1.2;
+    --text-fluid-display: clamp(2rem, 1.35rem + 3vw, 3.5rem);
+    --text-fluid-display--line-height: 1.1;
+    --text-fluid-display--letter-spacing: -0.02em;
+
+    /* 8pt page rhythm helpers. */
+    --spacing-gutter: 1rem;
+    --spacing-section: 3rem;
+}
+
+@layer base {
+    :root {
+        --focus-ring-color: oklch(52% 0.16 255);
+        --focus-ring-width: 3px;
+        --focus-ring-offset: 2px;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        color-scheme: light;
+    }
+
+    /* Smooth scrolling only for people who did not ask for less motion. */
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+    }
+
+    /* One visible focus indicator for every keyboard stop (WCAG 2.4.7/2.4.11). */
+    :focus-visible {
+        outline: var(--focus-ring-width) solid var(--focus-ring-color);
+        outline-offset: var(--focus-ring-offset);
+    }
+
+    /* Alpine's x-cloak: hide pre-initialisation markup without inline CSS. */
+    [x-cloak] {
+        display: none !important;
+    }
+
+    /* Motion guard (WCAG 2.3.3): honour prefers-reduced-motion globally. */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+/*
+| Skip link: keyboard users get "Saltar al contenido principal" as the first
+| tab stop. It stays off-screen until focused, so the visual design is intact.
+*/
+@utility skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:items-center focus:rounded-lg focus:bg-brand-800 focus:px-4 focus:py-3 focus:text-fluid-sm focus:font-semibold focus:text-white focus:shadow-lg;
 }

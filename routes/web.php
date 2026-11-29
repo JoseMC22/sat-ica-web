@@ -10,7 +10,7 @@ use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\RoleMiddleware;
 
-Route::get('/', static fn () => view('welcome'));
+Route::get('/', static fn () => view('welcome'))->name('home');
 
 /*
 |--------------------------------------------------------------------------
