@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\TwoFactor\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use Illuminate\Support\Facades\Route;
+use Spatie\Permission\Middleware\RoleMiddleware;
 
 Route::get('/', function () {
     return view('welcome');
@@ -37,3 +40,23 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/two-factor/challenge', [TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
     Route::post('/two-factor/challenge', [TwoFactorChallengeController::class, 'store'])->name('two-factor.verify');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Admin panel - articles & media (S7)
+|--------------------------------------------------------------------------
+|
+| Authenticated, per-user rate limited (S3) and restricted to the editorial
+| roles. The 2FA requirement applies to the Filament panel only: editors reach
+| this module with a single factor, by design of the approved role matrix.
+|
+*/
+Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin'])])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function (): void {
+        Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
+        Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store');
+
+        Route::post('/media', [MediaController::class, 'store'])->name('media.store');
+    });
