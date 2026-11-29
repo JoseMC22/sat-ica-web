@@ -14,7 +14,7 @@ return [
     | Roles that require 2FA
     |--------------------------------------------------------------------------
     */
-    'force_for_roles' => explode(',', env('2FA_FORCE_ROLES', 'admin,editor,super-admin')),
+    'force_for_roles' => explode(',', env('2FA_FORCE_ROLES', 'admin,super-admin')),
 
     /*
     |--------------------------------------------------------------------------

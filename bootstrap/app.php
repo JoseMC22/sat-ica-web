@@ -5,7 +5,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -17,9 +17,46 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\ContentSecurityPolicy::class,
             \App\Http\Middleware\SecurityHeaders::class,
         ]);
+
+        // Audit resolvers need the real client IP / user agent behind the
+        // reverse proxy of the shared hosting (S2 audit trail).
+        $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'admin.rate' => \App\Http\Middleware\AdminRateLimit::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();
+
+/*
+|--------------------------------------------------------------------------
+| Immutable audit trail
+|--------------------------------------------------------------------------
+|
+| The audit trail is append-only (S1/L3). Any attempt to change or delete an
+| already persisted audit row is silently discarded, whichever audit model
+| class is used to reach the row (App\Models\Audit, bound in config/audit.php,
+| or a raw OwenIt\Auditing\Models\Audit instance).
+|
+*/
+$app->booted(function () use ($app): void {
+    $events = $app->make('events');
+
+    $auditModels = [
+        App\Models\Audit::class,
+        OwenIt\Auditing\Models\Audit::class,
+    ];
+
+    foreach ($auditModels as $auditModel) {
+        $abort = static fn ($model) => $model->exists ? false : null;
+
+        $events->listen("eloquent.saving: {$auditModel}", $abort);
+        $events->listen("eloquent.deleting: {$auditModel}", $abort);
+    }
+});
+
+return $app;
