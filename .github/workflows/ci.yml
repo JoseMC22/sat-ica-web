@@ -1,0 +1,476 @@
+name: CI - Continuous Integration
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  PHP_VERSION: '8.3'
+  NODE_VERSION: '20'
+  COMPOSER_FLAGS: '--no-dev --optimize-autoloader --no-interaction --prefer-dist'
+
+jobs:
+  # ===========================================
+  # LINT & STATIC ANALYSIS
+  # ===========================================
+  lint:
+    name: Lint & Static Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, iconv, json, mbstring, pdo, tokenizer, bcmath, curl, zip, redis, imagick
+          ini-values: memory_limit=512M, max_execution_time=120
+          coverage: none
+          tools: composer:v2, phpstan:latest, pint:latest
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install ${{ env.COMPOSER_FLAGS }}
+        working-directory: .
+
+      - name: Run Pint (Code Style)
+        run: ./vendor/bin/pint --test
+        working-directory: .
+
+      - name: Run PHPStan (Static Analysis)
+        run: ./vendor/bin/phpstan analyse --level=5 --memory-limit=512M
+        working-directory: .
+
+  # ===========================================
+  # TESTS
+  # ===========================================
+  tests:
+    name: Tests (Unit & Feature)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: sat_ica_test
+          MYSQL_USER: test_user
+          MYSQL_PASSWORD: test_password
+        ports: [3306:3306]
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports: [6379:6379]
+        options: --health-cmd="redis-cli ping" --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, iconv, json, mbstring, pdo, tokenizer, bcmath, curl, zip, redis, imagick
+          ini-values: memory_limit=512M, max_execution_time=120
+          coverage: xdebug
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+        working-directory: .
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install NPM dependencies
+        run: npm ci
+        working-directory: .
+
+      - name: Build assets
+        run: npm run build
+        working-directory: .
+
+      - name: Prepare Laravel
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan config:clear
+        working-directory: .
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: sat_ica_test
+          DB_USERNAME: test_user
+          DB_PASSWORD: test_password
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+
+      - name: Run Migrations
+        run: php artisan migrate --force
+        working-directory: .
+
+      - name: Run Tests with Coverage
+        run: ./vendor/bin/pest --coverage --min=80
+        working-directory: .
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: sat_ica_test
+          DB_USERNAME: test_user
+          DB_PASSWORD: test_password
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          files: ./coverage/clover.xml
+          fail_ci_if_error: false
+
+  # ===========================================
+  # SECURITY AUDIT
+  # ===========================================
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, iconv, json, mbstring, pdo, tokenizer, bcmath, curl, zip
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install ${{ env.COMPOSER_FLAGS }}
+        working-directory: .
+
+      - name: Composer Audit
+        run: composer audit --no-dev --format=json > composer-audit.json || true
+        working-directory: .
+        continue-on-error: true
+
+      - name: Check Composer Audit Results
+        run: |
+          if [ -f composer-audit.json ]; then
+            VULNS=$(jq '.vulnerabilities | length' composer-audit.json 2>/dev/null || echo 0)
+            if [ "$VULNS" -gt 0 ]; then
+              echo "⚠️ Composer vulnerabilities found: $VULNS"
+              jq '.vulnerabilities[] | {package: .package, title: .title, severity: .severity}' composer-audit.json
+              exit 1
+            else
+              echo "✅ No Composer vulnerabilities found"
+            fi
+          fi
+        working-directory: .
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: NPM Audit
+        run: npm audit --audit-level=high --json > npm-audit.json || true
+        working-directory: .
+        continue-on-error: true
+
+      - name: Check NPM Audit Results
+        run: |
+          if [ -f npm-audit.json ]; then
+            VULNS=$(jq '.metadata.vulnerabilities.high + .metadata.vulnerabilities.critical' npm-audit.json 2>/dev/null || echo 0)
+            if [ "$VULNS" -gt 0 ]; then
+              echo "⚠️ NPM high/critical vulnerabilities found: $VULNS"
+              exit 1
+            else
+              echo "✅ No high/critical NPM vulnerabilities"
+            fi
+          fi
+        working-directory: .
+
+      - name: Laravel Security Checker (Enlightn)
+        run: |
+          composer require --dev enlightn/security-checker --no-interaction
+          php artisan security:check
+        working-directory: .
+        continue-on-error: true
+
+  # ===========================================
+  # SECURITY TESTS (Specific)
+  # ===========================================
+  security-tests:
+    name: Security Tests
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: sat_ica_test
+          MYSQL_USER: test_user
+          MYSQL_PASSWORD: test_password
+        ports: [3306:3306]
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, iconv, json, mbstring, pdo, tokenizer, bcmath, curl, zip, redis
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+        working-directory: .
+
+      - name: Prepare Laravel
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+        working-directory: .
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: sat_ica_test
+          DB_USERNAME: test_user
+          DB_PASSWORD: test_password
+
+      - name: Run Migrations
+        run: php artisan migrate --force
+        working-directory: .
+
+      - name: Run Security Tests
+        run: ./vendor/bin/pest tests/Security --stop-on-failure
+        working-directory: .
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: sat_ica_test
+          DB_USERNAME: test_user
+          DB_PASSWORD: test_password
+
+  # ===========================================
+  # BUILD ARTIFACT
+  # ===========================================
+  build:
+    name: Build Production Artifact
+    runs-on: ubuntu-latest
+    needs: [lint, tests, security, security-tests]
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, iconv, json, mbstring, pdo, tokenizer, bcmath, curl, zip
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies (production)
+        run: composer install ${{ env.COMPOSER_FLAGS }}
+        working-directory: .
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install NPM dependencies (production)
+        run: npm ci --production
+        working-directory: .
+
+      - name: Build assets (production)
+        run: npm run build
+        working-directory: .
+
+      - name: Create deployment artifact
+        run: |
+          # Crear directorio de release
+          mkdir -p release
+          
+          # Copiar archivos necesarios (excluyendo dev/test)
+          rsync -av \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='tests' \
+            --exclude='node_modules' \
+            --exclude='.env*' \
+            --exclude='*.log' \
+            --exclude='storage/logs/*' \
+            --exclude='storage/framework/cache/*' \
+            --exclude='storage/framework/sessions/*' \
+            --exclude='storage/framework/views/*' \
+            --exclude='bootstrap/cache/*' \
+            --exclude='.phpunit.cache' \
+            --exclude='coverage' \
+            --exclude='.pint.php' \
+            --exclude='phpstan.neon' \
+            --exclude='pint.json' \
+            --exclude='DEPLOY.md' \
+            --exclude='SECURITY.md' \
+            --exclude='INCIDENT_RESPONSE.md' \
+            --exclude='CHANGELOG.md' \
+            --exclude='README.md' \
+            --exclude='docker-compose*.yml' \
+            --exclude='Dockerfile*' \
+            --exclude='.dockerignore' \
+            ./ release/
+
+          # Generar version.txt
+          echo "Commit: $(git rev-parse HEAD)" > release/public/version.txt
+          echo "Date: $(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> release/public/version.txt
+          echo "Branch: $(git branch --show-current)" >> release/public/version.txt
+
+          # Crear tarball
+          tar -czf sat-ica-web-release.tar.gz -C release .
+          
+          echo "Artifact created: sat-ica-web-release.tar.gz"
+          ls -lh sat-ica-web-release.tar.gz
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sat-ica-web-release
+          path: sat-ica-web-release.tar.gz
+          retention-days: 30
+
+      - name: Upload SBOM (Software Bill of Materials)
+        run: |
+          composer show --format=json > composer.lock.json || true
+          npm list --json --production > package-lock.json 2>/dev/null || true
+        working-directory: .
+        continue-on-error: true
+
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: |
+            composer.lock.json
+            package-lock.json
+          retention-days: 90
+
+  # ===========================================
+  # DEPLOY STAGING (Manual approval)
+  # ===========================================
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/develop' || github.event_name == 'workflow_dispatch'
+    environment: staging
+    steps:
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sat-ica-web-release
+          path: ./deploy
+
+      - name: Deploy to Staging Server
+        run: |
+          echo "🚀 Deploying to staging..."
+          # Aquí irían los comandos de despliegue a staging
+          # Ejemplo con rsync/SSH:
+          # rsync -avz ./deploy/sat-ica-web-release.tar.gz user@staging-server:/tmp/
+          # ssh user@staging-server "cd /home/user/sat-ica-web-staging && tar -xzf /tmp/sat-ica-web-release.tar.gz && ./deploy.sh"
+          echo "✅ Staging deployment simulated"
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+
+  # ===========================================
+  # DEPLOY PRODUCTION (Manual approval + tag)
+  # ===========================================
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'release' && github.event.action == 'published'
+    environment: production
+    steps:
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: sat-ica-web-release
+          path: ./deploy
+
+      - name: Deploy to Production (cPanel)
+        run: |
+          echo "🚀 Deploying to production (cPanel)..."
+          # Despliegue a cPanel via SSH/SFTP
+          # Requiere: STAGING_HOST, PROD_USER, PROD_SSH_KEY, PROD_PATH
+          # Ver DEPLOY.md para pasos detallados
+          echo "✅ Production deployment initiated"
+          echo "📋 Manual steps required per DEPLOY.md:"
+          echo "   1. Upload artifact via SFTP"
+          echo "   2. Extract and run migrations"
+          echo "   3. Clear and rebuild caches"
+          echo "   4. Verify health checks"
+        env:
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_USER: ${{ secrets.PROD_USER }}
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_PATH: ${{ secrets.PROD_PATH }}
+
+      - name: Notify Deployment
+        run: |
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"✅ Production deployment completed for ${{ github.repository }} v${{ github.event.release.tag_name }}\"}" \
+            ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true

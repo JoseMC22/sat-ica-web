@@ -1,0 +1,168 @@
+version: '3.8'
+
+services:
+  # ===========================================
+  # APP - Laravel Application
+  # ===========================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: sat-ica-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - sat-ica-network
+    depends_on:
+      - mysql
+      - redis
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=sat_ica
+      - DB_USERNAME=sat_ica
+      - DB_PASSWORD=secret
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MAIL_MAILER=log
+    ports:
+      - "9000:9000"  # PHP-FPM
+
+  # ===========================================
+  # WEB - Nginx Web Server
+  # ===========================================
+  web:
+    image: nginx:alpine
+    container_name: sat-ica-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+      - ./docker/nginx/ssl:/etc/nginx/ssl
+    networks:
+      - sat-ica-network
+    depends_on:
+      - app
+
+  # ===========================================
+  # MYSQL - Database
+  # ===========================================
+  mysql:
+    image: mysql:8.0
+    container_name: sat-ica-mysql
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - sat-ica-network
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootsecret
+      - MYSQL_DATABASE=sat_ica
+      - MYSQL_USER=sat_ica
+      - MYSQL_PASSWORD=secret
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootsecret"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===========================================
+  # REDIS - Cache & Queues
+  # ===========================================
+  redis:
+    image: redis:7-alpine
+    container_name: sat-ica-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass secret
+    volumes:
+      - redis_data:/data
+    networks:
+      - sat-ica-network
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "secret", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===========================================
+  # MAILHOG - Email Testing
+  # ===========================================
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: sat-ica-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - sat-ica-network
+
+  # ===========================================
+  # MEILISEARCH - Search (optional)
+  # ===========================================
+  meilisearch:
+    image: getmeili/meilisearch:v1.8
+    container_name: sat-ica-meilisearch
+    restart: unless-stopped
+    ports:
+      - "7700:7700"
+    volumes:
+      - meilisearch_data:/meili_data
+    environment:
+      - MEILI_MASTER_KEY=masterKey
+    networks:
+      - sat-ica-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--spider", "http://localhost:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===========================================
+  # MINIO - S3 Compatible Storage (Backups)
+  # ===========================================
+  minio:
+    image: minio/minio:latest
+    container_name: sat-ica-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    networks:
+      - sat-ica-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+volumes:
+  mysql_data:
+  redis_data:
+  meilisearch_data:
+  minio_data:
+
+networks:
+  sat-ica-network:
+    driver: bridge
