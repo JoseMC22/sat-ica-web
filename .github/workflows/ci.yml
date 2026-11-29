@@ -331,7 +331,7 @@ jobs:
           cache: 'npm'
 
       - name: Install NPM dependencies (production)
-        run: npm ci --production
+        run: npm ci
         working-directory: .
 
       - name: Build assets (production)
