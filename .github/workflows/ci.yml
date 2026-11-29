@@ -39,7 +39,7 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
 
       - name: Install Composer dependencies
-        run: composer install ${{ env.COMPOSER_FLAGS }}
+        run: composer install --optimize-autoloader --no-interaction --prefer-dist
         working-directory: .
 
       - name: Run Pint (Code Style)
