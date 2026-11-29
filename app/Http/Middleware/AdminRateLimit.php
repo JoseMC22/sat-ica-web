@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -24,15 +26,15 @@ class AdminRateLimit
             return $next($request);
         }
 
-        $config = config('rate-limiter.admin', [
-            'limit' => 30,
-            'decay' => 1,
+        $config = \config('rate-limiter.admin', [
+            'limit'   => 30,
+            'decay'   => 1,
             'message' => 'Demasiadas solicitudes al panel de administración.',
         ]);
 
-        $limit = (int) ($config['limit'] ?? 30);
+        $limit        = (int) ($config['limit'] ?? 30);
         $decaySeconds = ((int) ($config['decay'] ?? 1)) * 60;
-        $key = ($config['prefix'] ?? 'admin').':'.$user->getAuthIdentifier();
+        $key          = ($config['prefix'] ?? 'admin') . ':' . $user->getAuthIdentifier();
 
         if (RateLimiter::tooManyAttempts($key, $limit)) {
             return $this->lockoutResponse($key, $config, $decaySeconds);
@@ -50,13 +52,13 @@ class AdminRateLimit
     }
 
     /**
-     * @param  array<string, mixed>  $config
+     * @param array<string, mixed> $config
      */
     private function lockoutResponse(string $key, array $config, int $decaySeconds): Response
     {
         $retryAfter = RateLimiter::availableIn($key) ?: $decaySeconds;
 
-        return response(
+        return \response(
             $config['message'] ?? 'Demasiadas solicitudes al panel de administración.',
             429,
             ['Retry-After' => (string) $retryAfter],

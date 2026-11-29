@@ -1,5 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Http\Middleware\AdminRateLimit;
+use App\Http\Middleware\ContentSecurityPolicy;
+use App\Http\Middleware\SecurityHeaders;
+use App\Models\Audit;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -7,15 +13,15 @@ use Illuminate\Http\Request;
 
 $app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        commands: __DIR__.'/../routes/console.php',
+        web: __DIR__ . '/../routes/web.php',
+        commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware): void {
+    ->withMiddleware(static function (Middleware $middleware): void {
         // Global (all requests incl. Filament panel routes): security headers
         $middleware->append([
-            \App\Http\Middleware\ContentSecurityPolicy::class,
-            \App\Http\Middleware\SecurityHeaders::class,
+            ContentSecurityPolicy::class,
+            SecurityHeaders::class,
         ]);
 
         // Audit resolvers need the real client IP / user agent behind the
@@ -23,12 +29,12 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
-            'admin.rate' => \App\Http\Middleware\AdminRateLimit::class,
+            'admin.rate' => AdminRateLimit::class,
         ]);
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
+    ->withExceptions(static function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            static fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();
 
@@ -43,11 +49,11 @@ $app = Application::configure(basePath: dirname(__DIR__))
 | or a raw OwenIt\Auditing\Models\Audit instance).
 |
 */
-$app->booted(function () use ($app): void {
+$app->booted(static function () use ($app): void {
     $events = $app->make('events');
 
     $auditModels = [
-        App\Models\Audit::class,
+        Audit::class,
         OwenIt\Auditing\Models\Audit::class,
     ];
 

@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 
 class SecureFileUpload
 {
@@ -24,14 +26,16 @@ class SecureFileUpload
     ];
 
     private int $maxSize = 5120; // KB (5MB)
+
     private int $maxDimension = 2500;
+
     private int $quality = 85;
 
     public function __construct()
     {
-        $this->maxSize = config('image.max_size', 5120);
-        $this->maxDimension = config('image.max_dimension', 2500);
-        $this->quality = config('image.quality', 85);
+        $this->maxSize      = \config('image.max_size', 5120);
+        $this->maxDimension = \config('image.max_dimension', 2500);
+        $this->quality      = \config('image.quality', 85);
     }
 
     public function upload(UploadedFile $file, string $disk = 'public', string $directory = 'uploads'): string
@@ -45,24 +49,24 @@ class SecureFileUpload
             $mime = $file->getClientMimeType();
         }
 
-        if ($mime === null || $mime === false || !in_array($mime, $this->allowedMimes, true)) {
+        if ($mime === null || ! \in_array($mime, $this->allowedMimes, true)) {
             \Log::channel('security')->warning('Subida rechazada: MIME no permitido', [
-                'mime' => $mime,
+                'mime'     => $mime,
                 'filename' => $file->getClientOriginalName(),
-                'ip' => request()->ip(),
-                'user_id' => auth()->id(),
+                'ip'       => \request()->ip(),
+                'user_id'  => \auth()->id(),
             ]);
             throw new \InvalidArgumentException('Tipo de archivo no permitido.');
         }
 
         // 2. Validate extension
-        $extension = strtolower($file->getClientOriginalExtension());
-        if (!in_array($extension, $this->allowedExtensions, true)) {
+        $extension = \strtolower($file->getClientOriginalExtension());
+        if (! \in_array($extension, $this->allowedExtensions, true)) {
             \Log::channel('security')->warning('Subida rechazada: extensión no permitida', [
                 'extension' => $extension,
-                'filename' => $file->getClientOriginalName(),
-                'ip' => request()->ip(),
-                'user_id' => auth()->id(),
+                'filename'  => $file->getClientOriginalName(),
+                'ip'        => \request()->ip(),
+                'user_id'   => \auth()->id(),
             ]);
             throw new \InvalidArgumentException('Extensión no permitida.');
         }
@@ -70,22 +74,22 @@ class SecureFileUpload
         // 3. Validate size
         if ($file->getSize() > $this->maxSize * 1024) {
             \Log::channel('security')->warning('Subida rechazada: archivo demasiado grande', [
-                'size_kb' => round($file->getSize() / 1024, 2),
-                'max_kb' => $this->maxSize,
+                'size_kb'  => \round($file->getSize() / 1024, 2),
+                'max_kb'   => $this->maxSize,
                 'filename' => $file->getClientOriginalName(),
-                'ip' => request()->ip(),
-                'user_id' => auth()->id(),
+                'ip'       => \request()->ip(),
+                'user_id'  => \auth()->id(),
             ]);
             throw new \InvalidArgumentException('Archivo demasiado grande.');
         }
 
         // 4. Validate magic bytes (file signature)
-        if (!$this->validateMagicBytes($file, $mime)) {
+        if (! $this->validateMagicBytes($file, $mime)) {
             \Log::channel('security')->warning('Subida rechazada: magic bytes inválidos', [
-                'mime' => $mime,
+                'mime'     => $mime,
                 'filename' => $file->getClientOriginalName(),
-                'ip' => request()->ip(),
-                'user_id' => auth()->id(),
+                'ip'       => \request()->ip(),
+                'user_id'  => \auth()->id(),
             ]);
             throw new \InvalidArgumentException('Archivo corrupto o malicioso.');
         }
@@ -95,8 +99,8 @@ class SecureFileUpload
 
         // 6. Process image: strip metadata, resize, convert to WebP
         try {
-            $manager = new ImageManager(new Driver());
-            $image = $manager->decodePath($file->getPathname());
+            $manager = new ImageManager(new Driver);
+            $image   = $manager->decodePath($file->getPathname());
 
             // Strip EXIF/ICC/color-profile metadata
             $image->removeProfile();
@@ -108,45 +112,61 @@ class SecureFileUpload
 
             // Convert to WebP with configured quality
             $webp = $image->encodeUsingMediaType('image/webp', quality: $this->quality);
-            
+
             // Store
             $path = $directory . '/' . $filename;
             Storage::disk($disk)->put($path, (string) $webp);
 
             \Log::channel('security')->info('Archivo subido exitosamente', [
-                'path' => $path,
-                'original_name' => $file->getClientOriginalName(),
-                'original_size' => $file->getSize(),
+                'path'           => $path,
+                'original_name'  => $file->getClientOriginalName(),
+                'original_size'  => $file->getSize(),
                 'processed_size' => Storage::disk($disk)->size($path),
-                'dimensions' => "{$image->width()}x{$image->height()}",
-                'ip' => request()->ip(),
-                'user_id' => auth()->id(),
+                'dimensions'     => "{$image->width()}x{$image->height()}",
+                'ip'             => \request()->ip(),
+                'user_id'        => \auth()->id(),
             ]);
 
             return $path;
-
         } catch (\Throwable $e) {
             \Log::channel('security')->error('Error procesando imagen', [
-                'error' => $e->getMessage(),
+                'error'    => $e->getMessage(),
                 'filename' => $file->getClientOriginalName(),
-                'ip' => request()->ip(),
-                'user_id' => auth()->id(),
+                'ip'       => \request()->ip(),
+                'user_id'  => \auth()->id(),
             ]);
             throw new \InvalidArgumentException('Error procesando la imagen.');
         }
     }
 
+    public function delete(string $path, string $disk = 'public'): bool
+    {
+        if (Storage::disk($disk)->exists($path)) {
+            $deleted = Storage::disk($disk)->delete($path);
+
+            \Log::channel('security')->info('Archivo eliminado', [
+                'path'    => $path,
+                'ip'      => \request()->ip(),
+                'user_id' => \auth()->id(),
+            ]);
+
+            return $deleted;
+        }
+
+        return false;
+    }
+
     private function validateMagicBytes(UploadedFile $file, string $mime): bool
     {
-        $handle = fopen($file->getPathname(), 'rb');
-        if (!$handle) {
+        $handle = \fopen($file->getPathname(), 'rb');
+        if (! $handle) {
             return false;
         }
 
-        $header = fread($handle, 16);
-        fclose($handle);
+        $header = \fread($handle, 16);
+        \fclose($handle);
 
-        if ($header === false || strlen($header) < 12) {
+        if ($header === false || \strlen($header) < 12) {
             return false;
         }
 
@@ -167,8 +187,8 @@ class SecureFileUpload
 
         foreach ($expectedSigs as $sig) {
             $match = true;
-            for ($i = 0; $i < count($sig); $i++) {
-                if ($sig[$i] !== null && (ord($header[$i] ?? '') !== $sig[$i])) {
+            for ($i = 0; $i < \count($sig); $i++) {
+                if ($sig[$i] !== null && (\ord($header[$i] ?? '') !== $sig[$i])) {
                     $match = false;
                     break;
                 }
@@ -178,23 +198,6 @@ class SecureFileUpload
             }
         }
 
-        return false;
-    }
-
-    public function delete(string $path, string $disk = 'public'): bool
-    {
-        if (Storage::disk($disk)->exists($path)) {
-            $deleted = Storage::disk($disk)->delete($path);
-            
-            \Log::channel('security')->info('Archivo eliminado', [
-                'path' => $path,
-                'ip' => request()->ip(),
-                'user_id' => auth()->id(),
-            ]);
-            
-            return $deleted;
-        }
-        
         return false;
     }
 }

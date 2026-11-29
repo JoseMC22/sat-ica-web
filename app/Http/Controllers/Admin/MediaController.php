@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -17,9 +19,7 @@ use Illuminate\Http\RedirectResponse;
  */
 class MediaController extends Controller
 {
-    public function __construct(private readonly SecureFileUpload $uploads)
-    {
-    }
+    public function __construct(private readonly SecureFileUpload $uploads) {}
 
     /**
      * Store an uploaded image.
@@ -30,13 +30,13 @@ class MediaController extends Controller
             $path = $this->uploads->upload($request->file('file'));
         } catch (\InvalidArgumentException $e) {
             throw new HttpResponseException(
-                response()->json([
+                \response()->json([
                     'message' => 'Los datos enviados no son válidos.',
-                    'errors' => ['file' => [$e->getMessage()]],
+                    'errors'  => ['file' => [$e->getMessage()]],
                 ], 422),
             );
         }
 
-        return back()->with('status', "Archivo subido correctamente: {$path}");
+        return \back()->with('status', "Archivo subido correctamente: {$path}");
     }
 }

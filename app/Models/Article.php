@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\ArticleFactory;
@@ -21,25 +23,13 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 #[Fillable(['title', 'slug', 'excerpt', 'content', 'category_id', 'status', 'published_at'])]
 class Article extends Model implements AuditableContract
 {
+    /** Immutable audit trail (S2) */
+    use Auditable;
+
     /** @use HasFactory<ArticleFactory> */
     use HasFactory;
 
     use SoftDeletes;
-
-    /** Immutable audit trail (S2) */
-    use Auditable;
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'published_at' => 'datetime',
-        ];
-    }
 
     public function category(): BelongsTo
     {
@@ -62,10 +52,22 @@ class Article extends Model implements AuditableContract
     {
         $content = $data['new_values']['content'] ?? $data['old_values']['content'] ?? null;
 
-        if (is_string($content)) {
-            $data['new_values']['content_hash'] = hash('sha256', $content);
+        if (\is_string($content)) {
+            $data['new_values']['content_hash'] = \hash('sha256', $content);
         }
 
         return $data;
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'published_at' => 'datetime',
+        ];
     }
 }

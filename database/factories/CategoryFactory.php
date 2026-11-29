@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Category;
@@ -20,11 +22,11 @@ class CategoryFactory extends Factory
      */
     public function definition(): array
     {
-        $name = 'Categoría '.$this->faker->unique()->word();
+        $name = 'Categoría ' . $this->faker->unique()->word();
 
         return [
-            'name' => $name,
-            'slug' => Str::slug($name).'-'.Str::lower(Str::random(6)),
+            'name'        => $name,
+            'slug'        => Str::slug($name) . '-' . Str::lower(Str::random(6)),
             'description' => $this->faker->sentence(),
         ];
     }

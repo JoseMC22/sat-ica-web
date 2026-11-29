@@ -1,5 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
+use Spatie\Backup\Notifications\Notifications\BackupHasFailedNotification;
+use Spatie\Backup\Notifications\Notifications\BackupWasSuccessfulNotification;
+use Spatie\Backup\Notifications\Notifications\CleanupHasFailedNotification;
+use Spatie\Backup\Notifications\Notifications\HealthyBackupWasFoundNotification;
+use Spatie\Backup\Notifications\Notifications\UnhealthyBackupWasFoundNotification;
+use Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy;
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -12,7 +21,8 @@ return [
 
         'source' => [
             'files' => [
-                'include' => [
+                'relative_path' => storage_path('app/backups-store'),
+                'include'       => [
                     base_path(),
                 ],
                 'exclude' => [
@@ -44,13 +54,13 @@ return [
         ],
 
         'compression' => [
-            'enabled' => env('BACKUP_COMPRESS', true),
+            'enabled'   => env('BACKUP_COMPRESS', true),
             'algorithm' => 'gzip',
         ],
 
         'encryption' => [
             'enabled' => env('BACKUP_ENCRYPT', true),
-            'key' => env('BACKUP_ENCRYPTION_KEY'),
+            'key'     => env('BACKUP_ENCRYPTION_KEY'),
         ],
 
         'temporary_directory' => storage_path('app/backup-temp'),
@@ -58,41 +68,42 @@ return [
 
     'notifications' => [
         'notifications' => [
-            \Spatie\Backup\Notifications\Notifications\BackupHasFailed::class => ['mail'],
-            \Spatie\Backup\Notifications\Notifications\UnhealthyBackupWasFound::class => ['mail'],
-            \Spatie\Backup\Notifications\Notifications\CleanupHasFailed::class => ['mail'],
-            \Spatie\Backup\Notifications\Notifications\BackupWasSuccessful::class => ['mail'],
-            \Spatie\Backup\Notifications\Notifications\HealthyBackupWasFound::class => ['mail'],
+            BackupHasFailedNotification::class         => ['mail'],
+            UnhealthyBackupWasFoundNotification::class => ['mail'],
+            CleanupHasFailedNotification::class        => ['mail'],
+            BackupWasSuccessfulNotification::class     => ['mail'],
+            HealthyBackupWasFoundNotification::class   => ['mail'],
         ],
 
         'mail' => [
-            'to' => explode(',', env('BACKUP_NOTIFICATION_EMAIL', 'alertas@satica.gob.pe')),
+            'to'   => explode(',', env('BACKUP_NOTIFICATION_EMAIL', 'alertas@satica.gob.pe')),
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'alertas@satica.gob.pe'),
-                'name' => env('MAIL_FROM_NAME', 'SAT Ica Backup'),
+                'name'    => env('MAIL_FROM_NAME', 'SAT Ica Backup'),
             ],
         ],
 
         'slack' => [
-            'webhook_url' => env('BACKUP_SLACK_WEBHOOK_URL'),
-            'channel' => env('BACKUP_SLACK_CHANNEL', '#alerts'),
-            'username' => 'SAT Ica Backup',
+            'webhook_url' => env('BACKUP_SLACK_WEBHOOK_URL', ''),
+            'channel'     => env('BACKUP_SLACK_CHANNEL', '#alerts'),
+            'username'    => 'SAT Ica Backup',
+            'icon'        => null,
         ],
     ],
 
     'monitor_health' => [
-        'enabled' => env('BACKUP_MONITOR_ENABLED', true),
+        'enabled'          => env('BACKUP_MONITOR_ENABLED', true),
         'health_check_url' => env('BACKUP_MONITOR_HEALTHCHECK_IO_URL'),
     ],
 
     'cleanup' => [
-        'strategy' => \Spatie\Backup\Tasks\Cleanup\Strategies\DefaultStrategy::class,
+        'strategy'         => DefaultStrategy::class,
         'default_strategy' => [
-            'keep_all_backups_for_days' => 7,
-            'keep_daily_backups_for_days' => 16,
-            'keep_weekly_backups_for_weeks' => 8,
-            'keep_monthly_backups_for_months' => 12,
-            'keep_yearly_backups_for_years' => 3,
+            'keep_all_backups_for_days'                            => 7,
+            'keep_daily_backups_for_days'                          => 16,
+            'keep_weekly_backups_for_weeks'                        => 8,
+            'keep_monthly_backups_for_months'                      => 12,
+            'keep_yearly_backups_for_years'                        => 3,
             'delete_oldest_backups_when_using_more_megabytes_than' => 5000,
         ],
     ],

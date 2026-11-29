@@ -1,10 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreArticleRequest;
 use App\Models\Article;
+use App\Models\Category;
+use DateTimeInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,16 +40,16 @@ class ArticleController extends Controller
     public function index(Request $request): View
     {
         $search = $request->query('search');
-        $search = is_string($search) ? trim($search) : '';
+        $search = \is_string($search) ? \trim($search) : '';
 
         $query = Article::query()->with('category');
 
         if ($search !== '') {
             // Bound parameter: the payload is data, never SQL.
-            $query->where(function ($query) use ($search): void {
-                $query->where('title', 'like', '%'.$search.'%')
-                    ->orWhere('slug', 'like', '%'.$search.'%')
-                    ->orWhere('excerpt', 'like', '%'.$search.'%');
+            $query->where(static function ($query) use ($search): void {
+                $query->where('title', 'like', '%' . $search . '%')
+                    ->orWhere('slug', 'like', '%' . $search . '%')
+                    ->orWhere('excerpt', 'like', '%' . $search . '%');
             });
         }
 
@@ -53,20 +57,20 @@ class ArticleController extends Controller
 
         $articles = $query->paginate($this->perPage($request))->withQueryString();
 
-        return view('admin.articles.index', [
-            'articles' => $articles,
-            'search' => $search,
-            'sort' => $this->sortColumn($request),
-            'direction' => strtoupper($this->sortDirection($request)),
-            'sortable' => self::SORTABLE,
+        return \view('admin.articles.index', [
+            'articles'        => $articles,
+            'search'          => $search,
+            'sort'            => $this->sortColumn($request),
+            'direction'       => \strtoupper($this->sortDirection($request)),
+            'sortable'        => self::SORTABLE,
             'articlesPayload' => $articles->getCollection()
-                ->map(fn (Article $article): array => [
-                    'id' => $article->id,
-                    'title' => $article->title,
-                    'slug' => $article->slug,
-                    'status' => $article->status,
-                    'category' => $article->category?->name,
-                    'published_at' => $article->published_at?->toIso8601String(),
+                ->map(static fn (Article $article): array => [
+                    'id'           => $article->id,
+                    'title'        => $article->title,
+                    'slug'         => $article->slug,
+                    'status'       => $article->status,
+                    'category'     => $article->category instanceof Category ? $article->category->name : null,
+                    'published_at' => $article->published_at instanceof DateTimeInterface ? $article->published_at->toIso8601String() : null,
                 ])
                 ->all(),
         ]);
@@ -82,12 +86,12 @@ class ArticleController extends Controller
         $data['user_id'] = $request->user()->getKey();
 
         if ($data['status'] === 'published' && empty($data['published_at'])) {
-            $data['published_at'] = now();
+            $data['published_at'] = \now();
         }
 
         $article = Article::create($data);
 
-        return redirect()
+        return \redirect()
             ->route('admin.articles.index')
             ->with('status', "Artículo «{$article->title}» creado correctamente.");
     }
@@ -99,7 +103,7 @@ class ArticleController extends Controller
     {
         $sort = $request->query('sort');
 
-        return is_string($sort) && in_array($sort, self::SORTABLE, true) ? $sort : 'created_at';
+        return \is_string($sort) && \in_array($sort, self::SORTABLE, true) ? $sort : 'created_at';
     }
 
     /**
@@ -109,7 +113,7 @@ class ArticleController extends Controller
     {
         $direction = $request->query('direction');
 
-        return is_string($direction) && strtoupper($direction) === 'ASC' ? 'asc' : 'desc';
+        return \is_string($direction) && \strtoupper($direction) === 'ASC' ? 'asc' : 'desc';
     }
 
     /**
@@ -117,7 +121,7 @@ class ArticleController extends Controller
      */
     private function perPage(Request $request): int
     {
-        $perPage = filter_var($request->query('per_page'), FILTER_VALIDATE_INT);
+        $perPage = \filter_var($request->query('per_page'), FILTER_VALIDATE_INT);
 
         if ($perPage === false || $perPage < 1 || $perPage > self::MAX_PER_PAGE) {
             return self::DEFAULT_PER_PAGE;

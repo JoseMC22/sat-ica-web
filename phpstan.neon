@@ -1,7 +1,5 @@
 includes:
-    - ./vendor/laravel/framework/src/Illuminate/Support/Stubs/phpstan.neon
-    - ./vendor/nunomaduro/laravel-phpstan/extension.neon
-    - ./vendor/spatie/laravel-phpstan/extension.neon
+    - vendor/larastan/larastan/extension.neon
 
 parameters:
     level: 5
@@ -10,96 +8,15 @@ parameters:
         - config
         - database
         - routes
-    excludes_analyse:
-        - app/Http/Kernel.php
-        - app/Console/Kernel.php
-        - app/Exceptions/Handler.php
-        - app/Providers/*
-        - database/seeders/*
-        - database/factories/*
-        - tests/*
-
-    # Ignore errors
-    ignoreErrors:
-        - '#^Magic method __call not found in class#'
-        - '#^Property.*not found in class#'
-        - '#^Method.*not found in class#'
-        - '#^Access to an undefined property#'
-
-    # Treat PHPDoc types as certain
+    excludePaths:
+        analyse:
+            - app/Http/Kernel.php (?)
+            - app/Console/Kernel.php (?)
+            - app/Exceptions/Handler.php (?)
+            - app/Providers/*
+            - database/seeders/*
+            - database/factories/*
+            - tests/*
     treatPhpDocTypesAsCertain: false
-
-    # Check missing iterable value type
-    checkMissingIterableValueType: false
-
-    # Check generic class as non-generic
-    checkGenericClassAsNonGeneric: false
-
-    # Early terminating
-    earlyTerminating: false
-
-    # Extensions
-    extensions:
-        - ./vendor/nunomaduro/laravel-phpstan/extension.neon
-        - ./vendor/spatie/laravel-phpstan/extension.neon
-
-    # Custom rules
-    customRulesetUsed: true
-
-    # Rule configuration
-    rules:
-        -   identifier: phpstan.rules.deprecated.DeprecatedRule
-        -   identifier: phpstan.rules.deprecated.CalledOnDeprecatedClassRule
-        -   identifier: phpstan.rules.deprecated.DeprecatedParameterRule
-        -   identifier: phpstan.rules.deprecated.DeprecatedPropertyRule
-        -   identifier: phpstan.rules.deprecated.DeprecatedMethodRule
-        -   identifier: phpstan.rules.deprecated.DeprecatedConstantRule
-        -   identifier: phpstan.rules.deprecated.DeprecatedFunctionRule
-        -   identifier: phpstan.rules.deprecated.DeprecatedCaseSensitiveRule
-        -   identifier: phpstan.rules.deprecated.DeprecatedStaticAnalysisRule
-        -   identifier: phpstan.rules.exceptions.ThrowTypeRule
-        -   identifier: phpstan.rules.exceptions.CaughtExceptionTypeRule
-        -   identifier: phpstan.rules.exceptions.MissingCatchClauseRule
-        -   identifier: phpstan.rules.methods.MethodCallRule
-        -   identifier: phpstan.rules.methods.MethodCallDefaultParameterRule
-        -   identifier: phpstan.rules.methods.StaticCallRule
-        -   identifier: phpstan.rules.methods.StaticCallDefaultParameterRule
-        -   identifier: phpstan.rules.methods.ParentCallRule
-        -   identifier: phpstan.rules.methods.ParentCallDefaultParameterRule
-        -   identifier: phpstan.rules.methods.NewInstanceRule
-        -   identifier: phpstan.rules.methods.NewInstanceDefaultParameterRule
-        -   identifier: phpstan.rules.properties.PropertyTypeRule
-        -   identifier: phpstan.rules.properties.PropertyFetchRule
-        -   identifier: phpstan.rules.properties.PropertyAssignmentRule
-        -   identifier: phpstan.rules.variables.VariableExistenceRule
-        -   identifier: phpstan.rules.variables.StaticVariableExistenceRule
-        -   identifier: phpstan.rules.variables.StaticVariableTypeRule
-        -   identifier: phpstan.rules.classes.ClassNotFoundRule
-        -   identifier: phpstan.rules.classes.ImplementedInterfaceRule
-        -   identifier: phpstan.rules.classes.ExtendedClassRule
-        -   identifier: phpstan.rules.classes.TraitUsageRule
-        -   identifier: phpstan.rules.classes.ConstantTypeRule
-        -   identifier: phpstan.rules.classes.ConstantOverrideRule
-        -   identifier: phpstan.rules.classes.PropertyOverrideRule
-        -   identifier: phpstan.rules.classes.MethodOverrideRule
-        -   identifier: phpstan.rules.classes.ImplementedInterfaceMethodsRule
-        -   identifier: phpstan.rules.classes.ImplementedInterfaceMethodsRule
-        -   identifier: phpstan.rules.classes.InterfaceImplementedInBaseClassRule
-        -   identifier: phpstan.rules.classes.AnonymousClassRule
-        -   identifier: phpstan.rules.generics.TemplateTypeRule
-        -   identifier: phpstan.rules.generics.TemplateTypeVarianceRule
-        -   identifier: phpstan.rules.generics.TemplateTypeBoundRule
-        -   identifier: phpstan.rules.generics.GenericClassInstantiationRule
-        -   identifier: phpstan.rules.generics.GenericClassVarianceRule
-        -   identifier: phpstan.rules.iterators.IteratorTypeRule
-        -   identifier: phpstan.rules.iterators.IteratorToArrayRule
-        -   identifier: phpstan.rules.iterators.YieldTypeRule
-        -   identifier: phpstan.rules.iterators.ForeachRule
-        -   identifier: phpstan.rules.functions.FunctionCallRule
-        -   identifier: phpstan.rules.functions.FunctionCallDefaultParameterRule
-        -   identifier: phpstan.rules.functions.FunctionReturnTypeRule
-        -   identifier: phpstan.rules.functions.FunctionReturnTypeRule
-        -   identifier: phpstan.rules.functions.FunctionReturnTypeRule
-        -   identifier: phpstan.rules.functions.FunctionReturnTypeRule
-        -   identifier: phpstan.rules.functions.FunctionReturnTypeRule
-        -   identifier: phpstan.rules.functions.FunctionReturnTypeRule
+    bootstrapFiles:
+        - vendor/larastan/larastan/bootstrap.php

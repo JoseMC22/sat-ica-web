@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests;
 
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -38,15 +40,15 @@ abstract class TestCase extends BaseTestCase
      */
     protected function assertSessionHasErrors(array|string $keys = [], ?string $format = null, string $errorBag = 'default'): void
     {
-        $this->assertTrue(session()->has('errors'), 'Session is missing the expected validation errors.');
+        $this->assertTrue(\session()->has('errors'), 'Session is missing the expected validation errors.');
 
         $fields = $this->sessionErrorFields($errorBag);
 
         foreach ((array) $keys as $key => $value) {
-            $field = is_int($key) ? $value : $key;
+            $field = \is_int($key) ? $value : $key;
 
             $this->assertTrue(
-                in_array($field, $fields, true),
+                \in_array($field, $fields, true),
                 "Session is missing an error for: {$field}",
             );
         }
@@ -62,7 +64,7 @@ abstract class TestCase extends BaseTestCase
      */
     private function sessionErrorFields(string $errorBag): array
     {
-        $errors = session('errors');
+        $errors = \session('errors');
 
         if ($errors instanceof ViewErrorBag) {
             return $errors->getBag($errorBag)->keys();
@@ -74,10 +76,10 @@ abstract class TestCase extends BaseTestCase
 
         $errors = (array) $errors;
 
-        if (isset($errors[$errorBag]['messages']) && is_array($errors[$errorBag]['messages'])) {
-            return array_keys($errors[$errorBag]['messages']);
+        if (isset($errors[$errorBag]['messages']) && \is_array($errors[$errorBag]['messages'])) {
+            return \array_keys($errors[$errorBag]['messages']);
         }
 
-        return array_keys($errors);
+        return \array_keys($errors);
     }
 }

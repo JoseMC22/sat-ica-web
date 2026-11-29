@@ -1,19 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Models\Article;
+use App\Models\Banner;
+use App\Models\Category;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
 
 uses(
-    Tests\TestCase::class,
+    TestCase::class,
     RefreshDatabase::class,
 )->in('Feature');
 
 uses(
-    Tests\TestCase::class,
+    TestCase::class,
 )->in('Unit');
 
 uses(
-    Tests\TestCase::class,
+    TestCase::class,
     RefreshDatabase::class,
 )->in('Security');
 
@@ -28,13 +36,9 @@ uses(
 |
 */
 
-expect()->extend('toBeOne', function () {
-    return $this->toBe(1);
-});
+expect()->extend('toBeOne', fn () => $this->toBe(1));
 
-expect()->extend('toBeZero', function () {
-    return $this->toBe(0);
-});
+expect()->extend('toBeZero', fn () => $this->toBe(0));
 
 /*
 |--------------------------------------------------------------------------
@@ -47,52 +51,55 @@ expect()->extend('toBeZero', function () {
 |
 */
 
-function actingAsAdmin(array $permissions = []): \App\Models\User
+function actingAsAdmin(array $permissions = []): User
 {
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     $user->assignRole('admin');
-    
-    if (!empty($permissions)) {
+
+    if (! empty($permissions)) {
         $user->givePermissionTo($permissions);
     }
-    
+
     return test()->actingAs($user);
 }
 
-function actingAsEditor(): \App\Models\User
+function actingAsEditor(): User
 {
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     $user->assignRole('editor');
+
     return test()->actingAs($user);
 }
 
-function actingAsAuthor(): \App\Models\User
+function actingAsAuthor(): User
 {
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     $user->assignRole('author');
+
     return test()->actingAs($user);
 }
 
-function actingAsPublicidad(): \App\Models\User
+function actingAsPublicidad(): User
 {
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     $user->assignRole('publicidad');
+
     return test()->actingAs($user);
 }
 
-function createArticle(array $attributes = []): \App\Models\Article
+function createArticle(array $attributes = []): Article
 {
-    return \App\Models\Article::factory()->create($attributes);
+    return Article::factory()->create($attributes);
 }
 
-function createBanner(array $attributes = []): \App\Models\Banner
+function createBanner(array $attributes = []): Banner
 {
-    return \App\Models\Banner::factory()->create($attributes);
+    return Banner::factory()->create($attributes);
 }
 
-function createCategory(array $attributes = []): \App\Models\Category
+function createCategory(array $attributes = []): Category
 {
-    return \App\Models\Category::factory()->create($attributes);
+    return Category::factory()->create($attributes);
 }
 
 /*
@@ -105,17 +112,17 @@ function createCategory(array $attributes = []): \App\Models\Category
 |
 */
 
-beforeEach(function () {
+beforeEach(static function (): void {
     // Ensure migrations are run
     Artisan::call('migrate:fresh', ['--force' => true]);
-    
+
     // Seed roles and permissions
     Artisan::call('db:seed', ['--class' => 'RolesAndPermissionsSeeder', '--force' => true]);
 });
 
-afterEach(function () {
+afterEach(static function (): void {
     // Clean up any uploaded files
-    \Illuminate\Support\Facades\Storage::disk('local')->deleteDirectory('testing');
+    Storage::disk('local')->deleteDirectory('testing');
 });
 
 /*

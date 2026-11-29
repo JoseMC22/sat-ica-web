@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -12,51 +14,51 @@ return [
     */
 
     'login' => [
-        'limit' => env('RATE_LIMIT_LOGIN', 5),
-        'decay' => 1,
+        'limit'   => env('RATE_LIMIT_LOGIN', 5),
+        'decay'   => 1,
         'message' => 'Demasiados intentos de login. Intente en 1 minuto.',
-        'prefix' => 'login',
+        'prefix'  => 'login',
     ],
 
     'admin' => [
-        'limit' => env('RATE_LIMIT_ADMIN', 30),
-        'decay' => 1,
+        'limit'   => env('RATE_LIMIT_ADMIN', 30),
+        'decay'   => 1,
         'message' => 'Demasiadas solicitudes al panel de administración.',
-        'prefix' => 'admin',
+        'prefix'  => 'admin',
     ],
 
     'api' => [
-        'limit' => env('RATE_LIMIT_API', 60),
-        'decay' => 1,
+        'limit'   => env('RATE_LIMIT_API', 60),
+        'decay'   => 1,
         'message' => 'Límite de API excedido.',
-        'prefix' => 'api',
+        'prefix'  => 'api',
     ],
 
     'public' => [
-        'limit' => env('RATE_LIMIT_PUBLIC', 120),
-        'decay' => 1,
+        'limit'   => env('RATE_LIMIT_PUBLIC', 120),
+        'decay'   => 1,
         'message' => 'Demasiadas solicitudes. Intente más tarde.',
-        'prefix' => 'public',
+        'prefix'  => 'public',
     ],
 
     'password_reset' => [
-        'limit' => env('RATE_LIMIT_PASSWORD_RESET', 3),
-        'decay' => 60,
+        'limit'   => env('RATE_LIMIT_PASSWORD_RESET', 3),
+        'decay'   => 60,
         'message' => 'Demasiadas solicitudes de restablecimiento. Intente en 1 hora.',
-        'prefix' => 'password_reset',
+        'prefix'  => 'password_reset',
     ],
 
     'two_factor' => [
-        'limit' => 5,
-        'decay' => 5,
+        'limit'   => 5,
+        'decay'   => 5,
         'message' => 'Demasiados códigos 2FA incorrectos. Intente en 5 minutos.',
-        'prefix' => 'two_factor',
+        'prefix'  => 'two_factor',
     ],
 
     'contact_form' => [
-        'limit' => 3,
-        'decay' => 60,
+        'limit'   => 3,
+        'decay'   => 60,
         'message' => 'Demasiados envíos de formulario. Intente en 1 hora.',
-        'prefix' => 'contact',
+        'prefix'  => 'contact',
     ],
 ];

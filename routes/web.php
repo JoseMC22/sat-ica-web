@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Auth\LoginController;
@@ -8,9 +10,7 @@ use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\RoleMiddleware;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', static fn () => view('welcome'));
 
 /*
 |--------------------------------------------------------------------------
@@ -33,7 +33,7 @@ Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 | itself is guarded by App\Http\Middleware\RequireTwoFactor.
 |
 */
-Route::middleware('auth')->group(function (): void {
+Route::middleware('auth')->group(static function (): void {
     Route::get('/two-factor/setup', [TwoFactorSetupController::class, 'show'])->name('two-factor.setup');
     Route::post('/two-factor/setup', [TwoFactorSetupController::class, 'store'])->name('two-factor.enable');
 
@@ -54,7 +54,7 @@ Route::middleware('auth')->group(function (): void {
 Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin'])])
     ->prefix('admin')
     ->name('admin.')
-    ->group(function (): void {
+    ->group(static function (): void {
         Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
         Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store');
 

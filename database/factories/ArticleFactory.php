@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Article;
@@ -21,16 +23,16 @@ class ArticleFactory extends Factory
      */
     public function definition(): array
     {
-        $title = rtrim($this->faker->unique()->sentence(6), '.');
+        $title = \rtrim($this->faker->unique()->sentence(6), '.');
 
         return [
-            'user_id' => User::factory(),
-            'category_id' => null,
-            'title' => $title,
-            'slug' => Str::slug($title).'-'.Str::lower(Str::random(6)),
-            'excerpt' => $this->faker->sentence(12),
-            'content' => '<p>'.$this->faker->paragraph().'</p>',
-            'status' => 'draft',
+            'user_id'      => User::factory(),
+            'category_id'  => null,
+            'title'        => $title,
+            'slug'         => Str::slug($title) . '-' . Str::lower(Str::random(6)),
+            'excerpt'      => $this->faker->sentence(12),
+            'content'      => '<p>' . $this->faker->paragraph() . '</p>',
+            'status'       => 'draft',
             'published_at' => null,
         ];
     }
@@ -40,9 +42,9 @@ class ArticleFactory extends Factory
      */
     public function published(): static
     {
-        return $this->state(fn (): array => [
-            'status' => 'published',
-            'published_at' => now(),
+        return $this->state(static fn (): array => [
+            'status'       => 'published',
+            'published_at' => \now(),
         ]);
     }
 }

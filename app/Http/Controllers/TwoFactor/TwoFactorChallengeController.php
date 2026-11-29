@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\TwoFactor;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,8 +24,8 @@ class TwoFactorChallengeController extends Controller
 {
     public function show(Request $request): View
     {
-        return view('two-factor.challenge', [
-            'recoveryCodesAvailable' => filled($request->user()?->two_factor_recovery_codes),
+        return \view('two-factor.challenge', [
+            'recoveryCodesAvailable' => \filled($request->user()?->two_factor_recovery_codes),
         ]);
     }
 
@@ -30,13 +34,13 @@ class TwoFactorChallengeController extends Controller
         $user = $request->user();
 
         if (! $user) {
-            return redirect()->route('login');
+            return \redirect()->route('login');
         }
 
-        $config = config('rate-limiter.two_factor');
-        $limit = (int) ($config['limit'] ?? 5);
+        $config       = \config('rate-limiter.two_factor');
+        $limit        = (int) ($config['limit'] ?? 5);
         $decaySeconds = ((int) ($config['decay'] ?? 5)) * 60;
-        $key = ($config['prefix'] ?? 'two_factor').':'.$user->getAuthIdentifier();
+        $key          = ($config['prefix'] ?? 'two_factor') . ':' . $user->getAuthIdentifier();
 
         if (RateLimiter::tooManyAttempts($key, $limit)) {
             return $this->lockoutResponse($key, $config, $decaySeconds);
@@ -49,7 +53,7 @@ class TwoFactorChallengeController extends Controller
         if (! $verified) {
             RateLimiter::hit($key, $decaySeconds);
 
-            return back()->withErrors([
+            return \back()->withErrors([
                 'code' => 'Código de verificación inválido.',
             ]);
         }
@@ -59,31 +63,31 @@ class TwoFactorChallengeController extends Controller
         $request->session()->put('2fa_verified', true);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('filament.admin.pages.dashboard'));
+        return \redirect()->intended(\route('filament.admin.pages.dashboard'));
     }
 
-    private function verifyTotpCode(\Illuminate\Contracts\Auth\Authenticatable $user, string $code): bool
+    private function verifyTotpCode(User $user, string $code): bool
     {
         $secret = $this->decryptSecret($user->two_factor_secret);
-        $code = preg_replace('/\D/', '', $code);
+        $code   = \preg_replace('/\D/', '', $code);
 
-        if (blank($secret) || $code === '' || $code === null) {
+        if (\blank($secret) || $code === '' || $code === null) {
             return false;
         }
 
-        return (new Google2FA())->verifyKey(
+        return (new Google2FA)->verifyKey(
             $secret,
             $code,
-            (int) config('two-factor-auth.window', 1),
+            (int) \config('two-factor-auth.window', 1),
         );
     }
 
-    private function consumeRecoveryCode(\Illuminate\Contracts\Auth\Authenticatable $user, string $code): bool
+    private function consumeRecoveryCode(User $user, string $code): bool
     {
-        $code = trim($code);
+        $code  = \trim($code);
         $codes = $this->recoveryCodes($user);
 
-        $index = array_search($code, $codes, true);
+        $index = \array_search($code, $codes, true);
 
         if ($index === false) {
             return false;
@@ -92,7 +96,7 @@ class TwoFactorChallengeController extends Controller
         unset($codes[$index]);
 
         $user->forceFill([
-            'two_factor_recovery_codes' => encrypt(json_encode(array_values($codes))),
+            'two_factor_recovery_codes' => \encrypt(\json_encode(\array_values($codes))),
         ])->save();
 
         return true;
@@ -101,46 +105,46 @@ class TwoFactorChallengeController extends Controller
     /**
      * @return array<int, string>
      */
-    private function recoveryCodes($user): array
+    private function recoveryCodes(mixed $user): array
     {
         $encrypted = $user->two_factor_recovery_codes;
 
-        if (blank($encrypted)) {
+        if (\blank($encrypted)) {
             return [];
         }
 
         try {
-            $codes = json_decode(decrypt($encrypted), true);
-        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            $codes = \json_decode(\decrypt($encrypted), true);
+        } catch (DecryptException) {
             return [];
         }
 
-        return is_array($codes) ? array_values($codes) : [];
+        return \is_array($codes) ? \array_values($codes) : [];
     }
 
     private function decryptSecret(?string $encrypted): ?string
     {
-        if (blank($encrypted)) {
+        if (\blank($encrypted)) {
             return null;
         }
 
         try {
-            $secret = decrypt($encrypted);
-        } catch (\Illuminate\Contracts\Encryption\DecryptException) {
+            $secret = \decrypt($encrypted);
+        } catch (DecryptException) {
             return null;
         }
 
-        return is_string($secret) && $secret !== '' ? $secret : null;
+        return \is_string($secret) && $secret !== '' ? $secret : null;
     }
 
     /**
-     * @param  array<string, mixed>  $config
+     * @param array<string, mixed> $config
      */
     private function lockoutResponse(string $key, array $config, int $decaySeconds): Response
     {
         $retryAfter = RateLimiter::availableIn($key) ?: $decaySeconds;
 
-        return response(
+        return \response(
             $config['message'] ?? 'Demasiados códigos 2FA incorrectos. Intente en 5 minutos.',
             429,
             ['Retry-After' => (string) $retryAfter],

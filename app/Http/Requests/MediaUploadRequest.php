@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
 /**
@@ -19,7 +21,7 @@ class MediaUploadRequest extends AdminFormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'max:'.(int) config('image.max_size', 5120)],
+            'file' => ['required', 'file', 'max:' . (int) \config('image.max_size', 5120)],
         ];
     }
 
@@ -32,8 +34,8 @@ class MediaUploadRequest extends AdminFormRequest
     {
         return [
             'file.required' => 'Debe seleccionar un archivo.',
-            'file.file' => 'El archivo no es válido.',
-            'file.max' => 'Archivo demasiado grande.',
+            'file.file'     => 'El archivo no es válido.',
+            'file.max'      => 'Archivo demasiado grande.',
         ];
     }
 }

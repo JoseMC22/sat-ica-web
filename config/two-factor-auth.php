@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -21,9 +23,9 @@ return [
     | TOTP Settings
     |--------------------------------------------------------------------------
     */
-    'window' => (int) env('2FA_WINDOW', 1),
-    'issuer' => env('2FA_ISSUER', 'SAT Ica'),
-    'digits' => (int) env('2FA_DIGITS', 6),
+    'window'    => (int) env('2FA_WINDOW', 1),
+    'issuer'    => env('2FA_ISSUER', 'SAT Ica'),
+    'digits'    => (int) env('2FA_DIGITS', 6),
     'algorithm' => env('2FA_ALGORITHM', 'sha1'),
 
     /*
