@@ -60,6 +60,26 @@
         </div>
     </section>
 
+    {{-- Publicidad (S8): weighted rotation for the `header` zone, server side. --}}
+    <section id="publicidad" aria-labelledby="publicidad-titulo" class="bg-white">
+        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
+            <x-section-heading id="publicidad-titulo" eyebrow="Campañas" lead="Avisos y campañas institucionales vigentes.">
+                Publicidad
+            </x-section-heading>
+
+            <div class="mt-8 max-w-3xl">
+                @if (isset($bannerPublicidad) && $bannerPublicidad instanceof \App\Models\Banner)
+                    @include('partials.zone-banner', ['banner' => $bannerPublicidad])
+                @else
+                    <x-card as="article" heading="Espacio publicitario">
+                        <p>No hay campañas publicitarias activas en este momento.</p>
+                        <x-status-badge variant="neutral">Zona de banners</x-status-badge>
+                    </x-card>
+                @endif
+            </div>
+        </div>
+    </section>
+
     {{-- Quiénes somos: institutional pillars (content arrives with T8). --}}
     <section id="quienes-somos" aria-labelledby="quienes-somos-titulo" class="bg-white">
         <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
