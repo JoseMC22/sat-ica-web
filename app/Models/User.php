@@ -22,6 +22,7 @@ class User extends Authenticatable implements Auditable, FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
     /** RBAC (roles & permissions via Spatie) */
     use HasRoles;
 
