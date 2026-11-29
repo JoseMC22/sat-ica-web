@@ -1,1 +1,222 @@
-//
+/*
+|--------------------------------------------------------------------------
+| SAT Ica — public frontend entrypoint (T4 / S5)
+|--------------------------------------------------------------------------
+|
+| Bundled by Vite and loaded from public/build with type="module", so the
+| script tag carries the CSP nonce issued by App\Http\Middleware\ContentSecurityPolicy.
+| There is no inline JavaScript anywhere in the public layout.
+|
+| Alpine ships in its official CSP build (`@alpinejs/csp`): the default Alpine
+| build evaluates template expressions with `new Function()`, which the app's
+| CSP (`script-src 'self' 'nonce-…' 'strict-dynamic'`, no 'unsafe-eval') blocks.
+| Same API, same `Alpine.start()`, only a restricted expression parser.
+|
+| htmx needs two CSP/CSRF adjustments:
+|   * `inlineStyleNonce` — htmx injects a tiny helper stylesheet for
+|     `.htmx-indicator`; without the nonce `style-src` blocks it.
+|   * `htmx:configRequest` — every htmx request carries the CSRF token from
+|     `<meta name="csrf-token">`, so HTMX endpoints stay CSRF protected (S3).
+|
+*/
+
+import Alpine from '@alpinejs/csp';
+import htmx from 'htmx.org';
+import Sortable from 'sortablejs';
+
+/**
+ * Read a `<meta name="…">` value without assuming the tag exists.
+ *
+ * @param {string} name
+ * @returns {string}
+ */
+function metaContent(name) {
+    return document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') ?? '';
+}
+
+const csrfToken = metaContent('csrf-token');
+const cspNonce = metaContent('csp-nonce');
+
+// --- htmx -------------------------------------------------------------------
+
+// Keep htmx's generated stylesheet inside the CSP nonce budget.
+htmx.config.inlineStyleNonce = cspNonce;
+
+// Hardening: only same-origin requests, and no ambient credentials beyond the
+// session cookie Laravel already uses for its own endpoints.
+htmx.config.selfRequestsOnly = true;
+htmx.config.withCredentials = false;
+
+// CSRF-safe by default: any htmx request (hx-post/put/patch/delete) sends the
+// token exactly like a Blade form would.
+document.addEventListener('htmx:configRequest', (event) => {
+    if (csrfToken !== '') {
+        event.detail.headers['X-CSRF-TOKEN'] = csrfToken;
+    }
+});
+
+// Note for T6-T8: htmx's `hx-on:` and `js:` expressions are compiled with
+// eval(), which this CSP blocks on purpose. Keep behaviour in Alpine directives
+// and in server-side endpoints instead of inline expressions.
+
+// --- Organizational chart (S9) ----------------------------------------------
+
+/*
+ * Drag & drop for the admin organigrama.
+ *
+ * Opt-in only: SortableJS binds exclusively to elements the admin template
+ * marks with `data-sortable-org`, so no other page of the site is affected.
+ * The new order travels to POST /admin/org-units/reorder as JSON, with the
+ * CSRF token taken from `<meta name="csrf-token">` (S3) and same-origin
+ * credentials. Every action is a plain function call: no inline JavaScript and
+ * no eval-compiled expressions, as the CSP requires.
+ */
+
+const ORG_LIST_SELECTOR = '[data-sortable-org]';
+
+/**
+ * Parent id declared by the list being sorted (null for root level).
+ *
+ * @param {Element} list
+ * @returns {number|null}
+ */
+function orgParentId(list) {
+    const raw = list.getAttribute('data-org-parent-id') ?? '';
+
+    return raw === '' ? null : Number(raw);
+}
+
+/**
+ * Ids of the direct children of the list, in their new visual order.
+ *
+ * @param {Element} list
+ * @returns {number[]}
+ */
+function orgIds(list) {
+    return Array.from(list.children)
+        .filter((item) => item instanceof HTMLElement && item.dataset.orgId)
+        .map((item) => Number(item.dataset.orgId));
+}
+
+/**
+ * Announce the outcome in the admin page live region.
+ *
+ * @param {string} message
+ */
+function setOrgStatus(message) {
+    document.querySelectorAll('[data-org-status]').forEach((node) => {
+        node.textContent = message;
+    });
+}
+
+/**
+ * Renumber the visible position labels of one list after a successful swap.
+ *
+ * @param {Element} list
+ */
+function refreshOrgPositions(list) {
+    let position = 1;
+
+    Array.from(list.children).forEach((item) => {
+        if (!(item instanceof HTMLElement) || !item.dataset.orgId) {
+            return;
+        }
+
+        const label = item.querySelector(':scope > div [data-org-position]');
+
+        if (label !== null) {
+            label.textContent = String(position);
+        }
+
+        position += 1;
+    });
+}
+
+/**
+ * Persist the visual order of one list.
+ *
+ * @param {Element} list
+ * @returns {Promise<void>}
+ */
+async function persistOrgOrder(list) {
+    const endpoint = list.getAttribute('data-org-reorder-url');
+    const ids = orgIds(list);
+
+    if (!endpoint || ids.length === 0) {
+        return;
+    }
+
+    const headers = {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+    };
+
+    if (csrfToken !== '') {
+        headers['X-CSRF-TOKEN'] = csrfToken;
+    }
+
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers,
+            body: JSON.stringify({ parent_id: orgParentId(list), ids }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const payload = await response.json();
+
+        refreshOrgPositions(list);
+        setOrgStatus(payload.message ?? 'Orden actualizado.');
+    } catch (error) {
+        // The DOM and the server disagree: reload so the editor never sees an
+        // order that was not persisted.
+        setOrgStatus('No se pudo guardar el nuevo orden. Se recargará la página.');
+        window.location.reload();
+    }
+}
+
+/**
+ * Enable drag & drop on every admin organigrama list present in the page.
+ */
+function initOrgChartSorting() {
+    const lists = Array.from(document.querySelectorAll(ORG_LIST_SELECTOR));
+
+    if (lists.length === 0) {
+        return;
+    }
+
+    lists.forEach((list) => {
+        Sortable.create(list, {
+            handle: '[data-org-drag-handle]',
+            draggable: 'li',
+            animation: 150,
+            onEnd: () => {
+                persistOrgOrder(list);
+            },
+        });
+    });
+}
+
+// --- Alpine -----------------------------------------------------------------
+
+// Optional console handle, mirroring the upstream Alpine docs.
+window.Alpine = Alpine;
+
+const startAlpine = () => {
+    initOrgChartSorting();
+    Alpine.start();
+};
+
+// Module scripts execute after parsing but before DOMContentLoaded fires, so
+// this normally starts immediately; the fallback keeps the entry point safe if
+// it is ever loaded dynamically.
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startAlpine, { once: true });
+} else {
+    startAlpine();
+}

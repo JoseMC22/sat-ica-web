@@ -55,6 +55,18 @@ return [
         'prefix'  => 'two_factor',
     ],
 
+    /*
+    | Banner click tracking (S8): unauthenticated but bounded, so a script
+    | cannot inflate the anonymized click counter. Keyed in the cache only for
+    | the duration of the window; no click data is ever attributed to an IP.
+    */
+    'banner_click' => [
+        'limit'   => env('RATE_LIMIT_BANNER_CLICK', 30),
+        'decay'   => 1,
+        'message' => 'Demasiadas solicitudes. Intente más tarde.',
+        'prefix'  => 'banner_click',
+    ],
+
     'contact_form' => [
         'limit'   => 3,
         'decay'   => 60,
