@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -7,10 +9,10 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'max_size' => (int) env('IMAGE_MAX_SIZE', 5120), // KB
+    'max_size'      => (int) env('IMAGE_MAX_SIZE', 5120), // KB
     'max_dimension' => (int) env('IMAGE_MAX_DIMENSION', 2500), // pixels
-    'quality' => (int) env('IMAGE_QUALITY', 85),
-    'format' => env('IMAGE_FORMAT', 'webp'),
+    'quality'       => (int) env('IMAGE_QUALITY', 85),
+    'format'        => env('IMAGE_FORMAT', 'webp'),
 
     'allowed_mimes' => [
         'image/jpeg',
@@ -31,9 +33,9 @@ return [
     |--------------------------------------------------------------------------
     */
     'thumbnails' => [
-        'small' => [150, 150],
+        'small'  => [150, 150],
         'medium' => [400, 300],
-        'large' => [800, 600],
+        'large'  => [800, 600],
     ],
 
     /*

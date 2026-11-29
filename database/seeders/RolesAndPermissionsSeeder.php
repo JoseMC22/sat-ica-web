@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
@@ -13,7 +15,7 @@ class RolesAndPermissionsSeeder extends Seeder
      */
     public function run(): void
     {
-        app('cache')->forget(config('permission.cache.key'));
+        \app('cache')->forget(\config('permission.cache.key'));
 
         $permissions = [
             // Articles/News
@@ -45,7 +47,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $roles = [
             'super-admin' => $permissions,
-            'admin' => array_diff($permissions, [
+            'admin'       => \array_diff($permissions, [
                 'users.impersonate', 'settings.manage', 'backup.manage',
             ]),
             'editor' => [

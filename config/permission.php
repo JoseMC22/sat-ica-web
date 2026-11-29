@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 use Spatie\Permission\DefaultTeamResolver;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 return [
-
     'models' => [
 
         /*
@@ -92,7 +93,7 @@ return [
         /*
          * Change this if you want to name the related pivots other than defaults
          */
-        'role_pivot_key' => null, // default 'role_id',
+        'role_pivot_key'       => null, // default 'role_id',
         'permission_pivot_key' => null, // default 'permission_id',
 
         /*

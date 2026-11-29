@@ -1,15 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Security;
 
+use App\Models\User;
 use Tests\TestCase;
 
+/**
+ * @internal
+ *
+ * @small
+ */
 class SecurityHeadersTest extends TestCase
 {
-    public function test_hsts_header_on_https(): void
+    public function testHstsHeaderOnHttps(): void
     {
         $response = $this->get('https://localhost/');
-        
+
         $hsts = $response->headers->get('Strict-Transport-Security');
         $this->assertNotNull($hsts);
         $this->assertStringContainsString('max-age=31536000', $hsts);
@@ -17,32 +25,32 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString('preload', $hsts);
     }
 
-    public function test_x_frame_options_deny(): void
+    public function testXFrameOptionsDeny(): void
     {
         $response = $this->get('/');
-        
+
         $this->assertEquals('DENY', $response->headers->get('X-Frame-Options'));
     }
 
-    public function test_x_content_type_options_nosniff(): void
+    public function testXContentTypeOptionsNosniff(): void
     {
         $response = $this->get('/');
-        
+
         $this->assertEquals('nosniff', $response->headers->get('X-Content-Type-Options'));
     }
 
-    public function test_referrer_policy_strict_origin(): void
+    public function testReferrerPolicyStrictOrigin(): void
     {
         $response = $this->get('/');
-        
+
         $this->assertEquals('strict-origin-when-cross-origin', $response->headers->get('Referrer-Policy'));
     }
 
-    public function test_permissions_policy_restrictive(): void
+    public function testPermissionsPolicyRestrictive(): void
     {
         $response = $this->get('/');
-        $policy = $response->headers->get('Permissions-Policy');
-        
+        $policy   = $response->headers->get('Permissions-Policy');
+
         $this->assertStringContainsString('accelerometer=()', $policy);
         $this->assertStringContainsString('camera=()', $policy);
         $this->assertStringContainsString('geolocation=()', $policy);
@@ -53,48 +61,48 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString('usb=()', $policy);
     }
 
-    public function test_cross_origin_opener_policy_same_origin(): void
+    public function testCrossOriginOpenerPolicySameOrigin(): void
     {
         $response = $this->get('/');
-        
+
         $this->assertEquals('same-origin', $response->headers->get('Cross-Origin-Opener-Policy'));
     }
 
-    public function test_cross_origin_resource_policy_same_origin(): void
+    public function testCrossOriginResourcePolicySameOrigin(): void
     {
         $response = $this->get('/');
-        
+
         $this->assertEquals('same-origin', $response->headers->get('Cross-Origin-Resource-Policy'));
     }
 
-    public function test_cross_origin_embedder_policy_require_corp(): void
+    public function testCrossOriginEmbedderPolicyRequireCorp(): void
     {
         $response = $this->get('/');
-        
+
         $this->assertEquals('require-corp', $response->headers->get('Cross-Origin-Embedder-Policy'));
     }
 
-    public function test_server_header_hidden(): void
+    public function testServerHeaderHidden(): void
     {
         $response = $this->get('/');
-        
+
         $this->assertNull($response->headers->get('Server'));
     }
 
-    public function test_x_powered_by_header_hidden(): void
+    public function testXPoweredByHeaderHidden(): void
     {
         $response = $this->get('/');
-        
+
         $this->assertNull($response->headers->get('X-Powered-By'));
     }
 
-    public function test_cache_control_no_store_for_admin(): void
+    public function testCacheControlNoStoreForAdmin(): void
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $user->assignRole('admin');
-        
+
         $response = $this->actingAs($user)->get('/admin');
-        
+
         $cacheControl = $response->headers->get('Cache-Control');
         $this->assertStringContainsString('no-store', $cacheControl);
         $this->assertStringContainsString('no-cache', $cacheControl);
@@ -102,23 +110,23 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString('max-age=0', $cacheControl);
     }
 
-    public function test_pragma_no_cache_for_admin(): void
+    public function testPragmaNoCacheForAdmin(): void
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $user->assignRole('admin');
-        
+
         $response = $this->actingAs($user)->get('/admin');
-        
+
         $this->assertEquals('no-cache', $response->headers->get('Pragma'));
     }
 
-    public function test_expires_zero_for_admin(): void
+    public function testExpiresZeroForAdmin(): void
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $user->assignRole('admin');
-        
+
         $response = $this->actingAs($user)->get('/admin');
-        
+
         $this->assertEquals('0', $response->headers->get('Expires'));
     }
 }

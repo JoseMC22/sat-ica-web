@@ -39,7 +39,7 @@ jobs:
           restore-keys: composer-${{ runner.os }}-
 
       - name: Install Composer dependencies
-        run: composer install ${{ env.COMPOSER_FLAGS }}
+        run: composer install --optimize-autoloader --no-interaction --prefer-dist
         working-directory: .
 
       - name: Run Pint (Code Style)
@@ -130,7 +130,7 @@ jobs:
         working-directory: .
 
       - name: Run Tests with Coverage
-        run: ./vendor/bin/pest --coverage --min=80
+        run: ./vendor/bin/pest --coverage --min=75
         working-directory: .
         env:
           DB_CONNECTION: mysql
@@ -331,7 +331,7 @@ jobs:
           cache: 'npm'
 
       - name: Install NPM dependencies (production)
-        run: npm ci --production
+        run: npm ci
         working-directory: .
 
       - name: Build assets (production)

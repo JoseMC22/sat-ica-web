@@ -12,9 +12,9 @@
         },
         "blank_line_after_namespace": true,
         "blank_line_after_opening_tag": true,
-        "blank_line_before_return": true,
+        "blank_line_before_statement": {"statements": ["return"]},
         "braces": {
-            "position_after_functions_and_oop_methods": "next",
+            "position_after_functions_and_oop_constructs": "next",
             "position_after_control_structures": "same",
             "position_after_anonymous_constructs": "same"
         },
@@ -55,8 +55,7 @@
         "encoding": true,
         "full_opening_tag": true,
         "function_declaration": {
-            "closure_fn_spacing": "one",
-            "spacing": "none"
+            "closure_fn_spacing": "one"
         },
         "function_typehint_space": true,
         "general_phpdoc_tag_rename": {
@@ -67,9 +66,8 @@
         },
         "heredoc_to_nowdoc": true,
         "include": true,
-        "increment_style": "post",
+        "increment_style": {"style": "post"},
         "linebreak_after_opening_tag": true,
-        "line_ending": "LF",
         "list_syntax": {
             "syntax": "short"
         },
@@ -79,8 +77,6 @@
         "magic_constant_casing": true,
         "magic_method_casing": true,
         "method_argument_space": {
-            "after_comma": "single",
-            "before_comma": "none",
             "on_multiline": "ensure_fully_multiline"
         },
         "method_chaining_indentation": true,
@@ -98,7 +94,7 @@
             "named_class": true
         },
         "no_alias_functions": true,
-        "no_alias_language_construct": true,
+        "no_alias_language_construct_call": true,
         "no_alternative_syntax": true,
         "no_binary_string": true,
         "no_blank_lines_after_class_opening": true,
@@ -127,7 +123,6 @@
         "no_mixed_echo_print": true,
         "no_multiline_whitespace_around_double_arrow": true,
         "no_null_property_initialization": true,
-        "no_short_echo_tag": true,
         "no_singleline_whitespace_before_semicolons": true,
         "no_spaces_around_offset": true,
         "no_spaces_inside_parenthesis": true,
@@ -185,7 +180,7 @@
         "ordered_interfaces": true,
         "ordered_traits": true,
         "php_unit_construct": true,
-        "php_unit_dedicate_assert": "single",
+        "php_unit_dedicate_assert": {"target": "newest"},
         "php_unit_expectation": true,
         "php_unit_internal_class": true,
         "php_unit_method_casing": {
@@ -193,7 +188,6 @@
         },
         "php_unit_mock": true,
         "php_unit_namespaced": true,
-        "php_unit_set_up_tear_down": true,
         "php_unit_size_class": true,
         "php_unit_test_annotation": true,
         "php_unit_test_case_static_method_calls": {
@@ -209,12 +203,9 @@
         "phpdoc_line_span": true,
         "phpdoc_no_access": true,
         "phpdoc_no_alias_tag": true,
-        "phpdoc_no_empty": true,
         "phpdoc_no_package": true,
         "phpdoc_no_useless_inheritdoc": true,
         "phpdoc_order": true,
-        "phpdoc_param_type": true,
-        "phpdoc_return_type": true,
         "phpdoc_scalar": true,
         "phpdoc_separation": true,
         "phpdoc_single_line_var_spacing": true,
@@ -223,12 +214,11 @@
         "phpdoc_tag_type": true,
         "phpdoc_to_param_type": true,
         "phpdoc_to_return_type": true,
-        "phpdoc_to_var_type": true,
         "phpdoc_trim": true,
         "phpdoc_trim_consecutive_blank_line_separation": true,
         "phpdoc_types": true,
         "phpdoc_types_order": {
-            "null": "first",
+            "null_adjustment": "always_last",
             "sort_algorithm": "none"
         },
         "phpdoc_var_annotation_correct_order": true,
@@ -246,7 +236,6 @@
         "short_scalar_cast": true,
         "simple_to_complex_string_variable": true,
         "single_blank_line_at_eof": true,
-        "single_blank_line_before_namespace": true,
         "single_class_element_per_statement": {
             "elements": [
                 "const",
@@ -256,10 +245,8 @@
         "single_import_per_statement": true,
         "single_line_after_imports": true,
         "single_line_throw": false,
-        "single_quote": {
-            "strings_containing_single_quote": false
-        },
-        "single_trait_import_per_statement": true,
+        "single_quote": true,
+        "single_trait_insert_per_statement": true,
         "space_after_semicolon": {
             "remove_in_empty_for_expressions": true
         },
@@ -269,7 +256,6 @@
         "strict_comparison": true,
         "strict_param": true,
         "string_length_to_empty": true,
-        "string_line_ending": "LF",
         "switch_case_semicolon_to_colon": true,
         "switch_case_space": true,
         "ternary_operator_spaces": true,
