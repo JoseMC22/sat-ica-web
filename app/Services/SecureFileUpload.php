@@ -37,8 +37,15 @@ class SecureFileUpload
     public function upload(UploadedFile $file, string $disk = 'public', string $directory = 'uploads'): string
     {
         // 1. Validate MIME type (real, not just extension)
-        $mime = $file->getMimeType();
-        if (!in_array($mime, $this->allowedMimes, true)) {
+        try {
+            $mime = $file->getMimeType();
+        } catch (\Throwable $mimeError) {
+            // finfo/read failure on hostile or unreadable files: fall back to
+            // the client-declared MIME and let the magic-bytes check decide.
+            $mime = $file->getClientMimeType();
+        }
+
+        if ($mime === null || $mime === false || !in_array($mime, $this->allowedMimes, true)) {
             \Log::channel('security')->warning('Subida rechazada: MIME no permitido', [
                 'mime' => $mime,
                 'filename' => $file->getClientOriginalName(),
@@ -89,10 +96,10 @@ class SecureFileUpload
         // 6. Process image: strip metadata, resize, convert to WebP
         try {
             $manager = new ImageManager(new Driver());
-            $image = $manager->read($file->getPathname());
+            $image = $manager->decodePath($file->getPathname());
 
-            // Strip EXIF/GPS/color profile metadata
-            $image->strip();
+            // Strip EXIF/ICC/color-profile metadata
+            $image->removeProfile();
 
             // Resize if exceeds max dimensions
             if ($image->width() > $this->maxDimension || $image->height() > $this->maxDimension) {
@@ -100,7 +107,7 @@ class SecureFileUpload
             }
 
             // Convert to WebP with configured quality
-            $webp = $image->toWebp($this->quality);
+            $webp = $image->encodeUsingMediaType('image/webp', quality: $this->quality);
             
             // Store
             $path = $directory . '/' . $filename;

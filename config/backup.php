@@ -8,7 +8,7 @@ return [
     */
 
     'backup' => [
-        'name' => env('APP_NAME', 'sat-ica'),
+        'name' => env('APP_NAME', 'satica'),
 
         'source' => [
             'files' => [
@@ -66,9 +66,9 @@ return [
         ],
 
         'mail' => [
-            'to' => explode(',', env('BACKUP_NOTIFICATION_EMAIL', 'alertas@sat-ica.gob.pe')),
+            'to' => explode(',', env('BACKUP_NOTIFICATION_EMAIL', 'alertas@satica.gob.pe')),
             'from' => [
-                'address' => env('MAIL_FROM_ADDRESS', 'alertas@sat-ica.gob.pe'),
+                'address' => env('MAIL_FROM_ADDRESS', 'alertas@satica.gob.pe'),
                 'name' => env('MAIL_FROM_NAME', 'SAT Ica Backup'),
             ],
         ],

@@ -59,21 +59,18 @@ class FileUploadTest extends TestCase
 
     public function test_rejects_files_with_wrong_magic_bytes(): void
     {
-        // Create a file with JPEG extension but PHP content
-        $content = '<?php system($_GET["cmd"]); ?>';
-        $file = new UploadedFile(
-            '/tmp/fake.php',
-            'shell.jpg',
-            'image/jpeg',
-            null,
-            true
-        );
-        file_put_contents($file->getPathname(), $content);
+        // Create a file claiming to be JPEG but with PHP shell content -> must fail magic bytes
+        $dir = storage_path('framework/testing');
+        @mkdir($dir, 0777, true);
+        $tmp = $dir . '/shell_' . uniqid() . '.jpg';
+        file_put_contents($tmp, '<?php system($_GET["cmd"]); ?>');
+        $file = new UploadedFile($tmp, 'shell.jpg', 'image/jpeg', null, true);
         
         $service = new SecureFileUpload();
         
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('corrupto o malicioso');
+        // finfo detects PHP content (text/x-php) -> MIME whitelist rejects it
+        $this->expectExceptionMessageMatches('/Tipo de archivo no permitido/');
         
         $service->upload($file);
     }
@@ -177,9 +174,9 @@ class FileUploadTest extends TestCase
         // Filenames should be different (random)
         $this->assertNotEquals(basename($path1), basename($path2));
         
-        // Both should be 40 chars + .webp
-        $this->assertEquals(44, strlen(basename($path1))); // 40 + 4 (.webp)
-        $this->assertEquals(44, strlen(basename($path2)));
+        // Both should be random names of 40 alphanumerics + ".webp"
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{40}\.webp$/', basename($path1));
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{40}\.webp$/', basename($path2));
     }
 
     public function test_upload_via_admin_panel_validates_file(): void

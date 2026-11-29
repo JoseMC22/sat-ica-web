@@ -71,8 +71,8 @@ app/
 
 ```bash
 # 1. Clonar repositorio
-git clone https://github.com/JoseMC22/sat-ica-web.git
-cd sat-ica-web
+git clone https://github.com/JoseMC22/satica-web.git
+cd satica-web
 
 # 2. Instalar dependencias PHP
 composer install
@@ -105,14 +105,14 @@ php artisan serve
 # APP
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://sat-ica.gob.pe
+APP_URL=https://satica.gob.pe
 APP_TIMEZONE=America/Lima
 
 # SECURITY - OBLIGATORIO
 SESSION_SECURE_COOKIE=true
 SESSION_HTTP_ONLY=true
 SESSION_SAME_SITE=strict
-SANCTUM_STATEFUL_DOMAINS=sat-ica.gob.pe
+SANCTUM_STATEFUL_DOMAINS=satica.gob.pe
 
 # CSP Nonce (generado automáticamente por middleware)
 CSP_NONCE_ENABLED=true
@@ -140,15 +140,15 @@ REDIS_PORT=6379
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
-MAIL_USERNAME=alertas@sat-ica.gob.pe
+MAIL_USERNAME=alertas@satica.gob.pe
 MAIL_PASSWORD=*****
 MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=alertas@sat-ica.gob.pe
+MAIL_FROM_ADDRESS=alertas@satica.gob.pe
 MAIL_FROM_NAME="SAT Ica Seguridad"
 
 # BACKUP (spatie/laravel-backup)
 BACKUP_DISK=s3                # O sftp, dropbox, etc.
-BACKUP_S3_BUCKET=sat-ica-backups
+BACKUP_S3_BUCKET=satica-backups
 BACKUP_S3_KEY=*****
 BACKUP_S3_SECRET=*****
 BACKUP_S3_REGION=us-east-1
@@ -219,8 +219,8 @@ Proyecto propietario - SAT Ica. Todos los derechos reservados.
 
 ## 🆘 Contacto Seguridad
 
-**Reportes de vulnerabilidades**: seguridad@sat-ica.gob.pe  
-**PGP Key**: Disponible en https://sat-ica.gob.pe/.well-known/security.txt
+**Reportes de vulnerabilidades**: seguridad@satica.gob.pe  
+**PGP Key**: Disponible en https://satica.gob.pe/.well-known/security.txt
 
 ---
 

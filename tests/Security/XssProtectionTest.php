@@ -102,8 +102,9 @@ class XssProtectionTest extends TestCase
         $this->assertTrue($validator->passes());
     }
 
-    public function test_safe_input_rule_strips_dangerous_html_when_enabled(): void
+    public function test_safe_input_rule_rejects_script_in_html_content(): void
     {
+        // Design decision: suspected XSS input is REJECTED, not silently sanitized.
         $rule = new SafeInput(allowHtml: true);
         
         $validator = Validator::make(
@@ -111,8 +112,7 @@ class XssProtectionTest extends TestCase
             ['content' => ['required', $rule]]
         );
         
-        // Should pass validation but sanitize
-        $this->assertTrue($validator->passes());
+        $this->assertTrue($validator->fails());
     }
 
     public function test_safe_input_rule_enforces_max_length(): void

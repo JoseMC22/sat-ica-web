@@ -6,8 +6,8 @@
 
 Report vulnerabilities privately:
 
-1. **Email**: seguridad@sat-ica.gob.pe (monitored 24/7)
-2. **GitHub Security Advisories**: [Report here](https://github.com/JoseMC22/sat-ica-web/security/advisories/new)
+1. **Email**: seguridad@satica.gob.pe (monitored 24/7)
+2. **GitHub Security Advisories**: [Report here](https://github.com/JoseMC22/satica-web/security/advisories/new)
 
 ### What to include
 

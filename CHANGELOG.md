@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Initial project structure and security architecture
-- ODD specification document (`odd/tasks/sat-ica-web.md`)
+- ODD specification document (`odd/tasks/satica-web.md`)
 - Security hardening documentation (`SECURITY.md`)
 - Deployment guide for cPanel (`DEPLOY.md`)
 - Incident response runbook (`INCIDENT_RESPONSE.md`)
@@ -76,4 +76,4 @@ Critical vulnerabilities may trigger MAJOR version if breaking changes required.
 ---
 
 **Maintainer**: Equipo Desarrollo SAT Ica
-**Security Contact**: seguridad@sat-ica.gob.pe
+**Security Contact**: seguridad@satica.gob.pe

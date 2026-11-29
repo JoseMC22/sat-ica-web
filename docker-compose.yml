@@ -9,14 +9,14 @@ services:
       context: .
       dockerfile: Dockerfile
       target: development
-    container_name: sat-ica-app
+    container_name: satica-app
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
       - ./:/var/www/html
       - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
     networks:
-      - sat-ica-network
+      - satica-network
     depends_on:
       - mysql
       - redis
@@ -39,7 +39,7 @@ services:
   # ===========================================
   web:
     image: nginx:alpine
-    container_name: sat-ica-web
+    container_name: satica-web
     restart: unless-stopped
     ports:
       - "8080:80"
@@ -49,7 +49,7 @@ services:
       - ./docker/nginx/conf.d:/etc/nginx/conf.d
       - ./docker/nginx/ssl:/etc/nginx/ssl
     networks:
-      - sat-ica-network
+      - satica-network
     depends_on:
       - app
 
@@ -58,14 +58,14 @@ services:
   # ===========================================
   mysql:
     image: mysql:8.0
-    container_name: sat-ica-mysql
+    container_name: satica-mysql
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
       - mysql_data:/var/lib/mysql
       - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
-      - sat-ica-network
+      - satica-network
     environment:
       - MYSQL_ROOT_PASSWORD=rootsecret
       - MYSQL_DATABASE=sat_ica
@@ -84,13 +84,13 @@ services:
   # ===========================================
   redis:
     image: redis:7-alpine
-    container_name: sat-ica-redis
+    container_name: satica-redis
     restart: unless-stopped
     command: redis-server --appendonly yes --requirepass secret
     volumes:
       - redis_data:/data
     networks:
-      - sat-ica-network
+      - satica-network
     ports:
       - "6379:6379"
     healthcheck:
@@ -104,20 +104,20 @@ services:
   # ===========================================
   mailhog:
     image: mailhog/mailhog:latest
-    container_name: sat-ica-mailhog
+    container_name: satica-mailhog
     restart: unless-stopped
     ports:
       - "1025:1025"  # SMTP
       - "8025:8025"  # Web UI
     networks:
-      - sat-ica-network
+      - satica-network
 
   # ===========================================
   # MEILISEARCH - Search (optional)
   # ===========================================
   meilisearch:
     image: getmeili/meilisearch:v1.8
-    container_name: sat-ica-meilisearch
+    container_name: satica-meilisearch
     restart: unless-stopped
     ports:
       - "7700:7700"
@@ -126,7 +126,7 @@ services:
     environment:
       - MEILI_MASTER_KEY=masterKey
     networks:
-      - sat-ica-network
+      - satica-network
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--spider", "http://localhost:7700/health"]
       interval: 10s
@@ -138,7 +138,7 @@ services:
   # ===========================================
   minio:
     image: minio/minio:latest
-    container_name: sat-ica-minio
+    container_name: satica-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     ports:
@@ -150,7 +150,7 @@ services:
       - MINIO_ROOT_USER=minioadmin
       - MINIO_ROOT_PASSWORD=minioadmin
     networks:
-      - sat-ica-network
+      - satica-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 30s
@@ -164,5 +164,5 @@ volumes:
   minio_data:
 
 networks:
-  sat-ica-network:
+  satica-network:
     driver: bridge

@@ -10,7 +10,7 @@ class CspTest extends TestCase
     {
         $response = $this->get('/');
         
-        $this->assertStringContainsString('Content-Security-Policy', $response->headers->get('Content-Security-Policy'));
+        $this->assertNotNull($response->headers->get('Content-Security-Policy'));
     }
 
     public function test_csp_contains_default_src_self(): void
@@ -72,16 +72,20 @@ class CspTest extends TestCase
 
     public function test_csp_report_only_header_present(): void
     {
+        config(['app.csp_report_only' => true]);
+        
         $response = $this->get('/');
         
-        $this->assertStringContainsString('Content-Security-Policy-Report-Only', $response->headers->get('Content-Security-Policy-Report-Only'));
+        $this->assertNotNull($response->headers->get('Content-Security-Policy-Report-Only'));
     }
 
     public function test_csp_report_uri_configured(): void
     {
-        $response = $this->get('/');
-        $csp = $response->headers->get('Content-Security-Policy');
+        config(['app.csp_report_only' => true]);
         
-        $this->assertStringContainsString('report-uri /csp-report', $csp);
+        $response = $this->get('/');
+        $reportOnly = $response->headers->get('Content-Security-Policy-Report-Only');
+        
+        $this->assertStringContainsString('report-uri /csp-report', $reportOnly);
     }
 }

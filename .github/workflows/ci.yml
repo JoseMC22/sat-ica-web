@@ -377,16 +377,16 @@ jobs:
           echo "Branch: $(git branch --show-current)" >> release/public/version.txt
 
           # Crear tarball
-          tar -czf sat-ica-web-release.tar.gz -C release .
+          tar -czf satica-web-release.tar.gz -C release .
           
-          echo "Artifact created: sat-ica-web-release.tar.gz"
-          ls -lh sat-ica-web-release.tar.gz
+          echo "Artifact created: satica-web-release.tar.gz"
+          ls -lh satica-web-release.tar.gz
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sat-ica-web-release
-          path: sat-ica-web-release.tar.gz
+          name: satica-web-release
+          path: satica-web-release.tar.gz
           retention-days: 30
 
       - name: Upload SBOM (Software Bill of Materials)
@@ -418,7 +418,7 @@ jobs:
       - name: Download Artifact
         uses: actions/download-artifact@v4
         with:
-          name: sat-ica-web-release
+          name: satica-web-release
           path: ./deploy
 
       - name: Deploy to Staging Server
@@ -426,8 +426,8 @@ jobs:
           echo "🚀 Deploying to staging..."
           # Aquí irían los comandos de despliegue a staging
           # Ejemplo con rsync/SSH:
-          # rsync -avz ./deploy/sat-ica-web-release.tar.gz user@staging-server:/tmp/
-          # ssh user@staging-server "cd /home/user/sat-ica-web-staging && tar -xzf /tmp/sat-ica-web-release.tar.gz && ./deploy.sh"
+          # rsync -avz ./deploy/satica-web-release.tar.gz user@staging-server:/tmp/
+          # ssh user@staging-server "cd /home/user/satica-web-staging && tar -xzf /tmp/satica-web-release.tar.gz && ./deploy.sh"
           echo "✅ Staging deployment simulated"
         env:
           STAGING_HOST: ${{ secrets.STAGING_HOST }}
@@ -447,7 +447,7 @@ jobs:
       - name: Download Artifact
         uses: actions/download-artifact@v4
         with:
-          name: sat-ica-web-release
+          name: satica-web-release
           path: ./deploy
 
       - name: Deploy to Production (cPanel)

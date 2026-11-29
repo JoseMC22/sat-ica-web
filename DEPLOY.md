@@ -58,7 +58,7 @@ cPanel > Configurar aplicación Node.js
 - Crear aplicación:
   - Versión Node.js: 20.x LTS
   - Modo: Production
-  - Raíz: /home/tu_usuario/sat-ica-web
+  - Raíz: /home/tu_usuario/satica-web
   - Archivo inicio: public/index.php (NO usar Node.js para Laravel)
   - **NOTA**: Laravel NO usa Node.js en producción. El selector Node.js es para apps Node puro.
   - Para Laravel: usar "Configurar aplicación PHP" o despliegue manual
@@ -76,7 +76,7 @@ cPanel > SSL/TLS > Administrar sitios SSL
 
 ```
 /home/tu_usuario/
-├── sat-ica-web/              # Código fuente (FUERA de public_html)
+├── satica-web/              # Código fuente (FUERA de public_html)
 │   ├── app/
 │   ├── bootstrap/
 │   ├── config/
@@ -90,7 +90,7 @@ cPanel > SSL/TLS > Administrar sitios SSL
 │   ├── artisan
 │   └── composer.json
 ├── public_html/              # Document root público
-│   └── .htaccess             # Redirige a sat-ica-web/public
+│   └── .htaccess             # Redirige a satica-web/public
 └── backups/                  # Backups automáticos (fuera de web)
 ```
 
@@ -100,7 +100,7 @@ cPanel > SSL/TLS > Administrar sitios SSL
 
 ```bash
 # 1. En tu máquina local - Preparar release
-cd sat-ica-web
+cd satica-web
 git checkout main
 git pull origin main
 
@@ -121,11 +121,11 @@ echo $(date -u +"%Y-%m-%d %H:%M:%S UTC") >> public/version.txt
 
 # 2. Subir archivos (SFTP/SCP/rsync)
 # EXCLUIR: .git, .env, .env.*, node_modules, storage/logs, storage/framework/cache, storage/framework/sessions, storage/framework/views, tests, .github
-rsync -avz --exclude='.git' --exclude='.env*' --exclude='node_modules' --exclude='storage/logs/*' --exclude='storage/framework/cache/*' --exclude='storage/framework/sessions/*' --exclude='storage/framework/views/*' --exclude='tests' --exclude='.github' ./ usuario@servidor:/home/tu_usuario/sat-ica-web/
+rsync -avz --exclude='.git' --exclude='.env*' --exclude='node_modules' --exclude='storage/logs/*' --exclude='storage/framework/cache/*' --exclude='storage/framework/sessions/*' --exclude='storage/framework/views/*' --exclude='tests' --exclude='.github' ./ usuario@servidor:/home/tu_usuario/satica-web/
 
 # 3. En servidor (SSH) - Configurar
 ssh usuario@servidor
-cd /home/tu_usuario/sat-ica-web
+cd /home/tu_usuario/satica-web
 
 # Configurar .env producción (ver README.md)
 cp .env.example .env
@@ -163,8 +163,8 @@ php -r "opcache_reset();"
 ```
 cPanel > Git Version Control
 - Crear repositorio:
-  - Ruta clon: /home/tu_usuario/sat-ica-web
-  - URL: https://github.com/JoseMC22/sat-ica-web.git
+  - Ruta clon: /home/tu_usuario/satica-web
+  - URL: https://github.com/JoseMC22/satica-web.git
   - Rama: main
 - Configurar deploy:
   - Script deploy: .cpanel/deploy.sh (ver abajo)
@@ -175,7 +175,7 @@ cPanel > Git Version Control
 #!/bin/bash
 set -e
 
-cd /home/tu_usuario/sat-ica-web
+cd /home/tu_usuario/satica-web
 
 # Pull latest
 git pull origin main
@@ -210,7 +210,7 @@ Ver `.github/workflows/deploy.yml` en el repositorio.
 ## 🔗 Configurar Document Root
 
 ### Opción 1: cPanel > Dominios > Document Root
-- Dominio principal: `/home/tu_usuario/sat-ica-web/public`
+- Dominio principal: `/home/tu_usuario/satica-web/public`
 - Subdominios: crear alias o addon domain apuntando igual
 
 ### Opción 2: Symlink (si no puedes cambiar document root)
@@ -218,20 +218,20 @@ Ver `.github/workflows/deploy.yml` en el repositorio.
 # En servidor
 cd /home/tu_usuario
 rm -rf public_html
-ln -s sat-ica-web/public public_html
+ln -s satica-web/public public_html
 ```
 
 ### Opción 3: .htaccess en public_html (redirección)
 ```apache
 # /home/tu_usuario/public_html/.htaccess
 RewriteEngine On
-RewriteCond %{REQUEST_URI} !^/sat-ica-web/public/
-RewriteRule ^(.*)$ /sat-ica-web/public/$1 [L,QSA]
+RewriteCond %{REQUEST_URI} !^/satica-web/public/
+RewriteRule ^(.*)$ /satica-web/public/$1 [L,QSA]
 ```
 
 ## ⚙️ Configuración .htaccess Producción
 
-**Archivo: `/home/tu_usuario/sat-ica-web/public/.htaccess`**
+**Archivo: `/home/tu_usuario/satica-web/public/.htaccess`**
 
 ```apache
 <IfModule mod_rewrite.c>
@@ -310,19 +310,19 @@ RewriteRule ^(.*)$ /sat-ica-web/public/$1 [L,QSA]
 ```
 cPanel > Cron Jobs
 # Laravel Scheduler (cada minuto)
-* * * * * /usr/local/bin/php /home/tu_usuario/sat-ica-web/artisan schedule:run >> /dev/null 2>&1
+* * * * * /usr/local/bin/php /home/tu_usuario/satica-web/artisan schedule:run >> /dev/null 2>&1
 
 # Limpieza logs (diario 3 AM)
-0 3 * * * find /home/tu_usuario/sat-ica-web/storage/logs -name "*.log" -mtime +30 -delete
+0 3 * * * find /home/tu_usuario/satica-web/storage/logs -name "*.log" -mtime +30 -delete
 
 # Backup BD (diario 2 AM)
-0 2 * * * /usr/local/bin/php /home/tu_usuario/sat-ica-web/artisan backup:run --only-db >> /home/tu_usuario/backups/backup-db.log 2>&1
+0 2 * * * /usr/local/bin/php /home/tu_usuario/satica-web/artisan backup:run --only-db >> /home/tu_usuario/backups/backup-db.log 2>&1
 
 # Backup completo (semanal domingo 1 AM)
-0 1 * * 0 /usr/local/bin/php /home/tu_usuario/sat-ica-web/artisan backup:run >> /home/tu_usuario/backups/backup-full.log 2>&1
+0 1 * * 0 /usr/local/bin/php /home/tu_usuario/satica-web/artisan backup:run >> /home/tu_usuario/backups/backup-full.log 2>&1
 
 # Optimización BD (mensual)
-0 4 1 * * /usr/local/bin/php /home/tu_usuario/sat-ica-web/artisan db:optimize >> /home/tu_usuario/backups/optimize.log 2>&1
+0 4 1 * * /usr/local/bin/php /home/tu_usuario/satica-web/artisan db:optimize >> /home/tu_usuario/backups/optimize.log 2>&1
 ```
 
 ## 🔄 Queue Workers (Supervisor)
@@ -334,7 +334,7 @@ cPanel > Terminal (requiere acceso SSH root/sudo) O configurar en .bashrc
 # /etc/supervisor/conf.d/laravel-worker.conf
 [program:laravel-worker]
 process_name=%(program_name)s_%(process_num)02d
-command=/usr/local/bin/php /home/tu_usuario/sat-ica-web/artisan queue:work redis --sleep=3 --tries=3 --max-time=3600 --memory=128
+command=/usr/local/bin/php /home/tu_usuario/satica-web/artisan queue:work redis --sleep=3 --tries=3 --max-time=3600 --memory=128
 autostart=true
 autorestart=true
 stopasgroup=true
@@ -342,7 +342,7 @@ killasgroup=true
 user=tu_usuario
 numprocs=2
 redirect_stderr=true
-stdout_logfile=/home/tu_usuario/sat-ica-web/storage/logs/worker.log
+stdout_logfile=/home/tu_usuario/satica-web/storage/logs/worker.log
 stopwaitsecs=3600
 
 # Luego: supervisorctl reread && supervisorctl update && supervisorctl start laravel-worker:*
@@ -350,12 +350,12 @@ stopwaitsecs=3600
 
 **Sin acceso root (cPanel compartido):**
 - Usar `cPanel > Procesos en segundo plano` si disponible
-- O cron cada 5 min: `*/5 * * * * /usr/local/bin/php /home/tu_usuario/sat-ica-web/artisan queue:work --once --max-time=240 >> /dev/null 2>&1`
+- O cron cada 5 min: `*/5 * * * * /usr/local/bin/php /home/tu_usuario/satica-web/artisan queue:work --once --max-time=240 >> /dev/null 2>&1`
 
 ## ✅ Checklist Post-Deploy
 
 - [ ] Sitio carga en HTTPS con certificado válido
-- [ ] Headers seguridad presentes (ver con `curl -I https://sat-ica.gob.pe`)
+- [ ] Headers seguridad presentes (ver con `curl -I https://satica.gob.pe`)
 - [ ] CSP no bloquea recursos legítimos (consola navegador)
 - [ ] Panel admin accesible: `/admin` (Filament) o `/login` (Breeze)
 - [ ] 2FA funciona: login admin → QR code → TOTP
@@ -373,7 +373,7 @@ stopwaitsecs=3600
 
 ```bash
 # En servidor
-cd /home/tu_usuario/sat-ica-web
+cd /home/tu_usuario/satica-web
 
 # Último commit estable conocido
 git log --oneline -10
@@ -391,9 +391,9 @@ php artisan filament:optimize
 
 | Rol | Contacto |
 |-----|----------|
-| DevOps / Servidor | hosting@sat-ica.gob.pe |
-| Seguridad | seguridad@sat-ica.gob.pe |
-| Desarrollo | dev@sat-ica.gob.pe |
+| DevOps / Servidor | hosting@satica.gob.pe |
+| Seguridad | seguridad@satica.gob.pe |
+| Desarrollo | dev@satica.gob.pe |
 | Proveedor cPanel | Soporte proveedor hosting |
 
 ---

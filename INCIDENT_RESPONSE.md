@@ -8,9 +8,9 @@
 
 | Rol | Nombre | Teléfono | Email | Disponibilidad |
 |-----|--------|----------|-------|----------------|
-| **CISO / Responsable Seguridad** | [Nombre] | +51 XXX XXX XXX | ciso@sat-ica.gob.pe | 24/7 |
-| **DevOps / Infraestructura** | [Nombre] | +51 XXX XXX XXX | devops@sat-ica.gob.pe | 24/7 |
-| **Desarrollo Lead** | [Nombre] | +51 XXX XXX XXX | devlead@sat-ica.gob.pe | Horario laboral + guardia |
+| **CISO / Responsable Seguridad** | [Nombre] | +51 XXX XXX XXX | ciso@satica.gob.pe | 24/7 |
+| **DevOps / Infraestructura** | [Nombre] | +51 XXX XXX XXX | devops@satica.gob.pe | 24/7 |
+| **Desarrollo Lead** | [Nombre] | +51 XXX XXX XXX | devlead@satica.gob.pe | Horario laboral + guardia |
 | **Proveedor Hosting** | Soporte cPanel | [Tel proveedor] | soporte@proveedor.com | 24/7 |
 | **Autoridades (SIEM/CERT)** | CERT Perú | +51 1 XXX XXXX | cert@cert.gob.pe | 24/7 |
 
@@ -90,7 +90,7 @@ php artisan auth:logout-all-users
 php artisan key:generate --force
 
 # 3. Deshabilitar usuarios comprometidos
-php artisan user:disable --email=comprometido@sat-ica.gob.pe
+php artisan user:disable --email=comprometido@satica.gob.pe
 
 # 4. Forzar reset 2FA para todos admins
 php artisan 2fa:reset-all --role=admin
@@ -205,7 +205,7 @@ ps auxf > "$EVIDENCE_DIR/network/ps.txt" 2>/dev/null || true
 crontab -l > "$EVIDENCE_DIR/network/crontab.txt" 2>/dev/null || true
 
 # 8. Integridad código
-cd /home/tu_usuario/sat-ica-web
+cd /home/tu_usuario/satica-web
 git log --oneline -20 > "$EVIDENCE_DIR/config/git_log.txt"
 git status > "$EVIDENCE_DIR/config/git_status.txt"
 git diff HEAD~5..HEAD > "$EVIDENCE_DIR/config/git_diff.patch"
@@ -314,7 +314,7 @@ mysql -u sat_ica_app -p sat_ica < backup_20241128_020000.sql
 
 # Restaurar archivos (storage/app/public)
 # Desde S3 o backup local
-aws s3 sync s3://sat-ica-backups/storage/ storage/app/public/ --delete
+aws s3 sync s3://satica-backups/storage/ storage/app/public/ --delete
 
 # 5. Rebuild y verificar
 composer install --no-dev --optimize-autoloader
@@ -434,7 +434,7 @@ php artisan optimize:clear && php artisan optimize
 #!/bin/bash
 # USO: ./emergency_lockdown.sh "Razón del bloqueo"
 REASON="${1:-Incidente de seguridad}"
-cd /home/tu_usuario/sat-ica-web
+cd /home/tu_usuario/satica-web
 php artisan down --secret="$(openssl rand -hex 16)" --render="errors.503" --retry=3600
 echo "Sitio en mantenimiento. Razón: $REASON"
 # Notificar Slack/Email
@@ -444,7 +444,7 @@ curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"🚨 LOCKDO
 **`emergency_rotate_secrets.sh`** - Rotación masiva
 ```bash
 #!/bin/bash
-cd /home/tu_usuario/sat-ica-web
+cd /home/tu_usuario/satica-web
 php artisan key:generate --force
 php artisan jwt:secret --force 2>/dev/null || true
 php artisan cache:clear
@@ -456,9 +456,9 @@ echo "Secretos rotados. Actualizar .env con nuevos valores de DB, Redis, Mail, S
 **`emergency_backup_verify.sh`** - Verificar backup
 ```bash
 #!/bin/bash
-LATEST=$(aws s3 ls s3://sat-ica-backups/ --recursive | sort | tail -1 | awk '{print $4}')
+LATEST=$(aws s3 ls s3://satica-backups/ --recursive | sort | tail -1 | awk '{print $4}')
 echo "Último backup: $LATEST"
-aws s3 cp s3://sat-ica-backups/$LATEST /tmp/latest_backup.tar.gz
+aws s3 cp s3://satica-backups/$LATEST /tmp/latest_backup.tar.gz
 tar -tzf /tmp/latest_backup.tar.gz | head -20
 echo "Verificar integridad manualmente antes de restaurar."
 ```

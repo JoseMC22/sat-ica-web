@@ -823,13 +823,13 @@ npm audit --audit-level=high
 # Pegar header CSP de respuesta
 
 # 8. SSL Labs Test
-# https://www.ssllabs.com/ssltest/analyze.html?d=sat-ica.gob.pe
+# https://www.ssllabs.com/ssltest/analyze.html?d=satica.gob.pe
 
 # 9. Security Headers Check
-# https://securityheaders.com/?q=sat-ica.gob.pe
+# https://securityheaders.com/?q=satica.gob.pe
 
 # 10. Mozilla Observatory
-# https://observatory.mozilla.org/analyze/sat-ica.gob.pe
+# https://observatory.mozilla.org/analyze/satica.gob.pe
 ```
 
 ---

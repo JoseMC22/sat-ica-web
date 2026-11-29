@@ -24,7 +24,7 @@ class SafeInput implements ValidationRule
             $config->set('HTML.Allowed', '');
         } else {
             // Only safe tags for editorial content
-            $config->set('HTML.Allowed', 'p,b,i,u,em,strong,a[href|title|target],ul,ol,li,blockquote,br,h2,h3,h4,img[src|alt|width|height|loading],table,thead,tbody,tr,th,td,div[class],span[class]');
+            $config->set('HTML.Allowed', 'p,b,i,u,em,strong,a[href|title],ul,ol,li,blockquote,br,h2,h3,h4,img[src|alt|width|height],table,thead,tbody,tr,th,td,div[class],span[class]');
             $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
         }
 

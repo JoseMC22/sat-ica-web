@@ -8,12 +8,13 @@ class SecurityHeadersTest extends TestCase
 {
     public function test_hsts_header_on_https(): void
     {
-        $response = $this->get('/', [], [], [], ['HTTPS' => 'on']);
+        $response = $this->get('https://localhost/');
         
-        $this->assertStringContainsString('Strict-Transport-Security', $response->headers->get('Strict-Transport-Security'));
-        $this->assertStringContainsString('max-age=31536000', $response->headers->get('Strict-Transport-Security'));
-        $this->assertStringContainsString('includeSubDomains', $response->headers->get('Strict-Transport-Security'));
-        $this->assertStringContainsString('preload', $response->headers->get('Strict-Transport-Security'));
+        $hsts = $response->headers->get('Strict-Transport-Security');
+        $this->assertNotNull($hsts);
+        $this->assertStringContainsString('max-age=31536000', $hsts);
+        $this->assertStringContainsString('includeSubDomains', $hsts);
+        $this->assertStringContainsString('preload', $hsts);
     }
 
     public function test_x_frame_options_deny(): void
