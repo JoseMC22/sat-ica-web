@@ -3,6 +3,85 @@
 > **Superintendencia de Administración Tributaria de Ica**  
 > Sitio web institucional con hardening de seguridad tras incidente de hackeo previo.
 
+## 🖥️ Levantar la página web en local (verificado)
+
+Guía exacta, probada paso a paso en esta misma máquina (Windows 11, PHP 8.3, Composer 2.11, Node 26).
+Ejecutar todo desde la raíz del proyecto.
+
+### Requisitos locales
+
+- **PHP 8.3+** con extensiones: mbstring, openssl, pdo_sqlite (o pdo_mysql), fileinfo, gd/imagick, zip, intl
+- **Composer 2.x**
+- **Node.js 20+** y npm
+- No requiere Docker para desarrollo local (usa SQLite en memoria para tests y un `.env` local)
+
+### Pasos (de primera vez)
+
+```bash
+# 1. Dependencias PHP
+composer install
+
+# 2. Dependencias JS
+npm install
+
+# 3. Entorno y APP_KEY
+copy .env.example .env      # Linux/mac: cp .env.example .env
+php artisan key:generate
+
+# 4. Base de datos local (SQLite por defecto en desarrollo)
+#    - crear el archivo vacío si es la primera vez
+type nul > database\database.sqlite   # Linux/mac: touch database/database.sqlite
+php artisan migrate --seed
+
+# 5. Enlace public/storage (una sola vez)
+php artisan storage:link
+
+# 6. ¡IMPORTANTE! Compilar assets ANTES de servir,
+#    el layout hace @vite incondicional (CSP: cero JS/CSS inline):
+npm run build
+
+# 7. Levantar el servidor
+php artisan serve
+# → http://127.0.0.1:8000
+```
+
+### Pasos (re-levantar en sesiones siguientes)
+
+```bash
+npm run build        # solo si cambiaste resources/js o resources/css
+php artisan serve    # http://127.0.0.1:8000
+```
+
+### Verificación rápida (lo que se comprobó el día de hoy)
+
+| URL | Estado esperado |
+|-----|------------------|
+| `http://127.0.0.1:8000/` | 200, `lang="es"`, skip-link, CSP con nonce |
+| `http://127.0.0.1:8000/organigrama` | 200, árbol legible sin JS |
+| `http://127.0.0.1:8000/quienes-somos` | 200, secciones misión/visión/valores/historia |
+| `http://127.0.0.1:8000/normativa` | 200, agrupada por tipo |
+| `http://127.0.0.1:8000/transparencia` | 200 |
+| `http://127.0.0.1:8000/login` | 302 → filamanim admin |
+| `http://127.0.0.1:8000/admin` | 302 → login Filament (con 2FA tras login) |
+
+Además, las respuestas llevan los headers de seguridad:
+`Content-Security-Policy` con `nonce-*`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` (ver `tests/Security/SecurityHeadersTest.php`).
+
+### Panel de administración
+
+- URL: `http://127.0.0.1:8000/admin`
+- Login con usuario + contraseña + **2FA obligatorio** para roles `super-admin`/`admin`.
+- Los 5 roles de panel (`super-admin, admin, editor, author, publicidad, transparencia`) se crean con `php artisan migrate --seed` (RolesAndPermissionsSeeder).
+- Para el primer login de admin: crear un usuario y asignar rol + secret TOTP;
+  ver `tests/Security/AuthTwoFactorTest.php` para el flujo esperado.
+
+### Notas de operacion
+
+- El layout requiere `public/build/manifest.json`: si dejas sin `npm run build`, **todas las páginas van a 500** con `ViteManifestNotFoundException`.
+- Modo desarrollo con recarga en vivo: `npm run dev` (Vite dev server) en una terminal y `php artisan serve` en otra.
+- Los banners/zonas no existen por defecto: créalos desde el panel (módulo Publicidad) para ver la rotación en la home.
+- Expiración de banners: `php artisan banners:expire` (también corre diario vía scheduler).
+- Contenido de Quiénes Somos: el seeder crea 5 páginas **sin publicar**; la institución las revisa y publica desde el admin.
 ## 🎯 Objetivo
 
 Portal web institucional robusto y seguro para el SAT Ica, con módulos de gestión de contenido (artículos, noticias, publicidad), organigrama interactivo, y sección de transparencia/quiénes somos. **La seguridad es la prioridad absoluta** tras el incidente anterior.
@@ -58,7 +137,9 @@ app/
 └── Observers/              # Eventos de modelo para auditoría
 ```
 
-## 🚀 Instalación Local
+## 🚀 Instalación Local (producción/staging)
+
+> **Nota:** la guía paso a paso para levantar y probar la web en tu máquina está arriba, en “Levantar la página web en local (verificado)”. Esta sección documenta la instalación completa para un servidor.
 
 ### Requisitos
 - PHP 8.3+
