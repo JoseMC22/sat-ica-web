@@ -32,6 +32,7 @@
         ['label' => 'Quiénes Somos', 'url' => $homeUrl.'#quienes-somos'],
         ['label' => 'Noticias', 'url' => $homeUrl.'#noticias'],
         ['label' => 'Artículos', 'url' => $homeUrl.'#articulos'],
+        ['label' => 'Organigrama', 'url' => route('organigrama.public'), 'route' => 'organigrama.public'],
         ['label' => 'Contacto', 'url' => $homeUrl.'#contacto'],
     ];
 @endphp

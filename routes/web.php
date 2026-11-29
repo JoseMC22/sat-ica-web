@@ -5,12 +5,14 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\OrgUnitController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BannerTrackingController;
 use App\Http\Controllers\TwoFactor\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use App\Http\Middleware\AdvancedRateLimit;
 use App\Services\BannerRotationService;
+use App\Services\OrgChartService;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -23,6 +25,20 @@ Route::get('/', static fn () => view('welcome', [
     // Weighted rotation (S8): the home zone renders whatever banner is active.
     'bannerPublicidad' => app(BannerRotationService::class)->selectForZone('header')->first(),
 ]))->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Public organizational chart (S9)
+|--------------------------------------------------------------------------
+|
+| Server-rendered read-only tree: OrgChartService already hides unpublished
+| units and every descendant of an unpublished ancestor, so the template only
+| renders what it receives. No JavaScript is involved in this page.
+|
+*/
+Route::get('/organigrama', static fn () => view('org-chart.public', [
+    'units' => app(OrgChartService::class)->tree(),
+]))->name('organigrama.public');
 
 /*
 |--------------------------------------------------------------------------
@@ -92,6 +108,31 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
         Route::get('/banners/{banner}/edit', [BannerController::class, 'edit'])->name('banners.edit');
         Route::put('/banners/{banner}', [BannerController::class, 'update'])->name('banners.update');
         Route::delete('/banners/{banner}', [BannerController::class, 'destroy'])->name('banners.destroy');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Admin panel - organizational chart (S9)
+|--------------------------------------------------------------------------
+|
+| Editorial roles only (same guard as the article module). `reorder` and
+| `move` are declared before the parameterized routes so the literal paths
+| always win; both are validated by their FormRequest and authorized again
+| inside it.
+|
+*/
+Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin'])])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(static function (): void {
+        Route::get('/org-units', [OrgUnitController::class, 'index'])->name('org-units.index');
+        Route::get('/org-units/create', [OrgUnitController::class, 'create'])->name('org-units.create');
+        Route::post('/org-units/reorder', [OrgUnitController::class, 'reorder'])->name('org-units.reorder');
+        Route::post('/org-units/move', [OrgUnitController::class, 'move'])->name('org-units.move');
+        Route::post('/org-units', [OrgUnitController::class, 'store'])->name('org-units.store');
+        Route::get('/org-units/{orgUnit}/edit', [OrgUnitController::class, 'edit'])->name('org-units.edit');
+        Route::put('/org-units/{orgUnit}', [OrgUnitController::class, 'update'])->name('org-units.update');
+        Route::delete('/org-units/{orgUnit}', [OrgUnitController::class, 'destroy'])->name('org-units.destroy');
     });
 
 /*
