@@ -15,9 +15,9 @@ use App\Http\Controllers\TwoFactor\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use App\Http\Middleware\AdvancedRateLimit;
 use App\Models\AboutPage;
+use App\Models\Article;
 use App\Models\LegalDocument;
 use App\Models\TransparencyItem;
-use App\Services\BannerRotationService;
 use App\Services\OrgChartService;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -29,9 +29,60 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Spatie\Permission\Middleware\RoleMiddleware;
 
 Route::get('/', static fn () => view('welcome', [
-    // Weighted rotation (S8): the home zone renders whatever banner is active.
-    'bannerPublicidad' => app(BannerRotationService::class)->selectForZone('header')->first(),
+    'featuredNews' => Article::query()
+        ->where('status', 'published')
+        ->whereNotNull('published_at')
+        ->where('published_at', '<=', now())
+        ->orderByDesc('published_at')
+        ->limit(3)
+        ->with('category')
+        ->get(),
 ]))->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Public news listing and detail (articles module read side)
+|--------------------------------------------------------------------------
+|
+| Same publication contract as the other public modules: only rows with
+| `status = published` and a non-future `published_at` ever reach a public
+| page. The index is paginated server side (six cards per page) and the
+| detail addresses an article by its unique, non-editable slug.
+|
+*/
+Route::get('/noticias', static function () {
+    $articles = Article::query()
+        ->where('status', 'published')
+        ->whereNotNull('published_at')
+        ->where('published_at', '<=', now())
+        ->orderByDesc('published_at')
+        ->orderBy('id')
+        ->with('category')
+        ->paginate(6);
+
+    return view('news.index', ['articles' => $articles]);
+})->name('noticias.index');
+
+Route::get('/noticias/{article:slug}', static function (Article $article) {
+    abort_unless(
+        $article->status === 'published'
+            && $article->published_at !== null
+            && $article->published_at->lte(now()),
+        404,
+    );
+
+    $related = Article::query()
+        ->where('status', 'published')
+        ->whereNotNull('published_at')
+        ->where('published_at', '<=', now())
+        ->whereKeyNot($article->getKey())
+        ->orderByDesc('published_at')
+        ->limit(2)
+        ->with('category')
+        ->get();
+
+    return view('news.show', ['article' => $article, 'related' => $related]);
+})->name('noticias.show');
 
 /*
 |--------------------------------------------------------------------------
