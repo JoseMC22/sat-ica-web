@@ -70,7 +70,10 @@
     <header x-data="{ open: false }">
         <div class="wrap nav" id="header-nav">
             <a class="logo" href="{{ $homeUrl }}">
-                <img src="{{ asset('sat_logo.jpg') }}" alt="{{ __('Logotipo de :name', ['name' => $siteName]) }}" width="40" height="40" class="logo-img">
+                <img src="{{ asset('sat_logo.jpeg') }}" alt="{{ __('Logotipo de :name', ['name' => $siteName]) }}" width="82" height="58" class="logo-img">
+                <span class="flex flex-col">
+                    <span class="text-fluid-sm font-semibold text-ink-600">{{ $siteLegalName }}</span>
+                </span>
             </a>
 
             <button type="button" class="menu-btn"
