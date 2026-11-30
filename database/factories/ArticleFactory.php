@@ -39,10 +39,13 @@ class ArticleFactory extends Factory
 
     /**
      * A published article (visible on the public site).
+     *
+     * States are plain arrays (not closures): the framework rebinds state
+     * closures and PHP refuses to bind an instance to a static closure.
      */
     public function published(): static
     {
-        return $this->state(static fn (): array => [
+        return $this->state([
             'status'       => 'published',
             'published_at' => \now(),
         ]);

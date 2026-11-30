@@ -6,51 +6,50 @@
 @section('content')
     @php
         /*
-         | Public transparency portal (S10, ley de acceso a la información).
+         | Public transparency portal (S10, ley de acceso a la información) —
+         | body markup and classes ported from artboard
+         | design/sat-ica-public/06-transparencia.html (`.wrap`, `.pagehead`,
+         | `article.doc`, `.listbg`, `.sec-head`, `.doc-cols`, `a.down`).
          |
          | `$disclosure` is the institutional block editable from the admin
-         | module (an about_pages row with the `transparencia` key) and `$items`
+         | module (an about_pages row with the `transparencia` key): its title
+         | is the page heading and its body is the 720px intro card. `$items`
          | only contains published transparency items, ordered by publication
          | date. Download links point at the public storage URL of the uploaded
          | document and announce the file type in Spanish. No JavaScript.
          */
+        $pageTitle = $disclosure instanceof \App\Models\AboutPage && filled($disclosure->title)
+            ? $disclosure->title
+            : 'Transparencia';
     @endphp
 
-    <section aria-labelledby="transparencia-titulo" class="bg-white">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <div class="flex flex-col gap-3">
-                <p class="text-fluid-sm font-semibold uppercase tracking-widest text-brand-700">Acceso a la información</p>
-                <h1 id="transparencia-titulo" class="text-fluid-display font-bold text-balance text-ink-900">
-                    Transparencia
-                </h1>
-                <p class="max-w-prose text-fluid-lead text-ink-700">
-                    Información pública de oficio de la institución, en cumplimiento de la Ley de Transparencia y
-                    Acceso a la Información Pública.
-                </p>
+    <div class="wrap">
+        <div class="pagehead">
+            <p class="eyebrow">Acceso a la información</p>
+            <h1 id="transparencia-titulo" class="page-title scroll-mt-28">{{ $pageTitle }}</h1>
+            <p class="lead">
+                Información pública de oficio de la institución, en cumplimiento de la Ley de Transparencia y
+                Acceso a la Información Pública.
+            </p>
+        </div>
+
+        @if ($disclosure instanceof \App\Models\AboutPage && filled($disclosure->content))
+            <article class="doc mb-2 max-w-[720px]">
+                {!! $disclosure->content !!}
+            </article>
+        @endif
+    </div>
+
+    <div class="listbg">
+        <div class="wrap pb-16">
+            <div class="sec-head">
+                <span class="eyebrow">Documentos</span>
+                <h2 id="documentos-titulo" class="scroll-mt-28">Documentos de transparencia</h2>
+                <p>Publicaciones oficiales disponibles para su descarga.</p>
             </div>
 
-            @if ($disclosure instanceof \App\Models\AboutPage)
-                <div class="mt-8 max-w-prose">
-                    <x-card as="section" :heading="$disclosure->title" :heading-level="2">
-                        @if (filled($disclosure->content))
-                            <div class="space-y-4 text-fluid-base text-ink-700">
-                                {!! $disclosure->content !!}
-                            </div>
-                        @endif
-                    </x-card>
-                </div>
-            @endif
-        </div>
-    </section>
-
-    <section aria-labelledby="documentos-titulo" class="bg-ink-50">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <x-section-heading id="documentos-titulo" eyebrow="Documentos" lead="Publicaciones oficiales disponibles para su descarga.">
-                Documentos de transparencia
-            </x-section-heading>
-
             @if ($items->isEmpty())
-                <div class="mt-8 max-w-prose">
+                <div class="max-w-prose py-8">
                     <x-card>
                         <p class="text-fluid-lead font-semibold text-ink-900">Todavía no hay documentos publicados.</p>
                         <p>Los documentos de transparencia aparecerán aquí en cuanto la institución los publique.</p>
@@ -58,36 +57,32 @@
                     </x-card>
                 </div>
             @else
-                <ul class="mt-8 grid gap-6 md:grid-cols-2">
+                <div class="doc-cols">
                     @foreach ($items as $item)
-                        <li>
-                            <x-card as="article" :heading="$item->title">
-                                @if (filled($item->description))
-                                    {!! $item->description !!}
-                                @endif
+                        <article class="doc">
+                            <h3>{{ $item->title }}</h3>
 
-                                @if ($item->published_at !== null)
-                                    <p class="text-fluid-sm text-ink-600">
-                                        Publicado el <time datetime="{{ $item->published_at->toDateString() }}">{{ $item->published_at->format('d/m/Y') }}</time>
-                                    </p>
-                                @endif
+                            @if (filled($item->description))
+                                {!! $item->description !!}
+                            @endif
 
-                                <x-slot:footer>
-                                    @if ($item->documentUrl() !== null)
-                                        <a href="{{ $item->documentUrl() }}"
-                                           aria-label="Descargar {{ $item->title }} (archivo {{ $item->documentTypeLabel() }})"
-                                           class="inline-flex items-center gap-2 rounded-lg border border-brand-700 px-4 py-3 text-fluid-sm font-semibold text-brand-800 hover:bg-brand-50">
-                                            Descargar {{ $item->documentTypeLabel() }}
-                                        </a>
-                                    @else
-                                        <x-status-badge variant="neutral">Sin archivo adjunto</x-status-badge>
-                                    @endif
-                                </x-slot:footer>
-                            </x-card>
-                        </li>
+                            @if ($item->published_at !== null)
+                                <time datetime="{{ $item->published_at->toDateString() }}">Publicado el {{ $item->published_at->format('d/m/Y') }}</time>
+                            @endif
+
+                            @if ($item->documentUrl() !== null)
+                                <a class="down"
+                                   href="{{ $item->documentUrl() }}"
+                                   aria-label="Descargar {{ $item->title }} (archivo {{ $item->documentTypeLabel() }})">
+                                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3M8 10 5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Descargar {{ $item->documentTypeLabel() }}
+                                </a>
+                            @else
+                                <x-status-badge variant="neutral">Sin archivo adjunto</x-status-badge>
+                            @endif
+                        </article>
                     @endforeach
-                </ul>
+                </div>
             @endif
         </div>
-    </section>
+    </div>
 @endsection

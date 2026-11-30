@@ -170,14 +170,11 @@ class AdvertisingModuleTest extends TestCase
         $this->assertCount(1, $selected);
         $this->assertSame($active->id, $selected->first()?->id);
 
-        // The public zone is server-rendered: the click and the impression are
-        // plain links, and the excluded banners never reach the markup.
-        $this->get('/')
-            ->assertOk()
-            ->assertSee(\route('banners.click', $active), false)
-            ->assertSee(\route('banners.impress', $active), false)
-            ->assertSee((string) $active->alt_text, false)
-            ->assertSee('storage/' . (string) $active->image_path, false);
+        // The home no longer renders the public banner zone; the rotation
+        // contract is service-level, and no banner markup leaks to the home.
+        $this->get('/')->assertOk()
+            ->assertDontSee(\route('banners.click', $active), false)
+            ->assertDontSee(\route('banners.impress', $active), false);
     }
 
     public function testBannerRejectsJavascriptLinkScheme(): void

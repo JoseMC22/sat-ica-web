@@ -6,7 +6,10 @@
 @section('content')
     @php
         /*
-         | Public normativa listing (S10).
+         | Public normativa listing (S10) — body markup and classes ported from
+         | artboard design/sat-ica-public/05-normativa.html (`.wrap`,
+         | `.pagehead`, `form.filterbar` + `.field`, `.listbg`, `.group-head`,
+         | `.group-title`, `.doc-cols`, `article.doc`, `a.down`).
          |
          | Documents arrive already filtered by the `published` scope and grouped
          | by `document_type` from the route. The `?type=` filter is a plain GET
@@ -15,42 +18,32 @@
          */
     @endphp
 
-    <section aria-labelledby="normativa-titulo" class="bg-white">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <div class="flex flex-col gap-3">
-                <p class="text-fluid-sm font-semibold uppercase tracking-widest text-brand-700">Marco legal</p>
-                <h1 id="normativa-titulo" class="text-fluid-display font-bold text-balance text-ink-900">
-                    Normativa
-                </h1>
-                <p class="max-w-prose text-fluid-lead text-ink-700">
-                    Leyes, normas, resoluciones y directivas que rigen la actuación de la institución.
-                </p>
+    <div class="wrap">
+        <div class="pagehead">
+            <p class="eyebrow">Marco legal</p>
+            <h1 id="normativa-titulo" class="page-title scroll-mt-28">Normativa</h1>
+            <p class="lead">Leyes, normas, resoluciones y directivas que rigen la actuación de la institución.</p>
+        </div>
+
+        <form class="filterbar" method="GET" action="{{ route('normativa.public') }}">
+            <div class="field">
+                <label for="normativa-type">Tipo de documento</label>
+                <select id="normativa-type" name="type">
+                    <option value="">Todos los tipos</option>
+                    @foreach ($types as $type => $label)
+                        <option value="{{ $type }}" @selected($selectedType === $type)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </div>
 
-            <form method="GET" action="{{ route('normativa.public') }}" class="mt-8 flex flex-wrap items-end gap-3">
-                <div class="flex flex-col gap-2">
-                    <label for="normativa-type" class="text-fluid-sm font-semibold text-ink-800">Tipo de documento</label>
-                    <select id="normativa-type"
-                            name="type"
-                            class="rounded-lg border border-ink-300 bg-white px-3 py-3 text-fluid-base text-ink-900 shadow-sm">
-                        <option value="">Todos los tipos</option>
-                        @foreach ($types as $type => $label)
-                            <option value="{{ $type }}" @selected($selectedType === $type)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <button type="submit" class="btnsec">Filtrar</button>
+        </form>
+    </div>
 
-                <x-button-link type="submit" variant="secondary">Filtrar</x-button-link>
-            </form>
-        </div>
-    </section>
-
-    <section aria-labelledby="documentos-normativa-titulo" class="bg-ink-50">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <h2 id="documentos-normativa-titulo" class="text-fluid-title font-bold text-ink-900">Documentos normativos</h2>
-
+    <div class="listbg">
+        <div class="wrap pb-16">
             @if ($documents->isEmpty())
-                <div class="mt-8 max-w-prose">
+                <div class="max-w-prose py-8">
                     <x-card>
                         <p class="text-fluid-lead font-semibold text-ink-900">No hay documentos publicados para esta selección.</p>
                         <p>Vuelve a intentarlo con otro tipo de documento o consulta la normativa completa.</p>
@@ -58,48 +51,45 @@
                     </x-card>
                 </div>
             @else
-                <div class="mt-8 space-y-12">
-                    @foreach ($types as $type => $label)
-                        @continue(! $documents->has($type))
+                @foreach ($types as $type => $label)
+                    @continue(! $documents->has($type))
 
-                        <section id="normativa-{{ $type }}"
-                                 aria-labelledby="normativa-{{ $type }}-titulo"
-                                 class="scroll-mt-28">
-                            <x-section-heading :id="'normativa-' . $type . '-titulo'">{{ $label }}</x-section-heading>
+                    <section id="normativa-{{ $type }}"
+                             aria-labelledby="normativa-{{ $type }}-titulo"
+                             class="scroll-mt-28">
+                        <div class="group-head">
+                            <span class="eyebrow">Marco legal</span>
+                            <h2 id="normativa-{{ $type }}-titulo" class="group-title">{{ $label }}</h2>
+                        </div>
 
-                            <ul class="mt-6 grid gap-6 md:grid-cols-2">
-                                @foreach ($documents->get($type) as $document)
-                                    <li>
-                                        <x-card as="article" :heading="$document->title">
-                                            @if (filled($document->summary))
-                                                <p>{{ $document->summary }}</p>
-                                            @endif
+                        <div class="doc-cols">
+                            @foreach ($documents->get($type) as $document)
+                                <article class="doc">
+                                    <h3>{{ $document->title }}</h3>
 
-                                            @if ($document->published_at !== null)
-                                                <p class="text-fluid-sm text-ink-600">
-                                                    Publicado el <time datetime="{{ $document->published_at->toDateString() }}">{{ $document->published_at->format('d/m/Y') }}</time>
-                                                </p>
-                                            @endif
+                                    @if (filled($document->summary))
+                                        <p>{{ $document->summary }}</p>
+                                    @endif
 
-                                            <x-slot:footer>
-                                                @if ($document->fileUrl() !== null)
-                                                    <a href="{{ $document->fileUrl() }}"
-                                                       aria-label="Descargar {{ $document->title }} (archivo {{ $document->fileTypeLabel() }})"
-                                                       class="inline-flex items-center gap-2 rounded-lg border border-brand-700 px-4 py-3 text-fluid-sm font-semibold text-brand-800 hover:bg-brand-50">
-                                                        Descargar {{ $document->fileTypeLabel() }}
-                                                    </a>
-                                                @else
-                                                    <x-status-badge variant="neutral">Sin archivo adjunto</x-status-badge>
-                                                @endif
-                                            </x-slot:footer>
-                                        </x-card>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </section>
-                    @endforeach
-                </div>
+                                    @if ($document->published_at !== null)
+                                        <time datetime="{{ $document->published_at->toDateString() }}">Publicado el {{ $document->published_at->format('d/m/Y') }}</time>
+                                    @endif
+
+                                    @if ($document->fileUrl() !== null)
+                                        <a class="down"
+                                           href="{{ $document->fileUrl() }}"
+                                           aria-label="Descargar {{ $document->title }} (archivo {{ $document->fileTypeLabel() }})">
+                                            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3M8 10 5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Descargar {{ $document->fileTypeLabel() }}
+                                        </a>
+                                    @else
+                                        <x-status-badge variant="neutral">Sin archivo adjunto</x-status-badge>
+                                    @endif
+                                </article>
+                            @endforeach
+                        </div>
+                    </section>
+                @endforeach
             @endif
         </div>
-    </section>
+    </div>
 @endsection

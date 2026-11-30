@@ -31,8 +31,7 @@
     $navigation = [
         ['label' => 'Inicio', 'url' => $homeUrl, 'route' => 'home'],
         ['label' => 'Quiénes Somos', 'url' => route('about.public'), 'route' => 'about.public'],
-        ['label' => 'Noticias', 'url' => $homeUrl.'#noticias'],
-        ['label' => 'Artículos', 'url' => $homeUrl.'#articulos'],
+        ['label' => 'Noticias', 'url' => route('noticias.index'), 'route' => 'noticias.*'],
         ['label' => 'Organigrama', 'url' => route('organigrama.public'), 'route' => 'organigrama.public'],
         ['label' => 'Normativa', 'url' => route('normativa.public'), 'route' => 'normativa.public'],
         ['label' => 'Transparencia', 'url' => route('transparencia.public'), 'route' => 'transparencia.public'],
@@ -68,52 +67,40 @@
 <body class="min-h-screen bg-white font-sans text-fluid-base text-ink-800 antialiased">
     <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
 
-    <header class="sticky top-0 z-40 border-b border-ink-200 bg-white/95 backdrop-blur">
-        <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-gutter py-4 lg:px-8"
-             x-data="{ open: false }">
-            <a href="{{ $homeUrl }}"
-               class="flex items-center gap-3 rounded-lg">
-                <span class="flex size-10 items-center justify-center rounded-lg bg-brand-700 text-fluid-sm font-bold tracking-wide text-white"
-                      aria-hidden="true">SAT</span>
-                <span class="flex flex-col">
-                    <span class="text-fluid-lead font-bold leading-tight text-ink-900">{{ $siteName }}</span>
-                    <span class="hidden text-fluid-sm text-ink-600 sm:block">{{ $siteLegalName }}</span>
-                </span>
+    <header x-data="{ open: false }">
+        <div class="wrap nav" id="header-nav">
+            <a class="logo" href="{{ $homeUrl }}">
+                <img src="{{ asset('sat_logo.jpeg') }}" alt="{{ __('Logotipo de :name', ['name' => $siteName]) }}" class="logo-mark">
+                <span><span class="logo-legal">{{ $siteLegalName }}</span></span>
             </a>
 
-            <button type="button"
-                    class="inline-flex items-center gap-2 rounded-lg border border-ink-300 px-3 py-2 text-fluid-sm font-semibold text-ink-800 hover:bg-ink-100 lg:hidden"
+            <button type="button" class="menu-btn"
                     x-on:click="open = !open"
                     x-bind:aria-expanded="open"
                     aria-expanded="false"
-                    aria-controls="navegacion-principal">
+                    aria-controls="nav-principal">
                 Menú
-                <svg class="size-2" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-                    <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
             </button>
 
             {{--
-                Progressive enhancement: without JavaScript the bound `hidden`
-                class never applies, so the navigation stays visible. With
-                JavaScript, Alpine collapses it below `lg` and keeps the
-                aria-expanded state on the toggle in sync.
+                Progressive enhancement: without JavaScript the bound
+                `nav-closed` class never applies, so the navigation stays
+                visible. With JavaScript, Alpine starts it collapsed below
+                1024px and keeps aria-expanded on the toggle in sync —
+                mirroring the sat-ica-public artboard header.
             --}}
-            <nav id="navegacion-principal"
+            <nav id="nav-principal"
                  aria-label="Navegación principal"
-                 class="order-last w-full lg:order-none lg:w-auto lg:flex lg:items-center"
-                 x-bind:class="{ 'hidden': !open }">
-                <ul class="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-1">
+                 class="mainnav"
+                 x-bind:class="{ 'nav-closed': ! open }">
+                <ul>
                     @foreach ($navigation as $item)
                         @php($isCurrent = isset($item['route']) && request()->routeIs($item['route']))
                         <li>
-                            <a href="{{ $item['url'] }}"
-                               @if ($isCurrent) aria-current="page" @endif
-                               @class([
-                                   'inline-flex w-full items-center rounded-lg px-3 py-2 text-fluid-sm font-semibold transition-colors lg:w-auto',
-                                   'bg-brand-50 text-brand-800 ring-1 ring-brand-200' => $isCurrent,
-                                   'text-ink-700 hover:bg-ink-100 hover:text-brand-800' => ! $isCurrent,
-                               ])>{{ $item['label'] }}</a>
+                            <a href="{{ $item['url'] }}" @if ($isCurrent) aria-current="page" @endif>{{ $item['label'] }}</a>
                         </li>
                     @endforeach
                 </ul>

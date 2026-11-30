@@ -1,0 +1,62 @@
+{
+  "title": "SAT Ica — sitio público institucional",
+  "brief": "Mejorar el diseño de las páginas públicas del portal del SAT Ica (portada, Quiénes Somos, Organigrama, Normativa y Transparencia), manteniendo el lenguaje institucional azul brand + teal accent y los tokens de resources/css/app.css. Contenido real del proyecto, accesible (WCAG AA, focus visible, reduced-motion) y sin recursos externos.",
+  "artboards": [
+    {
+      "file": "01-home-balanza.html",
+      "title": "Home A — Balanza (hero oscuro + banda de datos)",
+      "tradeoff": "Máxima presencia institucional en el primer scroll (hero oscuro con banda de datos); el hero consume espacio antes de las noticias",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "07-home-diario.html",
+      "title": "Home B — Diario (hero claro + lista editorial)",
+      "tradeoff": "Más directo al contenido: noticias como lista editorial con fechas y CTA por ítem; renuncia al impacto visual del hero oscuro",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "08-noticias-index.html",
+      "title": "Noticias — índice con paginación (página 1 de 3)",
+      "tradeoff": "Listado completo ordenado por fecha con paginación accesible (44px por página); sin búsqueda ni filtros por categoría en esta dirección",
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "file": "09-detalle-noticia.html",
+      "title": "Detalle de noticia (imagen, cuerpo y relacionadas)",
+      "tradeoff": "Lectura enfocada de un aviso con imagen destacada y nav de regreso; el flujo home → índice → detalle completa el ruta editorial",
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "file": "02-quienes-somos.html",
+      "title": "Quiénes Somos (índice en página + secciones ancladas)",
+      "tradeoff": "ToC sin JavaScript navegable por anclas como muestra el template actual; requiere que el equipo publique las páginas de contenido",
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "file": "04-organigrama.html",
+      "title": "Organigrama (árbol indented con responsables)",
+      "tradeoff": "Chequeo visual jerárquico de unidades y responsables; un árbol complejo necesita scroll vertical y no compara unidades entre sí",
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "file": "05-normativa.html",
+      "title": "Normativa (filtro GET + documentos por tipo)",
+      "tradeoff": "Filtro server-side sin JS y descargas por documento; sin búsquedas por texto ni paginación en esta dirección",
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "file": "06-transparencia.html",
+      "title": "Transparencia (bloque legal + documentos descargables)",
+      "tradeoff": "Portada de descargas oficial en cumplimiento de ley; lista plana de documentos sin agrupación temática",
+      "width": 1280,
+      "height": 900
+    }
+  ]
+}

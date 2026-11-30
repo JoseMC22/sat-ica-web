@@ -119,9 +119,10 @@ class OrgUnitTest extends TestCase
         $response->assertSee('mailto:tributos@sat-ica.gob.pe', false);
         $response->assertSee('href="tel:+51056234567"', false);
 
-        // Progressive disclosure for the third level, without any JavaScript.
-        $response->assertSee('Dependencias de Administración Tributaria', false);
-        $response->assertSee('<details', false);
+        // Artboard 04 draws the full tree: no progressive-disclosure fold.
+        $response->assertDontSee('<details', false);
+        $response->assertSee('ul class="children"', false);
+        $response->assertSee('>Recaudación</b>', false);
 
         // Unpublished data never reaches the public document.
         $response->assertDontSee('Unidad en borrador');

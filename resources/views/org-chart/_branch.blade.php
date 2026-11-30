@@ -1,106 +1,98 @@
 @php
     /*
-     | Recursive public organigrama branch (S9).
+     | Recursive public organigrama branch (S9) — artboard 04 markup:
+     | `li > div.unit(.root) > span.unit-avatar + div(b, span.role)` and
+     | `ul.children` for the dependencias, drawn in full (no folded <details>).
      |
      | Contract: $unit (one node of OrgChartService::tree()), $level (1 = root).
      |
      | Accessibility contract:
-     |  * every node is an <article> labelled by its own heading;
-     |  * every sub-branch <ul> is labelled by the heading of the unit it
-     |    belongs to (aria-labelledby), so a screen reader announces the branch;
-     |  * the heading level follows the tree level (h2 → h6), never skipping;
-     |  * from the grandchild level on, dependencias are folded into native
-     |    <details>/<summary>, which are keyboard accessible without JavaScript.
+     |  * every unit name is a <b> carrying the id that labels its own
+     |    sub-branch <ul> (aria-labelledby), so a screen reader announces which
+     |    unit a nested list belongs to;
+     |  * contact links keep their own aria-label and live inside the unit body;
+     |  * the artboard draws no per-level headings, so the only page-level
+     |    heading stays the <h1> of the page.
      */
-    $headingLevel = min(6, $level + 2);
     $headingId = 'org-unit-' . $unit['id'];
     $children = $unit['children'];
     $childLevel = $level + 1;
     $phoneHref = is_string($unit['phone']) ? preg_replace('/[^0-9+]/', '', $unit['phone']) : '';
+
+    // Artboard avatar shows two-letter initials; used when the unit has no photo.
+    $nameParts = preg_split('/\s+/u', trim((string) $unit['name'])) ?: [];
+    $initials = '';
+
+    if (count($nameParts) === 1) {
+        $initials = mb_strtoupper(mb_substr($nameParts[0], 0, 2));
+    } else {
+        foreach (array_slice($nameParts, 0, 2) as $part) {
+            $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+    }
+
+    $initials = $initials !== '' ? $initials : '?';
+
+    $headLabel = trim(implode(' — ', array_filter([
+        is_string($unit['head_title'] ?? null) ? $unit['head_title'] : null,
+        is_string($unit['head_name'] ?? null) ? $unit['head_name'] : null,
+    ], static fn (?string $value): bool => $value !== null && $value !== '')));
 @endphp
 
 <li>
-    <x-card as="article" aria-labelledby="{{ $headingId }}">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-            @if (filled($unit['photo_url']))
+    <div class="unit{{ $level === 1 ? ' root' : '' }}">
+        @if (filled($unit['photo_url']))
+            <span class="unit-avatar overflow-hidden">
                 <img src="{{ $unit['photo_url'] }}"
                      alt="Fotografía de {{ $unit['name'] }}"
-                     width="96"
-                     height="96"
+                     width="48"
+                     height="48"
                      loading="lazy"
                      decoding="async"
-                     class="size-24 shrink-0 rounded-lg border border-ink-200 object-cover">
+                     class="size-full object-cover">
+            </span>
+        @else
+            <span class="unit-avatar" aria-hidden="true">{{ $initials }}</span>
+        @endif
+
+        <div class="flex flex-col gap-1">
+            <b id="{{ $headingId }}">{{ $unit['name'] }}</b>
+
+            @if ($headLabel !== '')
+                <span class="role">{{ $headLabel }}</span>
             @endif
 
-            <div class="flex flex-col gap-2">
-                <h{{ $headingLevel }} id="{{ $headingId }}" class="text-fluid-lead font-semibold text-ink-900">
-                    {{ $unit['name'] }}
-                </h{{ $headingLevel }}>
+            @if (filled($unit['email']) || (filled($unit['phone']) && $phoneHref !== ''))
+                <ul class="flex flex-wrap gap-4">
+                    @if (filled($unit['email']))
+                        <li>
+                            <a href="mailto:{{ $unit['email'] }}"
+                               aria-label="Escribir un correo a {{ $unit['name'] }}"
+                               class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">
+                                {{ $unit['email'] }}
+                            </a>
+                        </li>
+                    @endif
 
-                @if (filled($unit['qualified_id']))
-                    <p class="text-fluid-sm text-ink-600">Identificador: {{ $unit['qualified_id'] }}</p>
-                @endif
-
-                @if (filled($unit['head_title']) || filled($unit['head_name']))
-                    <p class="text-fluid-base text-ink-800">
-                        @if (filled($unit['head_title']))
-                            <span class="font-semibold">{{ $unit['head_title'] }}</span>
-                        @endif
-                        @if (filled($unit['head_title']) && filled($unit['head_name']))
-                            &middot;
-                        @endif
-                        @if (filled($unit['head_name']))
-                            <span>{{ $unit['head_name'] }}</span>
-                        @endif
-                    </p>
-                @endif
-
-                @if (filled($unit['email']) || (filled($unit['phone']) && $phoneHref !== ''))
-                    <ul class="flex flex-wrap gap-4">
-                        @if (filled($unit['email']))
-                            <li>
-                                <a href="mailto:{{ $unit['email'] }}"
-                                   aria-label="Escribir un correo a {{ $unit['name'] }}"
-                                   class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">
-                                    {{ $unit['email'] }}
-                                </a>
-                            </li>
-                        @endif
-
-                        @if (filled($unit['phone']) && $phoneHref !== '')
-                            <li>
-                                <a href="tel:{{ $phoneHref }}"
-                                   aria-label="Llamar por teléfono a {{ $unit['name'] }}"
-                                   class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">
-                                    {{ $unit['phone'] }}
-                                </a>
-                            </li>
-                        @endif
-                    </ul>
-                @endif
-            </div>
+                    @if (filled($unit['phone']) && $phoneHref !== '')
+                        <li>
+                            <a href="tel:{{ $phoneHref }}"
+                               aria-label="Llamar por teléfono a {{ $unit['name'] }}"
+                               class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">
+                                {{ $unit['phone'] }}
+                            </a>
+                        </li>
+                    @endif
+                </ul>
+            @endif
         </div>
-    </x-card>
+    </div>
 
     @if ($children !== [])
-        @if ($childLevel >= 3)
-            <details class="mt-3">
-                <summary class="cursor-pointer rounded text-fluid-sm font-semibold text-brand-800 underline-offset-4 hover:underline">
-                    Dependencias de {{ $unit['name'] }}
-                </summary>
-
-                <ul class="mt-3 space-y-4 border-l border-ink-200 pl-4" aria-labelledby="{{ $headingId }}">
-                    @foreach ($children as $child)
-                        @include('org-chart._branch', ['unit' => $child, 'level' => $childLevel])
-                    @endforeach
-                </ul>
-            </details>
-        @else
-            <ul class="mt-3 space-y-4 border-l border-ink-200 pl-4" aria-labelledby="{{ $headingId }}">
-                @foreach ($children as $child)
-                    @include('org-chart._branch', ['unit' => $child, 'level' => $childLevel])
-                @endforeach
-            </ul>
-        @endif
+        <ul class="children" aria-labelledby="{{ $headingId }}">
+            @foreach ($children as $child)
+                @include('org-chart._branch', ['unit' => $child, 'level' => $childLevel])
+            @endforeach
+        </ul>
     @endif
 </li>

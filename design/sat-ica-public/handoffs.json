@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "chosen": "06-transparencia.html",
+  "handoffs": {
+    "01-home-balanza.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-11-29T17:04:01.957Z",
+      "startedAt": "2026-11-29T17:04:17.403Z",
+      "implementedAt": "2026-11-29T17:10:51.896Z",
+      "previewUrl": "http://127.0.0.1:8000/"
+    },
+    "08-noticias-index.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-11-29T17:04:06.435Z",
+      "startedAt": "2026-11-29T17:11:18.252Z",
+      "implementedAt": "2026-11-29T17:11:44.000Z",
+      "previewUrl": "http://127.0.0.1:8000/noticias"
+    },
+    "09-detalle-noticia.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-11-29T17:04:08.055Z",
+      "startedAt": "2026-11-29T17:11:56.106Z",
+      "implementedAt": "2026-11-29T17:13:34.441Z",
+      "previewUrl": "http://127.0.0.1:8000/noticias/calendario-de-vencimientos-de-enero-2026"
+    },
+    "02-quienes-somos.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-11-29T17:04:14.588Z",
+      "startedAt": "2026-11-29T17:13:55.812Z",
+      "implementedAt": "2026-11-29T17:16:12.716Z",
+      "previewUrl": "http://127.0.0.1:8000/quienes-somos"
+    },
+    "05-normativa.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-11-29T17:04:43.211Z",
+      "startedAt": "2026-11-29T17:16:38.473Z",
+      "implementedAt": "2026-11-29T17:19:11.308Z",
+      "previewUrl": "http://127.0.0.1:8000/normativa"
+    },
+    "04-organigrama.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-11-29T17:04:44.452Z",
+      "startedAt": "2026-11-29T17:19:35.484Z",
+      "implementedAt": "2026-11-29T17:20:46.447Z",
+      "previewUrl": "http://127.0.0.1:8000/organigrama"
+    },
+    "06-transparencia.html": {
+      "status": "implemented",
+      "queued": true,
+      "sentAt": "2026-11-29T17:04:54.788Z",
+      "startedAt": "2026-11-29T17:21:01.878Z",
+      "implementedAt": "2026-11-29T17:22:39.717Z",
+      "previewUrl": "http://127.0.0.1:8000/transparencia"
+    }
+  }
+}
