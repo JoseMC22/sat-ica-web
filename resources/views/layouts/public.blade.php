@@ -70,8 +70,7 @@
     <header x-data="{ open: false }">
         <div class="wrap nav" id="header-nav">
             <a class="logo" href="{{ $homeUrl }}">
-                <span class="logo-mark" aria-hidden="true">SAT</span>
-                <span><span class="logo-name">{{ $siteName }}</span><br><span class="logo-legal">{{ $siteLegalName }}</span></span>
+                <img src="{{ asset('sat_logo.jpg') }}" alt="{{ __('Logotipo de :name', ['name' => $siteName]) }}" width="40" height="40" class="logo-img">
             </a>
 
             <button type="button" class="menu-btn"
