@@ -164,7 +164,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        padding-block: 16px;
+        padding-block: 2px;
     }
 
     .logo {
