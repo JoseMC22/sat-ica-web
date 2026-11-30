@@ -261,6 +261,12 @@
             flex-direction: row;
             align-items: center;
         }
+
+        /* One-line header: the nav keeps its spot beside the logo at desktop
+           widths; narrower viewports keep the wrapped/collapsed behavior. */
+        .nav {
+            flex-wrap: nowrap;
+        }
     }
 }
 

@@ -72,7 +72,7 @@
             <a class="logo" href="{{ $homeUrl }}">
                 <img src="{{ asset('sat_logo.jpeg') }}" alt="{{ __('Logotipo de :name', ['name' => $siteName]) }}" width="82" height="58" class="logo-img">
                 <span class="flex flex-col">
-                    <span class="text-fluid-sm font-semibold text-ink-600">{{ $siteLegalName }}</span>
+                    <span class="max-w-[240px] text-[12px] font-semibold leading-[1.35] text-ink-600">{{ $siteLegalName }}</span>
                 </span>
             </a>
 
