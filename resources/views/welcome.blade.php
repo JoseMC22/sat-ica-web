@@ -1,190 +1,139 @@
 @extends('layouts.public')
 
 @section('title', 'Inicio')
-@section('description', 'Sitio web institucional del SAT Ica: información institucional, noticias, artículos, publicidad, organigrama y transparencia.')
+@section('description', 'Sitio web institucional del SAT Ica: información institucional, noticias, normativa y transparencia.')
 
 @section('content')
     @php
         /*
-         | Placeholder collections (T4 scope). T5 will pass published news and
-         | articles here and T8 the "Quiénes somos" content; every section below
-         | is already empty-friendly, so nothing has to be restructured later.
+         | Public home — `<main>` of artboard design/sat-ica-public/01-home-balanza.html
+         | ported 1:1: the same element tree and the same class names
+         | (.hero / .hero-grid / .hero-panel / .quick / .sec-head / .news-grid /
+         | .news-card / .fig / .body / .more / .tag / .contact-grid / .contact-card),
+         | whose styles live in resources/css/app.css `@layer components`.
+         |
+         | Artboard fixture copy is not copied: the institutional names, hero copy
+         | and quick-access targets come from the application, and the news cards
+         | are rendered from the real $featuredNews collection (three newest
+         | published items, or a friendly empty state).
+         |
+         | Only rules the artboard expresses through `section`/`#noticias`/`#contacto`
+         | id selectors have no ported component class, so they are reproduced with
+         | utilities: 64px band padding (pt-16), the artboard's 104px news/contact
+         | bottom padding (pb-[104px]), ink-50 band background and 48px band rhythm
+         | (mb-12), and the 96px anchor offset that keeps the sticky header off the
+         | section heading (scroll-mt-24).
+         |
+         | The layout owns $siteName/$siteLegalName, but a child view renders before
+         | the layout, so the two defaults are declared here for direct use.
          */
-        $noticias = [];
-        $articulos = [];
+        $siteName ??= 'SAT Ica';
+        $siteLegalName ??= 'Superintendencia de Administración Tributaria de Ica';
     @endphp
 
-    {{-- Hero: the page's only <h1>. --}}
-    <section class="bg-brand-900 text-white" aria-labelledby="hero-titulo">
-        <div class="mx-auto grid w-full max-w-6xl gap-8 px-gutter py-section lg:grid-cols-2 lg:items-center lg:px-8">
-            <div class="flex flex-col gap-4">
-                <p class="text-fluid-sm font-semibold uppercase tracking-widest text-accent-200">
-                    Superintendencia de Administración Tributaria de Ica
-                </p>
-                <h1 id="hero-titulo" class="text-fluid-display font-bold text-balance">
+    {{-- Hero: the page's only <h1>; .hero carries the 160deg brand gradient. --}}
+    <section class="hero" aria-labelledby="hero">
+        <div class="wrap hero-grid">
+            <div>
+                <p class="eyebrow">{{ $siteLegalName }}</p>
+                <h1 id="hero" class="mb-4 text-[clamp(34px,4vw,52px)] font-bold leading-[1.08] tracking-[-.02em] text-balance">
                     Administración tributaria transparente al servicio de Ica
                 </h1>
-                <p class="max-w-prose text-fluid-lead text-brand-100">
+                <p class="lead">
                     Información institucional, normativa, noticias y servicios del SAT Ica en un solo lugar,
                     con contenido accesible para todas las personas.
                 </p>
-                <div class="mt-2 flex flex-wrap gap-3">
-                    <x-button-link href="#quienes-somos" variant="secondary">Conoce la institución</x-button-link>
-                    <x-button-link href="#noticias" variant="onDark">Últimas noticias</x-button-link>
+                <div class="cta-row">
+                    <a class="btn btn-secondary" href="{{ route('about.public') }}">Conoce la institución</a>
+                    <a class="btn btn-onDark" href="#noticias">Últimas noticias</a>
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-white/20 bg-white/5 p-6">
-                <h2 class="text-fluid-lead font-semibold">Accesos institucionales</h2>
-                <ul class="mt-4 space-y-3 text-fluid-base">
-                    <li>
-                        <a href="#quienes-somos" class="flex items-start gap-3 rounded-lg p-2 text-white underline-offset-4 hover:bg-white/10 hover:underline">
-                            <span class="mt-1 size-2 shrink-0 rounded-full bg-accent-300" aria-hidden="true"></span>
-                            <span>Quiénes somos: misión, visión y valores</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#noticias" class="flex items-start gap-3 rounded-lg p-2 text-white underline-offset-4 hover:bg-white/10 hover:underline">
-                            <span class="mt-1 size-2 shrink-0 rounded-full bg-accent-300" aria-hidden="true"></span>
-                            <span>Noticias y comunicados oficiales</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#articulos" class="flex items-start gap-3 rounded-lg p-2 text-white underline-offset-4 hover:bg-white/10 hover:underline">
-                            <span class="mt-1 size-2 shrink-0 rounded-full bg-accent-300" aria-hidden="true"></span>
-                            <span>Artículos y normativa tributaria</span>
-                        </a>
-                    </li>
-                </ul>
+            <div class="hero-panel">
+                <h2>Accesos institucionales</h2>
+                <div class="quick">
+                    <a href="{{ route('about.public') }}"><i aria-hidden="true"></i><span>Quiénes somos: misión, visión y valores</span></a>
+                    <a href="{{ route('noticias.index') }}"><i aria-hidden="true"></i><span>Noticias y comunicados oficiales</span></a>
+                    <a href="{{ route('transparencia.public') }}"><i aria-hidden="true"></i><span>Portal de transparencia</span></a>
+                </div>
             </div>
         </div>
     </section>
 
-    {{-- Publicidad (S8): weighted rotation for the `header` zone, server side. --}}
-    <section id="publicidad" aria-labelledby="publicidad-titulo" class="bg-white">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <x-section-heading id="publicidad-titulo" eyebrow="Campañas" lead="Avisos y campañas institucionales vigentes.">
-                Publicidad
-            </x-section-heading>
-
-            <div class="mt-8 max-w-3xl">
-                @if (isset($bannerPublicidad) && $bannerPublicidad instanceof \App\Models\Banner)
-                    @include('partials.zone-banner', ['banner' => $bannerPublicidad])
-                @else
-                    <x-card as="article" heading="Espacio publicitario">
-                        <p>No hay campañas publicitarias activas en este momento.</p>
-                        <x-status-badge variant="neutral">Zona de banners</x-status-badge>
-                    </x-card>
-                @endif
-            </div>
+    {{-- Noticias band: .sec-head + .news-grid of home-flavoured news cards. --}}
+    <section id="noticias" class="wrap mb-12 scroll-mt-24 bg-ink-50 pt-16 pb-[104px]" aria-labelledby="noticias-titulo">
+        <div class="sec-head">
+            <span class="eyebrow">Actualidad</span>
+            <h2 id="noticias-titulo">Noticias</h2>
+            <p>Comunicados, campañas y avisos oficiales de la institución.</p>
         </div>
-    </section>
 
-    {{-- Quiénes somos: institutional pillars (content arrives with T8). --}}
-    <section id="quienes-somos" aria-labelledby="quienes-somos-titulo" class="bg-white">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <x-section-heading id="quienes-somos-titulo" eyebrow="La institución" lead="Somos la entidad responsable de administrar los tributos municipales de la provincia de Ica.">
-                Quiénes Somos
-            </x-section-heading>
-
-            <ul class="mt-8 grid gap-6 md:grid-cols-3">
-                <li>
-                    <x-card as="article" heading="Misión">
-                        <p>Contenido institucional pendiente de publicación.</p>
-                        <x-status-badge variant="neutral">En preparación</x-status-badge>
-                    </x-card>
-                </li>
-                <li>
-                    <x-card as="article" heading="Visión">
-                        <p>Contenido institucional pendiente de publicación.</p>
-                        <x-status-badge variant="neutral">En preparación</x-status-badge>
-                    </x-card>
-                </li>
-                <li>
-                    <x-card as="article" heading="Valores">
-                        <p>Contenido institucional pendiente de publicación.</p>
-                        <x-status-badge variant="neutral">En preparación</x-status-badge>
-                    </x-card>
-                </li>
-            </ul>
-        </div>
-    </section>
-
-    {{-- Noticias: rendered with @forelse, so the empty state is the current view. --}}
-    <section id="noticias" aria-labelledby="noticias-titulo" class="bg-ink-50">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <x-section-heading id="noticias-titulo" eyebrow="Actualidad" lead="Comunicados, campañas y avisos oficiales de la institución.">
-                Noticias
-            </x-section-heading>
-
-            <ul class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                @forelse ($noticias as $noticia)
-                    <li>
-                        <x-card as="article" :heading="data_get($noticia, 'title')">
-                            <p>{{ data_get($noticia, 'excerpt', '') }}</p>
-                        </x-card>
-                    </li>
-                @empty
-                    <li class="md:col-span-2 lg:col-span-3">
-                        <x-card>
-                            <p class="text-fluid-lead font-semibold text-ink-900">Todavía no hay noticias publicadas.</p>
-                            <p>Las noticias aparecerán aquí en cuanto el equipo institucional las publique.</p>
-                            <x-status-badge variant="info">Módulo de noticias en preparación</x-status-badge>
-                        </x-card>
-                    </li>
-                @endforelse
-            </ul>
-        </div>
-    </section>
-
-    {{-- Artículos: same empty-friendly contract as Noticias (T5 fills it). --}}
-    <section id="articulos" aria-labelledby="articulos-titulo" class="bg-white">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <x-section-heading id="articulos-titulo" eyebrow="Normativa y análisis" lead="Artículos técnicos, criterios y normativa de interés tributario.">
-                Artículos
-            </x-section-heading>
-
-            <ul class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                @forelse ($articulos as $articulo)
-                    <li>
-                        <x-card as="article" :heading="data_get($articulo, 'title')">
-                            <p>{{ data_get($articulo, 'excerpt', '') }}</p>
-                        </x-card>
-                    </li>
-                @empty
-                    <li class="md:col-span-2 lg:col-span-3">
-                        <x-card>
-                            <p class="text-fluid-lead font-semibold text-ink-900">Todavía no hay artículos publicados.</p>
-                            <p>Este espacio reunirá artículos y normativa tributaria una vez habilitado el módulo.</p>
-                            <x-status-badge variant="info">Módulo de artículos en preparación</x-status-badge>
-                        </x-card>
-                    </li>
-                @endforelse
-            </ul>
-        </div>
-    </section>
-
-    {{-- Contacto: address block only; official contact data arrives with T8. --}}
-    <section id="contacto" aria-labelledby="contacto-titulo" class="bg-ink-50">
-        <div class="mx-auto w-full max-w-6xl px-gutter py-section lg:px-8">
-            <x-section-heading id="contacto-titulo" eyebrow="Atención al ciudadano" lead="Canales oficiales de atención de la institución.">
-                Contacto
-            </x-section-heading>
-
-            <div class="mt-8 grid gap-6 md:grid-cols-2">
-                <x-card as="section" heading="Sede institucional" :heading-level="3">
-                    <address class="not-italic">
-                        <span class="block font-semibold text-ink-900">Superintendencia de Administración Tributaria de Ica</span>
-                        <span class="block">Ica, Perú</span>
-                    </address>
-                    <p>Los datos de contacto oficiales se publicarán con el módulo de Quiénes Somos.</p>
-                </x-card>
-
-                <x-card as="section" heading="Horario de atención" :heading-level="3">
-                    <p>El horario de atención al público se publicará junto con la información institucional.</p>
-                    <x-status-badge variant="neutral">En preparación</x-status-badge>
+        @if ($featuredNews->isEmpty())
+            <div class="max-w-prose">
+                <x-card>
+                    <p class="text-fluid-lead font-semibold text-ink-900">Todavía no hay noticias publicadas.</p>
+                    <p>Las noticias aparecerán aquí en cuanto el equipo institucional las publique.</p>
+                    <x-status-badge variant="info">Módulo de noticias en preparación</x-status-badge>
                 </x-card>
             </div>
+        @else
+            <div class="news-grid">
+                @foreach ($featuredNews as $noticia)
+                    {{--
+                        Home card inlined on purpose: the artboard's card (:figure.fig,
+                        :div.body, :time, :h3>a, :p, :a.more, :span.tag) differs from the
+                        shared news-index card partial, which the index page owns.
+                        No article image field exists yet, so the figure is the
+                        artboard's decorative SVG placeholder.
+                    --}}
+                    <article class="news-card">
+                        <figure class="fig" role="img" aria-label="Imagen ilustrativa del aviso">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M4 5h16M4 12h10M4 19h7" stroke="#334da0" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </figure>
+                        <div class="body">
+                            @if ($noticia->published_at !== null)
+                                <time datetime="{{ $noticia->published_at->toDateString() }}">{{ $noticia->published_at->format('d/m/Y') }}</time>
+                            @endif
+                            <h3>
+                                <a href="{{ route('noticias.show', $noticia) }}">{{ $noticia->title }}</a>
+                            </h3>
+                            @if (filled($noticia->excerpt))
+                                <p>{{ $noticia->excerpt }}</p>
+                            @endif
+                            <a class="more" href="{{ route('noticias.show', $noticia) }}">Ver más</a>
+                            <span class="tag"><i aria-hidden="true"></i>{{ $noticia->category?->name ?? 'Comunicado' }}</span>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    {{-- Contacto band: same rhythm as the news band. --}}
+    <section id="contacto" class="wrap mb-12 scroll-mt-24 bg-ink-50 pt-16 pb-[104px]" aria-labelledby="contacto-titulo">
+        <div class="sec-head">
+            <span class="eyebrow">Atención al ciudadano</span>
+            <h2 id="contacto-titulo">Contacto</h2>
+            <p>Canales oficiales de atención de la institución.</p>
+        </div>
+
+        <div class="contact-grid">
+            <section class="contact-card">
+                <h3>Sede institucional</h3>
+                <address>
+                    <strong>{{ $siteLegalName }}</strong><br>
+                    Ica, Perú
+                </address>
+                <p>Los datos de contacto oficiales se publicarán con el módulo de Quiénes Somos.</p>
+            </section>
+
+            <section class="contact-card">
+                <h3>Horario de atención</h3>
+                <p>El horario de atención al público se publicará junto con la información institucional.</p>
+                <span class="tag"><i aria-hidden="true"></i>En preparación</span>
+            </section>
         </div>
     </section>
 @endsection
