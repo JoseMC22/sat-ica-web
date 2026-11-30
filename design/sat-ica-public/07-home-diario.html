@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home B — Diario (dirección alternativa) — SAT Ica</title>
+<style>
+  :root {
+    --brand-50:#eff3fb; --brand-100:#dde6f7; --brand-200:#c3d3f1; --brand-300:#a0b9ea; --brand-700:#334da0; --brand-800:#2a3f7e; --brand-900:#223163;
+    --accent-300:#9bd4d1; --accent-700:#2f5d5b;
+    --ink-50:#f8f9fb; --ink-100:#f1f3f6; --ink-200:#e4e7ec; --ink-300:#d1d6dd; --ink-500:#85898f; --ink-600:#6b6f76; --ink-700:#484c53; --ink-800:#31353a; --ink-900:#232629;
+    --focus:#4269d1;
+    font-family:'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { color:var(--ink-800); font-size:16px; line-height:1.65; background:#fff; }
+  a { text-decoration:none; color:inherit; }
+  a:focus-visible, button:focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 24px; }
+  header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--ink-200); }
+  .nav { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-mark { width:44px; height:44px; background:var(--brand-700); border-radius:10px; color:#fff; font-weight:700; display:grid; place-items:center; }
+  .logo-name { font-size:19px; font-weight:700; color:var(--ink-900); line-height:1.2; }
+  .logo-legal { font-size:12px; color:var(--ink-600); }
+  nav ul { display:flex; list-style:none; gap:4px; padding:0; }
+  nav a { font-size:15px; font-weight:600; color:var(--ink-700); padding:10px 12px; border-radius:8px; }
+  nav a:hover { background:var(--ink-100); color:var(--brand-800); }
+  nav a.active { background:var(--brand-50); color:var(--brand-800); box-shadow:inset 0 0 0 1px var(--brand-200); }
+  .skip { position:absolute; left:-9999px; }
+  .skip:focus { position:fixed; top:16px; left:16px; background:var(--brand-800); color:#fff; padding:12px 16px; border-radius:8px; z-index:50; }
+
+  /* Hero claro e institucional: sin gradiente, con sello */
+  .hero-light { background:var(--ink-50); border-bottom:1px solid var(--ink-200); }
+  .hero-grid { display:grid; grid-template-columns:1.55fr 1fr; gap:48px; padding:64px 0; align-items:start; }
+  .kicker { display:inline-flex; gap:10px; align-items:center; font-size:13px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--brand-700); margin-bottom:16px; }
+  .kicker::before { content:""; width:28px; height:2px; background:var(--accent-700); }
+  h1 { font-size:clamp(32px,3.6vw,46px); line-height:1.12; font-weight:700; color:var(--ink-900); letter-spacing:-.02em; text-wrap:balance; margin-bottom:14px; }
+  .hero-light .lead { font-size:18px; color:var(--ink-700); max-width:54ch; margin-bottom:22px; }
+  .cta-row { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:15px; padding:12px 18px; border-radius:8px; border:1px solid transparent; }
+  .btn-primary { background:var(--brand-700); color:#fff; }
+  .btn-primary:hover { background:var(--brand-800); }
+  .btn-ghost { border-color:var(--brand-700); color:var(--brand-800); background:#fff; }
+  .btn-ghost:hover { background:var(--brand-50); }
+  .factlist { border:1px solid var(--ink-200); border-radius:12px; background:#fff; padding:8px 20px; box-shadow:0 1px 2px rgba(35,38,41,.06); }
+  .factlist .fact { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px dashed var(--ink-200); }
+  .factlist .fact:last-child { border-bottom:0; }
+  .factlist b { font-size:20px; color:var(--brand-800); }
+  .factlist span { font-size:14px; color:var(--ink-600); text-align:right; }
+
+  /* Editorial: lista con fechas en columna, sin grids de tarjetas */
+  section { padding:64px 0; }
+  .sec-row { display:grid; grid-template-columns:260px 1fr; gap:48px; align-items:start; }
+  .sec-side { display:flex; flex-direction:column; gap:8px; position:sticky; top:96px; }
+  .eyebrow { font-size:13px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--brand-700); }
+  .sec-side h2 { font-size:31px; font-weight:700; color:var(--ink-900); line-height:1.2; }
+  .sec-side p { font-size:15px; color:var(--ink-600); max-width:30ch; }
+  .edlist { display:flex; flex-direction:column; }
+  .editem { display:grid; grid-template-columns:110px 1fr auto; gap:20px; padding:22px 0; border-bottom:1px solid var(--ink-200); align-items:baseline; }
+  .editem time { font-size:14px; font-weight:600; color:var(--brand-800); white-space:nowrap; }
+  .editem h3 { font-size:19px; color:var(--ink-900); line-height:1.35; }
+  .editem p { font-size:15px; color:var(--ink-700); margin-top:6px; max-width:60ch; }
+  .editem .go { font-size:14px; font-weight:600; color:var(--brand-800); white-space:nowrap; padding:6px 10px; border-radius:6px; }
+  .editem .go:hover { background:var(--brand-50); }
+  .editem:hover { background:var(--ink-50); }
+  .cat { display:inline-block; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-700); margin-left:8px; }
+  .contact-cols { display:grid; grid-template-columns:1fr 1fr; gap:32px; max-width:780px; }
+  .contact-cols h3 { font-size:18px; color:var(--ink-900); margin-bottom:8px; }
+  .contact-cols address { font-style:normal; color:var(--ink-700); }
+  .contact-cols strong { color:var(--ink-900); }
+  .contact-cols p { font-size:15px; color:var(--ink-700); margin-top:6px; }
+  .pill { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--ink-300); border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600; color:var(--ink-800); background:var(--ink-100); margin-top:12px; }
+  .pill i { width:8px; height:8px; border-radius:50%; background:currentColor; }
+
+  footer { border-top:1px solid var(--ink-200); background:var(--ink-50); }
+  .foot-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:32px; padding:48px 0; }
+  .foot-grid h2 { font-size:22px; font-weight:700; color:var(--ink-900); }
+  .foot-grid .legal { font-size:14px; color:var(--ink-600); }
+  .foot-col h3 { font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-600); margin-bottom:12px; }
+  .foot-col ul { list-style:none; padding:0; display:grid; gap:8px; }
+  .foot-col a { color:var(--brand-800); font-size:15px; }
+  .copy { border-top:1px solid var(--ink-200); padding:20px 0; font-size:14px; color:var(--ink-600); }
+
+  @media (max-width: 900px) {
+    nav ul { display:none; }
+    .hero-grid, .sec-row, .contact-cols { grid-template-columns:1fr; }
+    .sec-side { position:static; }
+    .editem { grid-template-columns:1fr; gap:6px; }
+    .foot-grid { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido-principal">Saltar al contenido principal</a>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">
+      <span class="logo-mark" aria-hidden="true">SAT</span>
+      <span><span class="logo-name">SAT Ica</span><br><span class="logo-legal">Superintendencia de Administración Tributaria de Ica</span></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <ul>
+        <li><a href="#" aria-current="page">Inicio</a></li>
+        <li><a href="02-quienes-somos.html">Quiénes Somos</a></li>
+        <li><a href="#noticias">Noticias</a></li>
+        <li><a href="04-organigrama.html">Organigrama</a></li>
+        <li><a href="05-normativa.html">Normativa</a></li>
+        <li><a href="06-transparencia.html">Transparencia</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenido-principal">
+  <section class="hero-light" aria-labelledby="hero-titulo">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">Superintendencia de Administración Tributaria de Ica</p>
+        <h1 id="hero-titulo">Administración tributaria transparente al servicio de Ica</h1>
+        <p class="lead">Información institucional, normativa, noticias y servicios del SAT Ica en un solo lugar, con contenido accesible para todas las personas.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="02-quienes-somos.html">Conoce la institución</a>
+          <a class="btn btn-ghost" href="#noticias">Ir a las últimas noticias</a>
+        </div>
+      </div>
+      <div class="factlist" role="group" aria-label="Datos institucionales">
+        <div class="fact"><b>1993</b><span>Creación del SAT Ica</span></div>
+        <div class="fact"><b>+30 años</b><span>Administrando tributos</span></div>
+        <div class="fact"><b>43 distritos</b><span>Jurisdicción provincial</span></div>
+        <div class="fact"><b>5 unidades</b><span>Estructura orgánica</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="noticias" aria-labelledby="noticias-titulo">
+    <div class="wrap sec-row">
+      <div class="sec-side">
+        <span class="eyebrow">Actualidad</span>
+        <h2 id="noticias-titulo">Noticias</h2>
+        <p>Comunicados, campañas y avisos oficiales de la institución.</p>
+      </div>
+      <div class="edlist">
+        <article class="editem">
+          <time datetime="2026-01-12">12/01/2026</time>
+          <div>
+            <h3>Calendario de vencimientos de enero 2026<span class="cat">Aviso oficial</span></h3>
+            <p>Consulta las fechas de vencimiento de impuestos municipales durante enero.</p>
+          </div>
+          <a class="go" href="#">Leer aviso →</a>
+        </article>
+        <article class="editem">
+          <time datetime="2026-01-08">08/01/2026</time>
+          <div>
+            <h3>Nuevo horario de atención al ciudadano<span class="cat">Comunicado</span></h3>
+            <p>Conocé los canales oficiales de atención de la institución.</p>
+          </div>
+          <a class="go" href="#">Leer aviso →</a>
+        </article>
+        <article class="editem">
+          <time datetime="2026-01-05">05/01/2026</time>
+          <div>
+            <h3>Convenio con la municipalidad provincial<span class="cat">Comunicado</span></h3>
+            <p>Avances en la cooperación interinstitucional tributaria.</p>
+          </div>
+          <a class="go" href="#">Leer aviso →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" style="background:var(--ink-50); border-top:1px solid var(--ink-200)" aria-labelledby="contacto-titulo">
+    <div class="wrap sec-row">
+      <div class="sec-side">
+        <span class="eyebrow">Atención al ciudadano</span>
+        <h2 id="contacto-titulo">Contacto</h2>
+        <p>Canales oficiales de atención de la institución.</p>
+      </div>
+      <div class="contact-cols">
+        <div>
+          <h3>Sede institucional</h3>
+          <address>
+            <strong>Superintendencia de Administración Tributaria de Ica</strong><br>
+            Ica, Perú
+          </address>
+          <p>Los datos de contacto oficiales se publicarán con el módulo de Quiénes Somos.</p>
+        </div>
+        <div>
+          <h3>Horario de atención</h3>
+          <p>El horario de atención al público se publicará junto con la información institucional.</p>
+          <span class="pill"><i aria-hidden="true"></i>En preparación</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <h2>SAT Ica</h2>
+      <p class="legal">Superintendencia de Administración Tributaria de Ica — Ica, Perú</p>
+    </div>
+    <div class="foot-col">
+      <h3>Institucional</h3>
+      <ul>
+        <li><a href="#">Inicio</a></li>
+        <li><a href="02-quienes-somos.html">Quiénes Somos</a></li>
+        <li><a href="#noticias">Noticias</a></li>
+        <li><a href="04-organigrama.html">Organigrama</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h3>Transparencia y acceso</h3>
+      <ul>
+        <li><a href="06-transparencia.html">Portal de transparencia</a></li>
+        <li><a href="05-normativa.html">Normativa institucional</a></li>
+        <li><a href="#">Acceso administrativo</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="copy">© 2026 Superintendencia de Administración Tributaria de Ica. Todos los derechos reservados.</div>
+</footer>
+</body>
+</html>

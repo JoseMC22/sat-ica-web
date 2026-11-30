@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normativa — SAT Ica</title>
+<style>
+
+  :root {
+    --brand-50:#eff3fb; --brand-100:#dde6f7; --brand-200:#c3d3f1; --brand-300:#a0b9ea; --brand-700:#334da0; --brand-800:#2a3f7e; --brand-900:#223163;
+    --accent-200:#c6e7e5; --accent-300:#9bd4d1;
+    --ink-50:#f8f9fb; --ink-100:#f1f3f6; --ink-200:#e4e7ec; --ink-300:#d1d6dd; --ink-500:#85898f; --ink-600:#6b6f76; --ink-700:#484c53; --ink-800:#31353a; --ink-900:#232629;
+    --focus:#4269d1;
+    font-family:'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { color:var(--ink-800); font-size:16px; line-height:1.65; background:#fff; }
+  a { text-decoration:none; color:inherit; }
+  a:focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+  .wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+  header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--ink-200); }
+  .nav { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-mark { width:44px; height:44px; background:var(--brand-700); border-radius:10px; color:#fff; font-weight:700; display:grid; place-items:center; }
+  .logo-name { font-size:19px; font-weight:700; color:var(--ink-900); line-height:1.2; }
+  .logo-legal { font-size:12px; color:var(--ink-600); }
+  nav ul { display:flex; list-style:none; gap:4px; padding:0; }
+  nav a { font-size:15px; font-weight:600; color:var(--ink-700); padding:10px 12px; border-radius:8px; }
+  nav a:hover { background:var(--ink-100); color:var(--brand-800); }
+  nav a.active { background:var(--brand-50); color:var(--brand-800); box-shadow:inset 0 0 0 1px var(--brand-200); }
+  .skip { position:absolute; left:-9999px; }
+  .skip:focus { position:fixed; top:16px; left:16px; background:var(--brand-800); color:#fff; padding:12px 16px; border-radius:8px; z-index:50; }
+  .pagehead { padding:56px 0 40px; display:flex; flex-direction:column; gap:6px; }
+  .eyebrow { font-size:13px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--brand-700); }
+  h1 { font-size:clamp(30px,3vw,44px); font-weight:700; color:var(--ink-900); line-height:1.12; letter-spacing:-.02em; }
+  .lead { font-size:19px; color:var(--ink-700); max-width:56ch; }
+  .toc { border:1px solid var(--ink-200); background:var(--ink-50); border-radius:12px; padding:20px 24px; margin:24px 0 8px; }
+  .toc h2 { font-size:17px; font-weight:700; color:var(--ink-900); margin-bottom:10px; }
+  .toc ol { list-style:none; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:6px 24px; }
+  .toc a { color:var(--brand-800); font-weight:500; font-size:15px; }
+  .toc a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .section { padding:40px 0; border-bottom:1px solid var(--ink-200); max-width:860px; }
+  .section:last-of-type { border-bottom:0; }
+  .section h2 { font-size:27px; font-weight:700; color:var(--ink-900); margin-bottom:4px; }
+  .section .sub { font-size:17px; color:var(--ink-700); margin-bottom:14px; }
+  .section p { max-width:70ch; margin-bottom:12px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:16px; }
+  .pill-card { border:1px solid var(--ink-200); border-radius:12px; padding:20px; background:#fff; box-shadow:0 1px 2px rgba(35,38,41,.06); }
+  .pill-card h3 { font-size:18px; color:var(--brand-800); margin-bottom:6px; }
+  .pill-card p { font-size:15px; color:var(--ink-700); }
+  .team { background:var(--ink-50); border-top:1px solid var(--ink-200); }
+  .team-head { padding:48px 0 24px; display:flex; flex-direction:column; gap:6px; }
+  .team h2.big { font-size:29px; font-weight:700; color:var(--ink-900); }
+  .team p { color:var(--ink-700); max-width:56ch; }
+  .team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; padding-bottom:64px; }
+  .member { background:#fff; border:1px solid var(--ink-200); border-radius:12px; padding:24px; display:flex; gap:16px; align-items:center; box-shadow:0 1px 2px rgba(35,38,41,.06); }
+  .avatar { width:64px; height:64px; border-radius:50%; background:var(--brand-100); color:var(--brand-800); display:grid; place-items:center; font-weight:700; font-size:20px; flex:none; }
+  .member b { display:block; font-size:17px; color:var(--ink-900); }
+  .member span { font-size:14px; color:var(--ink-600); }
+  footer { border-top:1px solid var(--ink-200); background:var(--ink-50); }
+  .foot-grid { display:grid; grid-template-columns:2fr 1fr 1fr; gap:32px; padding:48px 0; }
+  .foot-grid h2 { font-size:22px; font-weight:700; color:var(--ink-900); }
+  .foot-grid .legal { font-size:14px; color:var(--ink-600); }
+  .foot-col h3 { font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-600); margin-bottom:12px; }
+  .foot-col ul { list-style:none; padding:0; display:grid; gap:8px; }
+  .foot-col a { color:var(--brand-800); font-size:15px; }
+  .copy { border-top:1px solid var(--ink-200); padding:20px 0; font-size:14px; color:var(--ink-600); }
+  @media (max-width: 900px) {
+    nav ul { display:none; }
+    .toc ol { grid-template-columns:1fr; }
+    .grid3, .team-grid { grid-template-columns:1fr; }
+    .foot-grid { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+
+  .tree { list-style:none; padding:0; }
+  .unit { border:1px solid var(--ink-200); border-radius:12px; background:#fff; padding:16px 20px; display:flex; align-items:center; gap:16px; box-shadow:0 1px 2px rgba(35,38,41,.06); }
+  .unit.root { border-left:4px solid var(--brand-700); }
+  .unit-avatar { width:48px; height:48px; border-radius:10px; background:var(--brand-50); color:var(--brand-800); display:grid; place-items:center; font-weight:700; flex:none; }
+  .unit b { font-size:16px; color:var(--ink-900); display:block; }
+  .unit .role { font-size:14px; color:var(--ink-600); }
+  .children { list-style:none; padding-left:40px; margin-top:12px; border-left:2px solid var(--ink-200); }
+  .children .unit { margin-bottom:12px; }
+  .filterbar { display:flex; gap:12px; align-items:flex-end; margin:24px 0; flex-wrap:wrap; }
+  .field label { font-weight:600; font-size:14px; display:block; margin-bottom:6px; color:var(--ink-800); }
+  .field select { border:1px solid var(--ink-300); border-radius:8px; padding:12px; font-size:16px; color:var(--ink-900); min-width:240px; background:#fff; box-shadow:0 1px 2px rgba(35,38,41,.06); }
+  .btnsec { display:inline-flex; font-weight:600; font-size:15px; padding:12px 18px; border-radius:8px; border:1px solid var(--brand-700); color:var(--brand-800); background:#fff; cursor:pointer; }
+  .btnsec:hover { background:var(--brand-50); }
+  .doc-cols { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+  .doc { border:1px solid var(--ink-200); border-radius:12px; background:#fff; padding:24px; display:flex; flex-direction:column; gap:8px; box-shadow:0 1px 2px rgba(35,38,41,.06); }
+  .doc h3 { font-size:18px; color:var(--ink-900); line-height:1.35; }
+  .doc p { font-size:15px; color:var(--ink-700); }
+  .doc time { font-size:13px; color:var(--ink-600); }
+  .doc .down { margin-top:auto; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; border:1px solid var(--brand-700); border-radius:8px; padding:10px 14px; font-weight:600; font-size:14px; color:var(--brand-800); }
+  .doc .down:hover { background:var(--brand-50); }
+  .group-head { display:flex; flex-direction:column; gap:4px; margin:32px 0 16px; }
+  .group-head .group-title { font-size:24px; font-weight:700; color:var(--ink-900); }
+  .listbg { background:var(--ink-50); }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido-principal">Saltar al contenido principal</a>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="01-home-balanza.html">
+      <span class="logo-mark" aria-hidden="true">SAT</span>
+      <span><span class="logo-name">SAT Ica</span><br><span class="logo-legal">Superintendencia de Administración Tributaria de Ica</span></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <ul>
+        <li><a href="01-home-balanza.html">Inicio</a></li>
+        <li><a href="02-quienes-somos.html">Quienes Somos</a></li>
+        <li><a href="01-home-balanza.html#noticias">Noticias</a></li>
+        <li><a href="04-organigrama.html">Organigrama</a></li>
+        <li><a class="active" aria-current="page" href="05-normativa.html">Normativa</a></li>
+        <li><a href="06-transparencia.html">Transparencia</a></li>
+        <li><a href="01-home-balanza.html#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenido-principal">
+  <div class="wrap listbg">
+    <div class="pagehead" style="padding-top:0">
+      <p class="eyebrow">Marco legal</p>
+      <h1>Normativa</h1>
+      <p class="lead">Leyes, normas, resoluciones y directivas que rigen la actuación de la institución.</p>
+    </div>
+    <form class="filterbar" method="get" action="#">
+      <div class="field">
+        <label for="tipo">Tipo de documento</label>
+        <select id="tipo"><option>Todos los tipos</option><option>Leyes</option><option>Normas</option><option>Resoluciones</option><option>Directivas</option></select>
+      </div>
+      <button type="submit" class="btnsec">Filtrar</button>
+    </form>
+    <section aria-labelledby="norm-ley">
+      <div class="group-head"><span class="eyebrow">Leyes</span><h2 id="norm-ley" class="group-title">Leyes</h2></div>
+      <div class="doc-cols">
+      <article class="doc">
+        <h3>Ley de creación de la Superintendencia de Administración Tributaria de Ica</h3>
+        <p>Norma de creación y marco competencial del servicio de administración tributaria.</p>
+        <time datetime="2024-03-15">Publicado el 15/03/2024</time>
+        <a class="down" href="#"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3M8 10 5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Descargar PDF</a>
+      </article>
+      <article class="doc">
+        <h3>Ley de modernización de la gestión tributaria municipal</h3>
+        <p>Disposiciones para la administración electrónica y la recaudación.</p>
+        <time datetime="2023-11-02">Publicado el 02/11/2023</time>
+        <a class="down" href="#"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3M8 10 5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Descargar PDF</a>
+      </article>
+      </div>
+    </section>
+    <section aria-labelledby="norm-res">
+      <div class="group-head"><span class="eyebrow">Resoluciones</span><h2 id="norm-res" class="group-title">Resoluciones</h2></div>
+      <div class="doc-cols">
+      <article class="doc">
+        <h3>Resolución de Superintendencia N.º 012-2025</h3>
+        <p>Aprueba el procedimiento de fraccionamiento de deudas tributarias.</p>
+        <time datetime="2025-01-20">Publicado el 20/01/2025</time>
+        <a class="down" href="#"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3M8 10 5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Descargar PDF</a>
+      </article>
+      <article class="doc">
+        <h3>Resolución de Superintendencia N.º 009-2024</h3>
+        <p>Modifica el reglamento de inspecciones y fiscalización.</p>
+        <time datetime="2024-09-10">Publicado el 10/09/2024</time>
+        <a class="down" href="#"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3M8 10 5 7M3 13h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Descargar PDF</a>
+      </article>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap foot-grid">
+    <div><h2>SAT Ica</h2><p class="legal">Superintendencia de Administración Tributaria de Ica — Ica, Perú</p></div>
+    <div class="foot-col"><h3>Institucional</h3><ul><li><a href="01-home-balanza.html">Inicio</a></li><li><a href="02-quienes-somos.html">Quiénes Somos</a></li><li><a href="01-home-balanza.html#noticias">Noticias</a></li><li><a href="04-organigrama.html">Organigrama</a></li></ul></div>
+    <div class="foot-col"><h3>Transparencia y acceso</h3><ul><li><a href="06-transparencia.html">Portal de transparencia</a></li><li><a href="05-normativa.html">Normativa institucional</a></li><li><a href="#">Acceso administrativo</a></li></ul></div>
+  </div>
+  <div class="copy">© 2026 Superintendencia de Administración Tributaria de Ica. Todos los derechos reservados.</div>
+</footer>
+</body>
+</html>

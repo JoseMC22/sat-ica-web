@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAT Ica — Design System</title>
+<style>
+  :root {
+    --brand-50:#eff3fb; --brand-100:#dde6f7; --brand-200:#c3d3f1; --brand-300:#a0b9ea;
+    --brand-400:#7a9be0; --brand-500:#5879d3; --brand-600:#4060c2; --brand-700:#334da0;
+    --brand-800:#2a3f7e; --brand-900:#223163; --brand-950:#182449;
+    --accent-200:#c6e7e5; --accent-300:#9bd4d1; --accent-700:#2f5d5b; --accent-800:#264b4a;
+    --ink-50:#f8f9fb; --ink-100:#f1f3f6; --ink-200:#e4e7ec; --ink-300:#d1d6dd;
+    --ink-500:#85898f; --ink-600:#6b6f76; --ink-700:#484c53; --ink-800:#31353a; --ink-900:#232629;
+    --focus:#4269d1;
+    font-family: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--ink-50); color:var(--ink-800); font-size:16px; line-height:1.65; }
+  .wrap { max-width:1280px; margin:0 auto; padding:48px; }
+  h1 { font-size:38px; line-height:1.1; letter-spacing:-0.02em; color:var(--ink-900); margin-bottom:4px; }
+  .sub { color:var(--ink-600); margin-bottom:40px; }
+  h2 { font-size:22px; color:var(--ink-900); margin:48px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--ink-200); }
+  .swatches { display:grid; grid-template-columns:repeat(12,1fr); gap:8px; }
+  .sw { border:1px solid var(--ink-200); border-radius:8px; overflow:hidden; background:#fff; }
+  .sw .chip { height:40px; }
+  .sw .lbl { font-size:10px; padding:4px 6px; color:var(--ink-700); white-space:nowrap; }
+  .type-row { display:flex; align-items:baseline; gap:24px; padding:12px 0; border-bottom:1px dashed var(--ink-200); }
+  .type-row code { font-size:12px; color:var(--ink-500); width:260px; flex:none; }
+  .fluid-sm { font-size:15px; line-height:1.55; }
+  .fluid-base { font-size:17px; line-height:1.65; }
+  .fluid-lead { font-size:20px; line-height:1.5; }
+  .fluid-title { font-size:31px; line-height:1.2; font-weight:700; }
+  .fluid-display { font-size:47px; line-height:1.1; font-weight:700; letter-spacing:-0.02em; }
+  .spec-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+  .spec { background:#fff; border:1px solid var(--ink-200); border-radius:8px; text-align:center; font-size:12px; color:var(--ink-600); }
+  .spec .box { background:var(--brand-100); margin:8px 8px 4px; }
+  .cards { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; }
+  .demo-eyebrow { font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color:var(--brand-700); }
+  .demo-title { font-size:31px; font-weight:700; line-height:1.2; color:var(--ink-900); }
+  .demo-lead { font-size:20px; line-height:1.5; color:var(--ink-700); max-width:52ch; }
+  .card { border:1px solid var(--ink-200); border-radius:12px; background:#fff; padding:24px; width:300px; box-shadow:0 1px 2px rgba(35,38,41,.06); }
+  .card h3 { font-size:20px; color:var(--ink-900); margin-bottom:8px; }
+  .card p { color:var(--ink-700); font-size:16px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; font-weight:600; font-size:15px; padding:12px 16px; border-radius:8px; text-decoration:none; margin:0 12px 12px 0; border:1px solid transparent; }
+  .btn:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  .btn-primary { background:var(--brand-700); color:#fff; }
+  .btn-primary:hover { background:var(--brand-800); }
+  .btn-secondary { border-color:var(--brand-700); color:var(--brand-800); }
+  .btn-secondary:hover { background:var(--brand-50); }
+  .badge { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--ink-300); border-radius:999px; padding:4px 12px; font-size:14px; font-weight:600; color:var(--ink-800); background:var(--ink-100); margin:0 12px 12px 0; }
+  .badge i { width:8px; height:8px; border-radius:999px; background:currentColor; }
+  .badge-info { border-color:var(--brand-200); background:var(--brand-50); color:var(--brand-800); }
+  .head { display:flex; flex-direction:column; gap:12px; margin-bottom:12px; }
+  input.demo-select { border:1px solid var(--ink-300); border-radius:8px; padding:12px; font-size:16px; color:var(--ink-900); width:320px; box-shadow:0 1px 2px rgba(35,38,41,.06); }
+  .note { font-size:13px; color:var(--ink-500); margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SAT Ica — Tokens del sistema</h1>
+  <p class="sub">Sincronizado de <code>resources/css/app.css</code>. Los fidelidades exactas oklch se convierten aquí a hex aproximado solo para previsualización; el código real usa los tokens.</p>
+
+  <h2>Marca institucional (brand)</h2>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:var(--brand-50)"></div><div class="lbl">brand-50</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-100)"></div><div class="lbl">100</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-200)"></div><div class="lbl">200</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-300)"></div><div class="lbl">300</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-400)"></div><div class="lbl">400</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-500)"></div><div class="lbl">500</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-600)"></div><div class="lbl">600</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-700)"></div><div class="lbl">700</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-800)"></div><div class="lbl">800</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-900)"></div><div class="lbl">900</div></div>
+    <div class="sw"><div class="chip" style="background:var(--brand-950)"></div><div class="lbl">950</div></div>
+  </div>
+
+  <h2>Acento teal (accent) y neutros (ink)</h2>
+  <div class="swatches" style="grid-template-columns:repeat(6,1fr); margin-bottom:16px;">
+    <div class="sw"><div class="chip" style="background:var(--accent-200)"></div><div class="lbl">accent-200</div></div>
+    <div class="sw"><div class="chip" style="background:var(--accent-300)"></div><div class="lbl">accent-300</div></div>
+    <div class="sw"><div class="chip" style="background:var(--accent-700)"></div><div class="lbl">accent-700</div></div>
+    <div class="sw"><div class="chip" style="background:var(--accent-800)"></div><div class="lbl">accent-800</div></div>
+  </div>
+  <div class="swatches" style="grid-template-columns:repeat(11,1fr);">
+    <div class="sw"><div class="chip" style="background:var(--ink-50)"></div><div class="lbl">ink-50</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-100)"></div><div class="lbl">100</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-200)"></div><div class="lbl">200</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-300)"></div><div class="lbl">300</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-500)"></div><div class="lbl">500</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-600)"></div><div class="lbl">600</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-700)"></div><div class="lbl">700</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-800)"></div><div class="lbl">800</div></div>
+    <div class="sw"><div class="chip" style="background:var(--ink-900)"></div><div class="lbl">900</div></div>
+  </div>
+
+  <h2>Escala tipográfica fluida</h2>
+  <div class="type-row"><code>text-fluid-display</code><span class="fluid-display">Administración tributaria</span></div>
+  <div class="type-row"><code>text-fluid-title</code><span class="fluid-title">Noticias y comunicados</span></div>
+  <div class="type-row"><code>text-fluid-lead</code><span class="fluid-lead">Comunicados, campañas y avisos oficiales de la institución.</span></div>
+  <div class="type-row"><code>text-fluid-base</code><span class="fluid-base">Información institucional, normativa y servicios del SAT Ica en un solo lugar.</span></div>
+  <div class="type-row"><code>text-fluid-sm</code><span class="fluid-sm">Eyebrows, metadatos y navegación secundaria.</span></div>
+
+  <h2>Espaciado (8pt)</h2>
+  <div class="spec-grid">
+    <div class="spec"><div class="box" style="height:8px"></div>2 · 8px</div>
+    <div class="spec"><div class="box" style="height:16px"></div>4 · 16px</div>
+    <div class="spec"><div class="box" style="height:24px"></div>6 · 24px</div>
+    <div class="spec"><div class="box" style="height:32px"></div>8 · 32px</div>
+    <div class="spec"><div class="box" style="height:48px"></div>12 · 48px</div>
+    <div class="spec"><div class="box" style="height:64px"></div>16 · 64px</div>
+  </div>
+  <p class="note">gutter = 16px (padding lateral de contenedores) · section = 48px (padding vertical de secciones) · radius: 8px (controles) / 12px (tarjetas) / pill (badges).</p>
+
+  <h2>Componentes core</h2>
+  <div class="head" style="max-width:640px">
+    <span class="demo-eyebrow">Actualidad</span>
+    <span class="demo-title">Encabezado de sección</span>
+    <span class="demo-lead">Comunicados, campañas y avisos oficiales de la institución.</span>
+  </div>
+  <div style="margin-bottom:16px">
+    <a class="btn btn-primary" href="#">Acción primaria</a>
+    <a class="btn btn-secondary" href="#">Acción secundaria</a>
+    <span class="badge"><i></i>En preparación</span>
+    <span class="badge badge-info"><i></i>Módulo en preparación</span>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <h3>Tarjeta de contenido</h3>
+      <p>Superficie para noticias, documentos y secciones institucionales.</p>
+    </div>
+    <div class="card">
+      <h3>Formulario (filtro GET)</h3>
+      <p style="margin-bottom:8px">Filtros de servidor, sin JavaScript.</p>
+      <select class="demo-select" aria-label="Tipo de documento"><option>Todos los tipos</option><option>Leyes</option><option>Resoluciones</option></select>
+    </div>
+  </div>
+</div>
+</body>
+</html>
