@@ -176,9 +176,24 @@
 
     .logo-img {
         display: block;
-        width: 82px;
-        height: 58px;
+        width: 40px;
+        height: 40px;
         object-fit: contain;
+    }
+
+    /* Artboard logo-mark slot: repurposed as the logo image slot (the artboard
+       paints a 40px blue tile here). */
+    .logo-mark {
+        width: 40px;
+        height: 40px;
+        display: block;
+        object-fit: contain;
+        flex: none;
+    }
+
+    .logo-legal {
+        font-size: 12px;
+        color: var(--color-ink-600);
     }
 
     .menu-btn {
