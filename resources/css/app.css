@@ -1456,3 +1456,245 @@
 
 
 
+/* ------------------------------------------------------------------
+   Admin · Noticias (/admin/articles)
+   Implementación de design/sat-ica-admin-articles/01-bandeja-tabla.html.
+   Clases del artboard, todas bajo `.satica-admin` para no colisionar con
+   las del sitio público (.grid, .card, .field, .btn…). Colores, tipografía,
+   espaciado y radios desde design/system.md.
+   ------------------------------------------------------------------ */
+@layer components {
+    body.satica-admin {
+        background: var(--color-ink-50);
+        color: var(--color-ink-800);
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
+    .satica-admin a { color: var(--color-brand-700); text-decoration: none; }
+    .satica-admin a:hover { text-decoration: underline; text-underline-offset: 2px; }
+    .satica-admin :focus-visible {
+        outline: var(--focus-ring-width) solid var(--focus-ring-color);
+        outline-offset: var(--focus-ring-offset);
+        border-radius: 4px;
+    }
+    .satica-admin .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------- Module header + nav ---------- */
+    .satica-admin .topbar {
+        position: sticky; top: 0; z-index: 20;
+        background: rgb(255 255 255 / 0.96);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--color-ink-200);
+    }
+    .satica-admin .topbar-in {
+        max-width: 1280px; margin-inline: auto; padding: 10px 24px;
+        display: flex; align-items: center; gap: 14px;
+    }
+    .satica-admin .topbar img { width: 34px; height: 34px; border-radius: 7px; }
+    .satica-admin .brandname { font-weight: 700; color: var(--color-ink-900); font-size: 15px; line-height: 1.2; }
+    .satica-admin .brandsub { font-size: 11.5px; color: var(--color-ink-600); }
+
+    .satica-admin .topnav { margin-left: 22px; display: flex; gap: 4px; flex-wrap: wrap; }
+    .satica-admin .topnav a {
+        font-size: 14px; font-weight: 600; color: var(--color-ink-700);
+        padding: 7px 11px; border-radius: 8px;
+    }
+    .satica-admin .topnav a:hover { background: var(--color-ink-100); text-decoration: none; }
+    .satica-admin .topnav a[aria-current="page"] {
+        background: var(--color-brand-50); color: var(--color-brand-800);
+    }
+
+    .satica-admin .topright {
+        margin-left: auto; display: flex; align-items: center; gap: 14px;
+        font-size: 13.5px; color: var(--color-ink-700);
+    }
+    .satica-admin .user { display: flex; align-items: center; gap: 8px; }
+    .satica-admin .avatar {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--color-brand-700); color: #fff;
+        display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    }
+    .satica-admin .logout-form { display: inline; }
+    .satica-admin .linklike {
+        background: none; border: 0; padding: 4px 2px; cursor: pointer;
+        font: inherit; font-size: 13.5px; font-weight: 600; color: var(--color-ink-600);
+    }
+    .satica-admin .linklike:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ---------- Page ---------- */
+    .satica-admin .page { max-width: 1280px; margin-inline: auto; padding: 26px 24px 64px; }
+    .satica-admin .page-head {
+        display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .satica-admin .page-head h1 {
+        font-size: 23px; font-weight: 700; color: var(--color-ink-900); letter-spacing: -0.01em;
+    }
+    .satica-admin .counts { font-size: 13.5px; color: var(--color-ink-600); }
+    .satica-admin .counts b { color: var(--color-ink-800); }
+    .satica-admin .spacer { margin-left: auto; }
+
+    .satica-admin .btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--color-ink-300); background: #fff; border-radius: 8px;
+        padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600;
+        color: var(--color-ink-800); min-height: 38px; cursor: pointer;
+    }
+    .satica-admin .btn:hover { background: var(--color-ink-100); text-decoration: none; }
+    .satica-admin .btn-primary {
+        background: var(--color-brand-700); border-color: var(--color-brand-700); color: #fff;
+    }
+    .satica-admin .btn-primary:hover { background: var(--color-brand-800); }
+
+    .satica-admin .flash {
+        background: #e6f4ea; border: 1px solid #bfe0c8; color: #1f5c33;
+        padding: 10px 14px; border-radius: 10px; font-size: 13.5px;
+        margin-bottom: 16px; display: flex; gap: 8px; align-items: center;
+    }
+    .satica-admin .alert {
+        background: #fdf0f0; border: 1px solid #eccaca; color: #7d2c2c;
+        border-radius: 10px; padding: 12px 15px; font-size: 13.5px; margin-bottom: 16px;
+    }
+    .satica-admin .alert ul { margin: 6px 0 0 18px; }
+
+    /* ---------- Filters ---------- */
+    .satica-admin .filters {
+        background: #fff; border: 1px solid var(--color-ink-200); border-radius: 12px;
+        padding: 12px 14px; display: flex; gap: 10px; align-items: end;
+        flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .satica-admin .f { display: flex; flex-direction: column; gap: 4px; }
+    .satica-admin .f label {
+        font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+        text-transform: uppercase; color: var(--color-ink-600);
+    }
+    .satica-admin .f input, .satica-admin .f select {
+        border: 1px solid var(--color-ink-300); border-radius: 8px; padding: 8px 10px;
+        font: inherit; font-size: 14px; background: #fff; color: var(--color-ink-900);
+        min-height: 38px;
+    }
+    .satica-admin .f input::placeholder { color: var(--color-ink-500); }
+    .satica-admin .f.grow { flex: 1 1 260px; }
+    .satica-admin .f.grow input { width: 100%; }
+
+    .satica-admin .layout { display: grid; grid-template-columns: 1fr; gap: 22px; }
+
+    /* ---------- Table ---------- */
+    .satica-admin .card-table {
+        background: #fff; border: 1px solid var(--color-ink-200);
+        border-radius: 12px; overflow: hidden;
+    }
+    .satica-admin table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .satica-admin caption {
+        text-align: left; padding: 12px 16px; font-size: 12px; text-transform: uppercase;
+        letter-spacing: 0.06em; font-weight: 700; color: var(--color-ink-600);
+        border-bottom: 1px solid var(--color-ink-200); background: var(--color-ink-50);
+    }
+    .satica-admin thead th {
+        text-align: left; font-size: 11.5px; text-transform: uppercase;
+        letter-spacing: 0.06em; color: var(--color-ink-600); font-weight: 700;
+        padding: 9px 16px; border-bottom: 1px solid var(--color-ink-200);
+        background: #fff; white-space: nowrap;
+    }
+    .satica-admin tbody td { padding: 11px 16px; border-bottom: 1px solid var(--color-ink-100); vertical-align: middle; }
+    .satica-admin tbody tr:last-child td { border-bottom: 0; }
+    .satica-admin tbody tr:hover { background: var(--color-brand-50); }
+    .satica-admin .t-title { font-weight: 600; color: var(--color-ink-900); }
+    .satica-admin .t-title small {
+        display: block; font-weight: 400; font-size: 12.5px;
+        color: var(--color-ink-600); margin-top: 2px;
+    }
+    .satica-admin .slug {
+        font-size: 12.5px; color: var(--color-ink-600);
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    }
+    .satica-admin .cat {
+        display: inline-block; font-size: 12.5px; color: var(--color-ink-700);
+        background: var(--color-ink-100); border-radius: 999px; padding: 2px 9px;
+    }
+    .satica-admin .cat-empty { color: var(--color-ink-500); background: transparent; border: 1px dashed var(--color-ink-300); }
+
+    .satica-admin .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .satica-admin .badge {
+        display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 600;
+        border-radius: 999px; padding: 3px 10px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .satica-admin .b-pub { background: #e6f4ea; color: #1f5c33; border-color: #bfe0c8; }
+    .satica-admin .b-pub .dot { background: #2e7d4f; }
+    .satica-admin .b-draft { background: #fdf3e2; color: #7a5518; border-color: #ecd9b0; }
+    .satica-admin .b-draft .dot { background: #a97a1f; }
+    .satica-admin .b-arch { background: #eef0f3; color: #4b5057; border-color: var(--color-ink-300); }
+    .satica-admin .b-arch .dot { background: #7b8189; }
+
+    .satica-admin .when { font-size: 13px; color: var(--color-ink-700); white-space: nowrap; }
+    .satica-admin .rowact { text-align: right; white-space: nowrap; }
+    .satica-admin .rowact a { font-size: 13px; font-weight: 600; }
+    .satica-admin .rowact .pending { font-size: 12.5px; color: var(--color-ink-500); }
+    .satica-admin .empty { padding: 36px 16px; text-align: center; color: var(--color-ink-600); font-size: 14px; }
+    .satica-admin .empty strong { display: block; color: var(--color-ink-800); font-size: 15px; margin-bottom: 4px; }
+
+    /* ---------- Pagination ---------- */
+    .satica-admin .pager {
+        display: flex; align-items: center; gap: 6px; padding: 12px 16px;
+        border-top: 1px solid var(--color-ink-200); background: #fff; flex-wrap: wrap;
+    }
+    .satica-admin .pager .info { margin-right: auto; font-size: 13px; color: var(--color-ink-600); }
+    .satica-admin .pager a,
+    .satica-admin .pager span.current,
+    .satica-admin .pager span.disabled,
+    .satica-admin .pager span.gap {
+        min-width: 34px; height: 34px; display: inline-grid; place-items: center;
+        border: 1px solid var(--color-ink-300); border-radius: 8px;
+        font-size: 13.5px; font-weight: 600; color: var(--color-ink-700); background: #fff;
+    }
+    .satica-admin .pager span.gap { border-color: transparent; background: transparent; }
+    .satica-admin .pager a:hover { background: var(--color-ink-100); text-decoration: none; }
+    .satica-admin .pager span.current {
+        background: var(--color-brand-700); border-color: var(--color-brand-700); color: #fff;
+    }
+    .satica-admin .pager span.disabled { color: var(--color-ink-500); border-color: var(--color-ink-200); }
+
+    /* ---------- New article panel ---------- */
+    .satica-admin .panel { background: #fff; border: 1px solid var(--color-ink-200); border-radius: 12px; }
+    .satica-admin .panel-head {
+        display: flex; align-items: center; gap: 10px; padding: 14px 18px;
+        border-bottom: 1px solid var(--color-ink-200);
+    }
+    .satica-admin .panel-head h2 { font-size: 16px; font-weight: 700; color: var(--color-ink-900); }
+    .satica-admin .panel-head .hint { font-size: 12.5px; color: var(--color-ink-600); margin-left: auto; }
+    .satica-admin .panel-body {
+        padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+    }
+    .satica-admin .panel-body .full { grid-column: 1 / -1; }
+    .satica-admin .panel-body label {
+        display: block; font-size: 12.5px; font-weight: 700;
+        color: var(--color-ink-700); margin-bottom: 5px;
+    }
+    .satica-admin .panel-body input,
+    .satica-admin .panel-body select,
+    .satica-admin .panel-body textarea {
+        width: 100%; border: 1px solid var(--color-ink-300); border-radius: 9px;
+        padding: 9px 11px; font: inherit; font-size: 14px; color: var(--color-ink-900); background: #fff;
+    }
+    .satica-admin .panel-body textarea { resize: vertical; min-height: 86px; }
+    .satica-admin .panel-body .help { font-size: 12px; color: var(--color-ink-600); margin-top: 4px; }
+    .satica-admin .panel-foot {
+        padding: 14px 18px; border-top: 1px solid var(--color-ink-200);
+        display: flex; gap: 10px; align-items: center;
+        background: var(--color-ink-50); border-radius: 0 0 12px 12px;
+    }
+    .satica-admin .panel-foot .note { font-size: 12.5px; color: var(--color-ink-600); margin-right: auto; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+        .satica-admin .panel-body { grid-template-columns: 1fr; }
+        .satica-admin .topnav { display: none; }
+        .satica-admin thead th:nth-child(2),
+        .satica-admin tbody td:nth-child(2) { display: none; }
+        .satica-admin .user { display: none; }
+    }
+}
