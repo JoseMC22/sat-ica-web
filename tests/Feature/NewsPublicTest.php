@@ -18,11 +18,11 @@ class NewsPublicTest extends TestCase
 {
     public function testIndexPaginatesPublishedArticlesNewestFirst(): void
     {
-        foreach (range(1, 8) as $i) {
+        foreach (\range(1, 8) as $i) {
             Article::factory()->published()->create([
-                'title' => 'Noticia ' . $i,
-                'slug'  => 'noticia-' . $i,
-                'published_at' => now()->subDays($i),
+                'title'        => 'Noticia ' . $i,
+                'slug'         => 'noticia-' . $i,
+                'published_at' => \now()->subDays($i),
             ]);
         }
 
@@ -39,7 +39,7 @@ class NewsPublicTest extends TestCase
     {
         Article::factory()->create(['title' => 'Borrador oculto', 'slug' => 'borrador-oculto']);
         Article::factory()->create(['title' => 'Sin fecha oculta', 'slug' => 'sin-fecha', 'status' => 'published', 'published_at' => null]);
-        Article::factory()->create(['title' => 'Futura oculta', 'slug' => 'futura', 'published_at' => now()->addDay()]);
+        Article::factory()->create(['title' => 'Futura oculta', 'slug' => 'futura', 'published_at' => \now()->addDay()]);
 
         $this->get('/noticias')
             ->assertOk()
@@ -50,7 +50,7 @@ class NewsPublicTest extends TestCase
 
     public function testShowHidesFutureDatedArticles(): void
     {
-        Article::factory()->create(['title' => 'Programada', 'slug' => 'programada', 'published_at' => now()->addDay()]);
+        Article::factory()->create(['title' => 'Programada', 'slug' => 'programada', 'published_at' => \now()->addDay()]);
 
         $this->get('/noticias/programada')->assertNotFound();
     }
@@ -79,11 +79,11 @@ class NewsPublicTest extends TestCase
 
     public function testHomeTeasesTheThreeNewestPublishedArticles(): void
     {
-        foreach (range(1, 5) as $i) {
+        foreach (\range(1, 5) as $i) {
             Article::factory()->published()->create([
-                'title' => 'Teaser ' . $i,
-                'slug'  => 'teaser-' . $i,
-                'published_at' => now()->subDays($i),
+                'title'        => 'Teaser ' . $i,
+                'slug'         => 'teaser-' . $i,
+                'published_at' => \now()->subDays($i),
             ]);
         }
 
