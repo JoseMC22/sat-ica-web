@@ -1,0 +1,27 @@
+{
+  "title": "SAT Ica — sign-in del panel de administración",
+  "brief": "Pantalla de inicio de sesión del personal (ruta /admin): la fotografía del frontis institucional y el logo sat_logo.jpeg con la paleta brand/acentuación/ink de resources/css/app.css. Un solo campo de correo + contraseña + recordarme; el éxito lleva a /admin/articles. credenciales incorrectas muestran el mensaje de error y el bloqueo por repetición se explica en el mensaje.",
+  "artboards": [
+    {
+      "file": "01-frontis-wall.html",
+      "title": "Sign-in A — Frontis (pared dividida)",
+      "tradeoff": "Marca fuerte y identidad a la izquierda con formulario compacto a la derecha; en móvil la foto se reduce a banda alta, más viaje vertical",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "02-panel-banner.html",
+      "title": "Sign-in B — Tarjeta centrada con banda frontis",
+      "tradeoff": "Discreta y familiar (banner superior con foto); menos presencia de marca que las alternativas",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "file": "03-full-frontis.html",
+      "title": "Sign-in C — Pleno frontis (tarjeta flotante)",
+      "tradeoff": "Máximo impacto y coherencia con el hero público; el velo oscuro exige mantener suficientes contrastes en glass/inner",
+      "width": 1280,
+      "height": 800
+    }
+  ]
+}

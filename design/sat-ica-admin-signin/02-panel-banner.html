@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign-in B — Tarjeta centrada con banda frontis</title>
+<style>
+  :root {
+    --brand-50:#eff3fb; --brand-100:#dde6f7; --brand-200:#c3d3f1; --brand-400:#5f7bc9; --brand-700:#334da0; --brand-800:#2a3f7e; --brand-900:#223163; --brand-950:#182449;
+    --accent-300:#9bd4d1;
+    --ink-50:#f8f9fb; --ink-100:#f1f3f6; --ink-200:#e4e7ec; --ink-300:#d1d6dd; --ink-500:#85898f; --ink-600:#6b6f76; --ink-700:#484c53; --ink-800:#31353a; --ink-900:#232629;
+    --focus:#4269d1;
+    font-family:'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; }
+  body { color:var(--ink-800); font-size:16px; line-height:1.65; }
+  a { text-decoration:none; color:inherit; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-radius:6px; }
+
+  .backdrop { position:relative; min-height:100svh; display:flex; flex-direction:column; }
+  /* Linea de horizonte: franja del frontis tras una banda oscura, sutil al pie */
+  .backdrop::before { content:""; position:absolute; inset:0; z-index:-1;
+    background-image:
+      linear-gradient(180deg, #fff 0%, #fff 55%, var(--ink-50) 100%); }
+
+  .topbar { position:sticky; top:0; background:rgba(255,255,255,.95); backdrop-filter:blur(6px); border-bottom:1px solid var(--ink-200); padding:14px 24px; }
+  .topbar-in { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .topbar img { width:40px; height:40px; border-radius:8px; }
+  .topbar .name { font-size:16px; font-weight:700; color:var(--ink-900); }
+  .topbar .legal { font-size:11.5px; color:var(--ink-600); }
+  .topbar .public-link { margin-left:auto; font-size:14px; font-weight:600; color:var(--brand-700); }
+  .topbar .public-link:hover { text-decoration:underline; text-underline-offset:3px; }
+
+  .center { flex:1; display:flex; align-items:center; justify-content:center; padding:40px 16px; }
+  .panel { width:100%; max-width:440px; background:#fff; border:1px solid var(--ink-200); border-radius:16px; overflow:hidden; box-shadow:0 10px 36px rgb(24 36 73 / .08); }
+  .panel-banner { position:relative; height:120px; color:#fff; padding:16px 20px; display:flex; align-items:flex-end; }
+  .panel-banner::before { content:""; position:absolute; inset:0; z-index:-1;
+    background-image:
+      linear-gradient(160deg, rgb(24 36 73 / 0.88), rgb(42 63 126 / 0.80) 55%, rgb(51 77 160 / 0.72)),
+      url("frontis.jpeg");
+    background-size:cover; background-position:center 30%; background-repeat:no-repeat; }
+  .panel-banner .k { font-size:11px; letter-spacing:.2em; text-transform:uppercase; font-weight:700; color:var(--accent-300); }
+  .panel-banner .t { font-size:16px; font-weight:700; }
+
+  .panel-body { padding:26px 28px 22px; }
+  .panel-body h1 { font-size:21px; color:var(--ink-900); margin-bottom:4px; }
+  .panel-body .sub { font-size:14px; color:var(--ink-600); margin-bottom:22px; }
+
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:13.5px; font-weight:600; color:var(--ink-800); margin-bottom:6px; }
+  .field input { width:100%; border:1px solid var(--ink-300); border-radius:10px; padding:12px 14px; font:inherit; font-size:15px; color:var(--ink-900); }
+  .field input::placeholder { color:var(--ink-500); }
+  .field input:hover { border-color:var(--ink-500); }
+  .row-remember { display:flex; align-items:center; margin:2px 0 18px; }
+  .row-remember label { display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink-700); }
+  .row-remember input { width:16px; height:16px; }
+
+  .btn-primary { width:100%; display:inline-flex; justify-content:center; background:var(--brand-700); border:none; border-radius:10px; color:#fff; font:inherit; font-size:15px; font-weight:600; padding:12px 18px; cursor:pointer; min-height:44px; }
+  .btn-primary:hover { background:var(--brand-800); }
+
+  .msg-error { display:none; background:#fdf0f0; border:1px solid #eccaca; color:#7d2c2c; border-radius:10px; padding:12px 14px; font-size:14px; margin-bottom:16px; }
+  .msg-error.show { display:block; }
+
+  .panel-foot { border-top:1px solid var(--ink-200); background:var(--ink-50); padding:14px 28px; font-size:13px; color:var(--ink-600); text-align:center; }
+  .panel-foot a { color:var(--brand-700); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .site-foot { text-align:center; font-size:12.5px; color:var(--ink-600); padding:16px; }
+
+  @media (max-width: 480px) {
+    .panel-body { padding:22px 18px 18px; }
+    .topbar .legal { display:none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn-primary { transition:background-color .15s ease; }
+  }
+</style>
+</head>
+<body>
+<div class="backdrop">
+  <header class="topbar">
+    <div class="topbar-in">
+      <img src="sat_logo.jpeg" alt="Logotipo del SAT Ica" width="40" height="40">
+      <div>
+        <div class="name">SAT Ica</div>
+        <div class="legal">Superintendencia de Administración Tributaria de Ica</div>
+      </div>
+      <a class="public-link" href="#">← Volver al sitio público</a>
+    </div>
+  </header>
+
+  <main class="center">
+    <div class="panel">
+      <div class="panel-banner">
+        <div>
+          <p class="k">Portal institucional</p>
+          <p class="t">Administración de contenido</p>
+        </div>
+      </div>
+      <form class="panel-body" action="#" method="post" novalidate>
+        <h1>Iniciar sesión</h1>
+        <p class="sub">Acceda con su cuenta institucional.</p>
+        <div class="msg-error" role="alert">Credenciales incorrectas. Verifique su correo y contraseña.</div>
+        <div class="field">
+          <label for="email">Correo institucional</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="nombre@sat-ica.gob.pe" required>
+        </div>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="row-remember">
+          <label><input type="checkbox" name="remember"> Recordarme</label>
+        </div>
+        <button class="btn-primary" type="submit">Ingresar</button>
+      </form>
+      <p class="panel-foot">¿Sin acceso? Solicite una cuenta a la <a href="#">Oficina de Informática</a>.</p>
+    </div>
+  </main>
+
+  <p class="site-foot">© 2026 SAT Ica — Superintendencia de Administración Tributaria de Ica</p>
+</div>
+</body>
+</html>

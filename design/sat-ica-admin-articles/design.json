@@ -1,0 +1,27 @@
+{
+  "title": "SAT Ica — módulo de noticias del personal (/admin/articles)",
+  "brief": "Pantalla de trabajo del personal de prensa para crear y revisar noticias: barra de filtros (búsqueda, orden, dirección), listado de artículos con estado (publicado/borrador/archivado), paginación y formulario de alta (título, slug, resumen, contenido, categoría, estado, imagen). Paleta y tipografía del sistema (design/system.md): brand azul institucional, accent teal, neutros ink, Instrument Sans. Español rioplatense institucional, WCAG AA, foco visible, sin assets externos.",
+  "artboards": [
+    {
+      "file": "01-bandeja-tabla.html",
+      "title": "Noticias A — Bandeja editorial (tabla densa)",
+      "tradeoff": "Máxima densidad y comparación rápida entre artículos; el formulario queda como panel aparte, con más scroll hasta él",
+      "width": 1440,
+      "height": 1100
+    },
+    {
+      "file": "02-redaccion-dos-columnas.html",
+      "title": "Noticias B — Redacción en dos columnas (lista + editor)",
+      "tradeoff": "Lista y editor conviven sin cambiar de pantalla; cada columna cede ancho, menos contexto por artículo",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-tarjetas-redaccion.html",
+      "title": "Noticias C — Tarjetas de redacción",
+      "tradeoff": "Más aire y jerarquía visual por noticia; menos artículos por pantalla y peor comparación de estados",
+      "width": 1440,
+      "height": 1200
+    }
+  ]
+}

@@ -33,7 +33,7 @@ Fuente: `resources/css/app.css`. Uso: acciones primarias, títulos, enlaces; los
 | `--color-accent-600` | `oklch(51.4% 0.078 199)` |
 | `--color-accent-700` | `oklch(43.2% 0.062 199)` |
 | `--color-accent-800` | `oklch(35.6% 0.05 199)` |
-| `--color-accent-900` | `oklch(29.1% 0.05 199)` |
+| `--color-accent-900` | `oklch(29.1% 0.04 199)` |
 
 Fuente: `resources/css/app.css`.
 
@@ -98,3 +98,11 @@ Fuente: `resources/views/layouts/public.blade.php`, `resources/views/components/
 - Botones (`x-button-link`): primario relleno brand, secundario con borde `border-brand-700 text-brand-800 hover:bg-brand-50`; en fondo oscuro, borde blanco translúcido (`onDark`).
 - Footer `bg-ink-50` con 3 columnas: marca, enlaces institucionales, transparencia/acceso.
 - Todo el texto institucional es en español; cero JS inline y cero CSS inline (CSP con nonce).
+
+## Superficie administrativa
+
+Fuente: `resources/views/admin/`, `resources/css/app.css` (bloques `Admin sign-in` y `Admin articles`).
+
+- **Sign-in (`/admin`)**: página completa sin chrome de panel. Pared de marca (`.wall`, foto `frontis.jpeg` bajo degradado brand) + tarjeta (`.card`, `rounded-16px`, borde `ink-200`, sombra suave) con campos `.field` (`rounded-10px`, borde `ink-300`) y `.btn-primary` (relleno `brand-700`, alto mínimo 44px). Pie `.form-foot` con enlace al portal.
+- **Módulo de noticias (`/admin/articles`)**: superficie de trabajo del personal de prensa. Misma paleta y tipografía que el sitio público; densidad alta (filas de tabla 44px), estados con badge de color + etiqueta textual (nunca solo color), filtros en una barra propia y el formulario de alta como panel lateral o columna dedicada.
+- **Cabecera de módulo**: logo institucional + nombre del módulo a la izquierda, usuario y salida a la derecha; sticky `top-0`, fondo `bg-white/95` con `backdrop-blur`, borde inferior `ink-200` (mismo patrón que el sitio público).

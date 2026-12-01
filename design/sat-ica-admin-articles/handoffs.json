@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "chosen": "01-bandeja-tabla.html",
+  "handoffs": {
+    "03-tarjetas-redaccion.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T04:51:38.079Z",
+      "startedAt": "2026-12-01T04:52:19.434Z",
+      "implementedAt": "2026-12-01T04:56:38.986Z",
+      "previewUrl": "http://127.0.0.1:8000/admin/articles"
+    },
+    "01-bandeja-tabla.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T05:03:34.994Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-01T05:03:34.994Z",
+      "previewUrl": "http://127.0.0.1:8000/admin/articles"
+    }
+  }
+}

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noticias B — Redacción en dos columnas (lista + editor)</title>
+<style>
+  :root {
+    --brand-50:#eff3fb; --brand-100:#dde6f7; --brand-200:#c3d3f1; --brand-700:#334da0; --brand-800:#2a3f7e; --brand-900:#223163;
+    --accent-100:#d5efed; --accent-300:#9bd4d1; --accent-700:#2f5d5b;
+    --ink-50:#f8f9fb; --ink-100:#f1f3f6; --ink-200:#e4e7ec; --ink-300:#d1d6dd; --ink-500:#85898f; --ink-600:#6b6f76; --ink-700:#484c53; --ink-800:#31353a; --ink-900:#232629;
+    --focus:#4269d1;
+    --ok-bg:#e6f4ea; --ok-fg:#1f5c33; --warn-bg:#fdf3e2; --warn-fg:#7a5518; --mute-bg:#eef0f3; --mute-fg:#4b5057;
+    font-family:'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; }
+  body { background:#fff; color:var(--ink-800); font-size:15px; line-height:1.55; display:flex; flex-direction:column; }
+  a { color:var(--brand-700); text-decoration:none; }
+  a:hover { text-decoration:underline; text-underline-offset:2px; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+
+  /* Header band with institutional gradient */
+  .topbar { position:relative; color:#fff; padding:0 24px; }
+  .topbar::before { content:""; position:absolute; inset:0; z-index:-1;
+    background-image:linear-gradient(150deg, rgb(24 36 73 / .95), rgb(42 63 126 / .90) 60%, rgb(51 77 160 / .85)), url("frontis.jpeg");
+    background-size:cover; background-position:center 35%; }
+  .topbar-in { max-width:1500px; margin:0 auto; display:flex; align-items:center; gap:14px; padding:12px 0; }
+  .topbar img { width:34px; height:34px; border-radius:7px; box-shadow:0 1px 6px rgb(0 0 0 /.35); }
+  .brandname { font-size:14.5px; font-weight:700; line-height:1.2; }
+  .brandsub { font-size:11px; color:rgba(255,255,255,.7); }
+  .sep { width:1px; height:26px; background:rgba(255,255,255,.25); margin:0 6px; }
+  .modname { font-size:14px; font-weight:600; color:rgba(255,255,255,.92); }
+  .topright { margin-left:auto; display:flex; align-items:center; gap:14px; font-size:13px; color:rgba(255,255,255,.85); }
+  .topright a { color:rgba(255,255,255,.9); font-weight:600; }
+  .avatar { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.4); color:#fff; display:grid; place-items:center; font-size:11.5px; font-weight:700; }
+
+  /* Two-column workspace */
+  .work { flex:1; display:grid; grid-template-columns: 420px 1fr; max-width:1500px; width:100%; margin:0 auto; min-height:0; }
+  .listpane { border-right:1px solid var(--ink-200); background:var(--ink-50); display:flex; flex-direction:column; min-height:0; }
+  .listpane-head { padding:16px; border-bottom:1px solid var(--ink-200); background:#fff; }
+  .listpane-head .row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .listpane-head h1 { font-size:17px; font-weight:700; color:var(--ink-900); }
+  .listpane-head .count { font-size:12.5px; color:var(--ink-600); margin-left:auto; }
+  .search { position:relative; }
+  .search input { width:100%; border:1px solid var(--ink-300); border-radius:9px; padding:9px 12px 9px 34px; font:inherit; font-size:14px; }
+  .search svg { position:absolute; left:11px; top:50%; transform:translateY(-50%); width:15px; height:15px; color:var(--ink-500); }
+  .tabs { display:flex; gap:4px; margin-top:10px; }
+  .tabs button { border:1px solid transparent; background:transparent; font:inherit; font-size:12.5px; font-weight:600; color:var(--ink-600); padding:5px 10px; border-radius:7px; cursor:pointer; }
+  .tabs button[aria-selected="true"] { background:var(--brand-50); color:var(--brand-800); border-color:var(--brand-200); }
+  .tabs button:hover { background:var(--ink-100); }
+
+  .items { overflow:auto; flex:1; padding:8px; }
+  .item { width:100%; text-align:left; background:#fff; border:1px solid var(--ink-200); border-radius:10px; padding:11px 12px; margin-bottom:8px; cursor:pointer; display:block; font:inherit; color:inherit; }
+  .item:hover { border-color:var(--ink-300); }
+  .item[aria-current="true"] { border-color:var(--brand-700); box-shadow:0 0 0 2px var(--brand-100); }
+  .item .title { font-size:14px; font-weight:600; color:var(--ink-900); line-height:1.35; margin-bottom:5px; }
+  .item .meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--ink-600); }
+  .dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+  .st { display:inline-flex; align-items:center; gap:5px; font-weight:600; }
+  .st-pub { color:var(--ok-fg); } .st-pub .dot { background:#2e7d4f; }
+  .st-draft { color:var(--warn-fg); } .st-draft .dot { background:#a97a1f; }
+  .st-arch { color:var(--mute-fg); } .st-arch .dot { background:#7b8189; }
+  .listfoot { border-top:1px solid var(--ink-200); padding:10px 14px; background:#fff; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-600); }
+  .listfoot a { font-weight:600; }
+
+  /* Editor */
+  .editor { display:flex; flex-direction:column; min-height:0; background:#fff; }
+  .editor-head { display:flex; align-items:center; gap:12px; padding:14px 24px; border-bottom:1px solid var(--ink-200); }
+  .editor-head .kind { font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; color:var(--brand-700); }
+  .editor-head h2 { font-size:18px; font-weight:700; color:var(--ink-900); }
+  .editor-head .acts { margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .btn { border:1px solid var(--ink-300); background:#fff; border-radius:9px; padding:8px 14px; font:inherit; font-size:13.5px; font-weight:600; color:var(--ink-800); min-height:38px; cursor:pointer; }
+  .btn:hover { background:var(--ink-100); }
+  .btn-primary { background:var(--brand-700); border-color:var(--brand-700); color:#fff; }
+  .btn-primary:hover { background:var(--brand-800); }
+  .btn-ghost { border-color:transparent; color:var(--ink-600); }
+
+  .editor-body { overflow:auto; padding:22px 24px 40px; }
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:12.5px; font-weight:700; color:var(--ink-700); margin-bottom:5px; }
+  .field input, .field select, .field textarea { width:100%; border:1px solid var(--ink-300); border-radius:9px; padding:10px 12px; font:inherit; font-size:14.5px; color:var(--ink-900); }
+  .field textarea { resize:vertical; }
+  .field .help { font-size:12px; color:var(--ink-600); margin-top:5px; }
+  .field-title input { font-size:20px; font-weight:600; padding:12px 14px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .body-area { min-height:220px; line-height:1.7; }
+  .divider { border:0; border-top:1px solid var(--ink-200); margin:22px 0; }
+  .image-slot { border:1px dashed var(--ink-300); border-radius:10px; padding:18px; text-align:center; color:var(--ink-600); font-size:13px; background:var(--ink-50); }
+  .image-slot strong { display:block; color:var(--ink-800); font-size:13.5px; margin-bottom:3px; }
+  .state-note { display:flex; gap:8px; align-items:flex-start; background:var(--brand-50); border:1px solid var(--brand-200); border-radius:10px; padding:11px 13px; font-size:12.5px; color:var(--brand-900); margin-bottom:18px; }
+
+  @media (max-width: 1100px) { .work { grid-template-columns: 1fr; } .listpane { border-right:0; border-bottom:1px solid var(--ink-200); max-height:46vh; } }
+  @media (max-width: 700px) { .two { grid-template-columns:1fr; } .topright span.user { display:none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <img src="sat_logo.jpeg" alt="Logotipo del SAT Ica" width="34" height="34">
+    <div>
+      <div class="brandname">SAT Ica</div>
+      <div class="brandsub">Administración de contenido</div>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="modname">Noticias</span>
+    <div class="topright">
+      <span>Banners</span><span>Organigrama</span><span>Páginas</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="user"><span class="avatar" aria-hidden="true">MP</span> María Paredes</span>
+      <a href="#">Salir</a>
+    </div>
+  </div>
+</header>
+
+<div class="work">
+  <section class="listpane" aria-labelledby="list-heading">
+    <div class="listpane-head">
+      <div class="row">
+        <h1 id="list-heading">Noticias</h1>
+        <span class="count">12 en total</span>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+        <input type="search" aria-label="Buscar noticias" placeholder="Buscar por título o slug…">
+      </div>
+      <div class="tabs" role="tablist" aria-label="Filtrar por estado">
+        <button role="tab" aria-selected="true">Todas</button>
+        <button role="tab" aria-selected="false">Publicadas</button>
+        <button role="tab" aria-selected="false">Borradores</button>
+        <button role="tab" aria-selected="false">Archivadas</button>
+      </div>
+    </div>
+
+    <div class="items">
+      <button class="item" aria-current="true">
+        <span class="title">Calendario de vencimientos de enero 2026</span>
+        <span class="meta"><span class="st st-pub"><span class="dot"></span>Publicado</span> Comunicados · 05 ene 2026</span>
+      </button>
+      <button class="item">
+        <span class="title">El SAT Ica habilita el servicio de declaraciones en línea</span>
+        <span class="meta"><span class="st st-pub"><span class="dot"></span>Publicado</span> Comunicados · 03 ene 2026</span>
+      </button>
+      <button class="item">
+        <span class="title">Nuevo horario de atención en la agencia de Ica</span>
+        <span class="meta"><span class="st st-draft"><span class="dot"></span>Borrador</span> Avisos · sin publicar</span>
+      </button>
+      <button class="item">
+        <span class="title">Fraccionamiento de deudas: requisitos 2026</span>
+        <span class="meta"><span class="st st-pub"><span class="dot"></span>Publicado</span> Normativa · 12 dic 2025</span>
+      </button>
+      <button class="item">
+        <span class="title">Campaña de fiscalización tributaria 2025</span>
+        <span class="meta"><span class="st st-arch"><span class="dot"></span>Archivado</span> Institucional · 18 dic 2025</span>
+      </button>
+    </div>
+
+    <div class="listfoot">
+      <span>1–5 de 12</span>
+      <span style="margin-left:auto; display:flex; gap:6px;">
+        <a href="#" aria-label="Página anterior">‹</a>
+        <a href="#">1</a><a href="#">2</a><a href="#">3</a>
+        <a href="#" aria-label="Página siguiente">›</a>
+      </span>
+    </div>
+  </section>
+
+  <section class="editor" aria-labelledby="editor-heading">
+    <div class="editor-head">
+      <div>
+        <div class="kind">Redactando</div>
+        <h2 id="editor-heading">Nuevo artículo</h2>
+      </div>
+      <div class="acts">
+        <button class="btn btn-ghost" type="button">Descartar</button>
+        <button class="btn" type="button">Guardar borrador</button>
+        <button class="btn btn-primary" type="button">Publicar</button>
+      </div>
+    </div>
+
+    <form class="editor-body">
+      <p class="state-note" role="note">
+        <span aria-hidden="true">ⓘ</span>
+        <span>Al publicar se fija la fecha de hoy. El slug no se podrá cambiar después de publicado.</span>
+      </p>
+
+      <div class="field field-title">
+        <label for="t">Título</label>
+        <input id="t" type="text" maxlength="200" required value="Calendario de vencimientos de febrero 2026">
+      </div>
+
+      <div class="field">
+        <label for="s">Slug (URL)</label>
+        <input id="s" type="text" maxlength="200" required value="calendario-vencimientos-febrero-2026">
+        <p class="help">/noticias/<b>calendario-vencimientos-febrero-2026</b></p>
+      </div>
+
+      <div class="two">
+        <div class="field">
+          <label for="c">Categoría</label>
+          <select id="c"><option>Comunicados</option><option>Avisos</option><option>Institucional</option><option>Normativa</option></select>
+        </div>
+        <div class="field">
+          <label for="st">Estado</label>
+          <select id="st"><option>Borrador</option><option>Publicado</option><option>Archivado</option></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="e">Resumen</label>
+        <textarea id="e" rows="3" maxlength="500">Cronograma de vencimientos por número de RUC para el mes de febrero de 2026.</textarea>
+        <p class="help">Se muestra en el listado público y en las tarjetas de la portada.</p>
+      </div>
+
+      <div class="divider" role="separator"></div>
+
+      <div class="field">
+        <label for="b">Contenido</label>
+        <textarea id="b" class="body-area" placeholder="Escribí el cuerpo de la noticia…">La Superintendencia de Administración Tributaria de Ica informa el cronograma de vencimientos correspondiente a febrero de 2026.
+
+Los contribuyentes deben verificar el dígito de su RUC para conocer la fecha límite de declaración y pago.</textarea>
+      </div>
+
+      <div class="field">
+        <label>Imagen de portada</label>
+        <div class="image-slot">
+          <strong>Arrastrá una imagen o seleccioná un archivo</strong>
+          JPG o PNG hasta 5 MB · se convierte a WebP automáticamente
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+</body>
+</html>

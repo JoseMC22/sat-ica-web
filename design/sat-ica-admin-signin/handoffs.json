@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-frontis-wall.html",
+  "handoffs": {
+    "01-frontis-wall.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-01T02:03:52.092Z",
+      "startedAt": "2026-12-01T02:03:57.456Z",
+      "implementedAt": "2026-12-01T02:33:10.907Z",
+      "previewUrl": "http://127.0.0.1:8000/admin/login"
+    }
+  }
+}
