@@ -147,6 +147,12 @@ php artisan storage:link
 # Migraciones
 php artisan migrate --force
 
+# Base de datos MySQL completa (índices, vistas, SPs, roles, admin):
+# ver database/mysql/README.md — o todo junto:
+#   chmod +x scripts/deploy/mysql/bootstrap.sh
+#   ADMIN_EMAIL=... ADMIN_PASSWORD='minimo12caracteres' \
+#     ./scripts/deploy/mysql/bootstrap.sh
+
 # Optimizar
 php artisan config:cache
 php artisan route:cache
