@@ -144,7 +144,7 @@
                            class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">Normativa institucional</a>
                     </li>
                     <li>
-                        <a href="{{ route('login') }}"
+                        <a href="{{ url('/admin') }}"
                            class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">Acceso administrativo</a>
                     </li>
                 </ul>

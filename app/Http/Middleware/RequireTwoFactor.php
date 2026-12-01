@@ -14,7 +14,7 @@ class RequireTwoFactor
     public function handle(Request $request, Closure $next): Response
     {
         if (! Auth::check()) {
-            return \redirect()->route('login');
+            return \redirect()->route('filament.admin.auth.login');
         }
 
         $user       = Auth::user();

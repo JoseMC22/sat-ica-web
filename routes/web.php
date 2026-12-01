@@ -9,7 +9,6 @@ use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OrgUnitController;
-use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BannerTrackingController;
 use App\Http\Controllers\TwoFactor\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
@@ -173,18 +172,6 @@ Route::get('/normativa', static function (Request $request) {
         'selectedType' => $type,
     ]);
 })->name('normativa.public');
-
-/*
-|--------------------------------------------------------------------------
-| Authentication
-|--------------------------------------------------------------------------
-|
-| The login form itself is the Filament panel login screen; this endpoint owns
-| the credential check and the `login:{email}` rate limiting policy.
-|
-*/
-Route::get('/login', [LoginController::class, 'create'])->name('login');
-Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 
 /*
 |--------------------------------------------------------------------------
