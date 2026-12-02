@@ -13,9 +13,10 @@
     "01-bandeja-tabla.html": {
       "status": "implemented",
       "queued": false,
-      "sentAt": "2026-12-01T05:03:34.994Z",
-      "startedAt": null,
-      "implementedAt": "2026-12-01T05:03:34.994Z",
+      "sentAt": "2026-12-02T05:06:00.647Z",
+      "startedAt": "2026-12-02T05:06:03.614Z",
+      "implementedAt": "2026-12-02T05:17:16.694Z",
+      "note": "Noticias A implementada: barra de filtros con Aplicar compacto (causa: regla .btn-primary sin scope que se filtraba desde el sign-in), marca en mayúsculas, columna ACCIONES visible y fecha en formato del artboard.",
       "previewUrl": "http://127.0.0.1:8000/admin/articles"
     }
   }

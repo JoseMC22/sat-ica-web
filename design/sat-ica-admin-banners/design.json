@@ -1,0 +1,27 @@
+{
+  "title": "SAT ICA — módulo de banners del área de prensa (/admin/banners)",
+  "brief": "Pantalla de trabajo de publicidad institucional para el SAT ICA: inventario de banners por zona (Home hero, banda media, sidebar de noticias, pie de transparencia) con estado (borrador/publicado/vencido/archivado), peso de rotación, vigencia, impresiones, clics y CTR, más las acciones de editar, duplicar y publicar. Paleta y tipografía de design/system.md (brand azul institucional, neutros ink), cabecera de módulo sticky, métricas agregadas anónimas, WCAG AA, foco visible, sin assets externos. Español institucional.",
+  "artboards": [
+    {
+      "file": "01-inventario-rendimiento.html",
+      "title": "Banners A — Inventario con rendimiento",
+      "tradeoff": "Máxima densidad para trabajo repetido y comparación de CTR entre campañas; el rendimiento compite visualmente con el estado editorial y no muestra la rotación por zona",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "02-por-zona.html",
+      "title": "Banners B — Agrupado por zona",
+      "tradeoff": "Se entiende de un vistazo qué rota en cada espacio y qué zona quedó vacía; menos banners por pantalla y peor comparación entre zonas lejanas",
+      "width": 1440,
+      "height": 1200
+    },
+    {
+      "file": "03-agenda-pauta.html",
+      "title": "Banners C — Agenda de pauta",
+      "tradeoff": "Muestra solapamientos, huecos y vencimientos en el calendario; oculta los detalles editoriales de cada banner y exige scroll horizontal en pantallas chicas",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
