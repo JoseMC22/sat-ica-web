@@ -27,8 +27,8 @@
          | The layout owns $siteName/$siteLegalName, but a child view renders before
          | the layout, so the two defaults are declared here for direct use.
          */
-        $siteName ??= 'SAT Ica';
-        $siteLegalName ??= 'Superintendencia de Administración Tributaria de Ica';
+        $siteName ??= 'SAT ICA';
+        $siteLegalName ??= 'Servicio de Administración Tributaria de Ica';
     @endphp
 
     {{-- Hero: the page's only <h1>; .hero carries the 160deg brand gradient. --}}

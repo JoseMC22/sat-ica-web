@@ -21,8 +21,8 @@
         Illuminate\Support\Facades\Vite::useCspNonce($cspNonce);
     }
 
-    $siteName = 'SAT Ica';
-    $siteLegalName = 'Superintendencia de Administración Tributaria de Ica';
+    $siteName = 'SAT ICA';
+    $siteLegalName = 'Servicio de Administración Tributaria de Ica';
     $homeUrl = route('home');
 
     // `route` is optional: anchored placeholders have no route name yet, so only
