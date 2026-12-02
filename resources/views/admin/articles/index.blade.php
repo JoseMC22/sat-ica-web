@@ -110,8 +110,8 @@
         <div class="f">
             <label for="sort">Ordenar por</label>
             <select id="sort" name="sort">
-                @foreach ($sortable as $column)
-                    <option value="{{ $column }}" @selected($sort === $column)>{{ $column }}</option>
+                @foreach ($sortable as $column => $label)
+                    <option value="{{ $column }}" @selected($sort === $column)>{{ $label }}</option>
                 @endforeach
             </select>
         </div>
@@ -142,7 +142,7 @@
                     <th scope="col">Categoría</th>
                     <th scope="col">Estado</th>
                     <th scope="col">Publicado</th>
-                    <th scope="col"><span class="sr-only">Acciones</span></th>
+                    <th scope="col">Acciones</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -167,8 +167,17 @@
                                 <span class="dot"></span>{{ $statusLabels[$article->status] ?? $article->status }}
                             </span>
                         </td>
-                        <td class="when">{{ $article->published_at?->format('d/m/Y H:i') ?? '—' }}</td>
+                        @php
+                            // Artboard format: "05 ene 2026, 09:12". Carbon's Spanish
+                            // short month carries a trailing period ("ene.") that the
+                            // design does not print, so it is dropped here.
+                            $when = $article->published_at?->locale('es')->translatedFormat('d M Y, H:i');
+                        @endphp
+                        <td class="when">{{ $when ? \str_replace('.', '', $when) : '—' }}</td>
                         <td class="rowact">
+                            @if (\in_array($article->id, $editableIds, true))
+                                <a href="{{ route('admin.articles.edit', $article) }}">Editar</a>
+                            @endif
                             @if ($article->status === 'published' && $article->published_at !== null && $article->published_at->lte(now()))
                                 <a href="{{ route('noticias.show', $article->slug) }}" target="_blank" rel="noopener">Ver</a>
                             @else
