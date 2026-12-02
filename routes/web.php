@@ -207,6 +207,13 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
         Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
         Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store');
 
+        // Editor screen (S2): the role middleware keeps the press area in and
+        // everyone else out; inside, authorship is decided in the controller
+        // (read) and in UpdateArticleRequest (write) — `admin` and `editor`
+        // both manage any article (S4 as amended by S10).
+        Route::get('/articles/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
+        Route::put('/articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
+
         Route::post('/media', [MediaController::class, 'store'])->name('media.store');
     });
 

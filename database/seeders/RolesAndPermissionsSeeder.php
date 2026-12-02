@@ -54,6 +54,12 @@ class RolesAndPermissionsSeeder extends Seeder
                 'articles.view', 'articles.create', 'articles.edit',
                 'articles.own.edit', 'articles.own.delete', 'articles.publish',
                 'categories.manage', 'tags.manage',
+
+                // Product-owner decision (2026-12-02): the press area manages
+                // advertising and the org chart too, not only the news items.
+                'banners.view', 'banners.create', 'banners.edit',
+                'banners.delete', 'banners.track',
+                'orgchart.view', 'orgchart.manage',
             ],
             'author' => [
                 'articles.view', 'articles.create', 'articles.own.edit',
