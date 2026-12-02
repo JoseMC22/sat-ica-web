@@ -95,3 +95,10 @@ L5 (2026-12-02) — pedido del usuario, verbatim: "presa que vea toddo lo refere
 organigrama". Decisión: `userCanEdit()` pasa a aceptar `admin` y `editor` (sin autoría), y el rol
 `editor` del seeder suma banners y organigrama. Reemplaza la entrada `articles.own.edit` de la matriz;
 los tests de autoría se invierten en consecuencia.
+
+L6 (2026-12-02) — cierre de la sesión. Commits de la rama `feat/admin-panel-deploy-kit`:
+- `e27e6df` feat(brand) — nombre institucional y marca SAT ICA.
+- `8df3c85` fix(admin) — T3 (bandeja) y los estilos del panel, incluido el bloque del editar.
+- `5e48119` feat(admin) — T1 y T2 (rutas, request, autoría, vista del editar, S10).
+- `075a593` docs(design) — artboards del editor y de banners.
+Suite al cierre: 158 tests / 807 assertions; pint verde. Decisiones pendientes para mañana: qué dirección de banners implementar y si prensa recibe `pages.*`.
