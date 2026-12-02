@@ -1,0 +1,27 @@
+{
+  "title": "SAT ICA — editar noticia del módulo de prensa (/admin/articles/{id}/edit)",
+  "brief": "Pantalla de edición de una noticia ya existente para el personal de prensa del SAT ICA: título, slug fijo tras publicar, resumen, cuerpo, categoría, estado y fecha de publicación, con guardado de cambios, paso a borrador, archivado y rastro de auditoría. Paleta y tipografía de design/system.md (brand azul institucional, neutros ink), cabecera de módulo sticky, estados explícitos (error, cambios sin guardar, confirmación), WCAG AA, foco visible, sin assets externos. Español institucional.",
+  "artboards": [
+    {
+      "file": "01-editor-enfocado.html",
+      "title": "Editar A — Editor enfocado",
+      "tradeoff": "Documento al centro con acciones y metadatos a la vista en todo momento; el artículo largo empuja las acciones y el panel lateral no da lugar a una vista previa",
+      "width": 1440,
+      "height": 1200
+    },
+    {
+      "file": "02-ficha-pestanas.html",
+      "title": "Editar B — Ficha con pestañas",
+      "tradeoff": "El registro como ficha con secciones (contenido, metadatos, historial) y rail de estado; menos scroll, pero los campos de otras pestañas no se ven al revisar",
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "file": "03-revision-lado-a-lado.html",
+      "title": "Editar C — Revisión lado a lado",
+      "tradeoff": "Vista previa de cómo sale publicado junto al formulario, con barra de guardado fija; cada mitad cede ancho y en pantallas chicas la vista previa se apila debajo",
+      "width": 1440,
+      "height": 1000
+    }
+  ]
+}

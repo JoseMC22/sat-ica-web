@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noticias C — Tarjetas de redacción</title>
+<style>
+  :root {
+    --brand-50:#eff3fb; --brand-100:#dde6f7; --brand-200:#c3d3f1; --brand-700:#334da0; --brand-800:#2a3f7e; --brand-900:#223163;
+    --accent-100:#d5efed; --accent-300:#9bd4d1; --accent-700:#2f5d5b;
+    --ink-50:#f8f9fb; --ink-100:#f1f3f6; --ink-200:#e4e7ec; --ink-300:#d1d6dd; --ink-500:#85898f; --ink-600:#6b6f76; --ink-700:#484c53; --ink-800:#31353a; --ink-900:#232629;
+    --focus:#4269d1;
+    --ok-bg:#e6f4ea; --ok-fg:#1f5c33; --warn-bg:#fdf3e2; --warn-fg:#7a5518; --mute-bg:#eef0f3; --mute-fg:#4b5057;
+    font-family:'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--ink-50); color:var(--ink-800); font-size:15px; line-height:1.55; }
+  a { color:var(--brand-700); text-decoration:none; }
+  a:hover { text-decoration:underline; text-underline-offset:2px; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+
+  .topbar { background:#fff; border-bottom:1px solid var(--ink-200); position:sticky; top:0; z-index:10; }
+  .topbar-in { max-width:1180px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:12px; }
+  .topbar img { width:32px; height:32px; border-radius:7px; }
+  .brandname { font-size:14.5px; font-weight:700; color:var(--ink-900); line-height:1.2; }
+  .brandsub { font-size:11px; color:var(--ink-600); }
+  .topright { margin-left:auto; display:flex; align-items:center; gap:12px; font-size:13px; color:var(--ink-700); }
+  .avatar { width:28px; height:28px; border-radius:50%; background:var(--brand-700); color:#fff; display:grid; place-items:center; font-size:11.5px; font-weight:700; }
+  .topright a { font-weight:600; }
+
+  .page { max-width:1180px; margin:0 auto; padding:28px 24px 72px; }
+  .head { display:flex; align-items:center; gap:14px; margin-bottom:6px; }
+  .head h1 { font-size:26px; font-weight:700; color:var(--ink-900); letter-spacing:-.015em; }
+  .head .btn { margin-left:auto; }
+  .lede { color:var(--ink-600); font-size:14px; margin-bottom:22px; max-width:70ch; }
+
+  .btn { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--ink-300); background:#fff; border-radius:10px; padding:9px 15px; font:inherit; font-size:13.5px; font-weight:600; color:var(--ink-800); min-height:40px; cursor:pointer; }
+  .btn:hover { background:var(--ink-100); text-decoration:none; }
+  .btn-primary { background:var(--brand-700); border-color:var(--brand-700); color:#fff; }
+  .btn-primary:hover { background:var(--brand-800); }
+  .btn svg { width:15px; height:15px; }
+
+  .flash { background:var(--ok-bg); border:1px solid #bfe0c8; color:var(--ok-fg); border-radius:12px; padding:11px 15px; font-size:13.5px; margin-bottom:20px; }
+
+  /* Filter chips row */
+  .toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+  .search { position:relative; flex:1 1 300px; }
+  .search input { width:100%; border:1px solid var(--ink-300); border-radius:10px; padding:10px 12px 10px 36px; font:inherit; font-size:14px; background:#fff; min-height:42px; }
+  .search svg { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--ink-500); }
+  .chipset { display:flex; gap:6px; }
+  .chip { border:1px solid var(--ink-300); background:#fff; border-radius:999px; padding:7px 13px; font:inherit; font-size:13px; font-weight:600; color:var(--ink-700); cursor:pointer; }
+  .chip:hover { background:var(--ink-100); }
+  .chip[aria-pressed="true"] { background:var(--brand-700); border-color:var(--brand-700); color:#fff; }
+  .select-wrap select { border:1px solid var(--ink-300); border-radius:10px; padding:9px 12px; font:inherit; font-size:13.5px; background:#fff; min-height:42px; color:var(--ink-800); }
+
+  /* Card grid */
+  .grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
+  .art { background:#fff; border:1px solid var(--ink-200); border-radius:14px; display:flex; flex-direction:column; overflow:hidden; }
+  .art:hover { border-color:var(--brand-200); box-shadow:0 6px 22px rgb(24 36 73 /.06); }
+  .art .cover { height:104px; background:linear-gradient(150deg, var(--brand-800), var(--brand-700) 70%, var(--brand-900)); position:relative; }
+  .art .cover.alt { background:linear-gradient(150deg, var(--accent-700), var(--accent-300)); }
+  .art .cover.muted { background:linear-gradient(150deg, var(--ink-300), var(--ink-200)); }
+  .art .cover .badge { position:absolute; top:10px; left:10px; }
+  .art .body { padding:14px 15px 12px; display:flex; flex-direction:column; gap:7px; flex:1; }
+  .art h3 { font-size:15px; font-weight:700; color:var(--ink-900); line-height:1.35; }
+  .art .excerpt { font-size:13px; color:var(--ink-600); line-height:1.5; }
+  .art .meta { margin-top:auto; display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-600); padding-top:8px; border-top:1px solid var(--ink-100); }
+  .art .meta .cat { background:var(--ink-100); border-radius:999px; padding:2px 8px; color:var(--ink-700); font-weight:600; }
+  .art .actions { display:flex; gap:6px; padding:0 15px 14px; }
+  .art .actions a { font-size:12.5px; font-weight:600; border:1px solid var(--ink-300); border-radius:8px; padding:5px 10px; color:var(--ink-700); }
+  .art .actions a:hover { background:var(--ink-100); text-decoration:none; }
+  .art .actions a.primary { border-color:var(--brand-700); color:var(--brand-800); background:var(--brand-50); }
+
+  .badge { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; border-radius:999px; padding:3px 9px; border:1px solid transparent; }
+  .dot { width:6px; height:6px; border-radius:50%; display:inline-block; }
+  .b-pub { background:rgba(255,255,255,.92); color:var(--ok-fg); border-color:#bfe0c8; }
+  .b-pub .dot { background:#2e7d4f; }
+  .b-draft { background:rgba(255,255,255,.92); color:var(--warn-fg); border-color:#ecd9b0; }
+  .b-draft .dot { background:#a97a1f; }
+  .b-arch { background:rgba(255,255,255,.92); color:var(--mute-fg); border-color:var(--ink-300); }
+  .b-arch .dot { background:#7b8189; }
+
+  .emptycard { border:1px dashed var(--ink-300); border-radius:14px; display:grid; place-items:center; padding:26px; text-align:center; color:var(--ink-600); font-size:13.5px; background:#fff; }
+  .emptycard strong { display:block; color:var(--ink-800); font-size:14px; margin-bottom:4px; }
+
+  /* Collapsible new-article block: open, full width below */
+  .composer { margin-top:26px; background:#fff; border:1px solid var(--ink-200); border-radius:14px; overflow:hidden; }
+  .composer-head { display:flex; align-items:center; gap:12px; padding:16px 20px; background:var(--brand-50); border-bottom:1px solid var(--brand-100); }
+  .composer-head h2 { font-size:16.5px; font-weight:700; color:var(--brand-900); }
+  .composer-head .hint { font-size:12.5px; color:var(--brand-800); margin-left:auto; }
+  .composer-body { padding:20px; display:grid; grid-template-columns:2fr 1fr; gap:18px; }
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:12.5px; font-weight:700; color:var(--ink-700); margin-bottom:5px; }
+  .field input, .field select, .field textarea { width:100%; border:1px solid var(--ink-300); border-radius:10px; padding:10px 12px; font:inherit; font-size:14px; color:var(--ink-900); }
+  .field textarea { resize:vertical; }
+  .field .help { font-size:11.5px; color:var(--ink-600); margin-top:4px; }
+  .side { background:var(--ink-50); border:1px solid var(--ink-200); border-radius:12px; padding:14px; }
+  .side h3 { font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-600); margin-bottom:10px; }
+  .dropzone { border:1px dashed var(--ink-300); border-radius:10px; background:#fff; padding:18px 12px; text-align:center; font-size:12.5px; color:var(--ink-600); margin-bottom:14px; }
+  .dropzone strong { display:block; font-size:13px; color:var(--ink-800); margin-bottom:3px; }
+  .composer-foot { display:flex; align-items:center; gap:10px; padding:14px 20px; border-top:1px solid var(--ink-200); background:var(--ink-50); }
+  .composer-foot .note { font-size:12.5px; color:var(--ink-600); margin-right:auto; }
+
+  @media (max-width: 1000px) { .grid { grid-template-columns:repeat(2, minmax(0,1fr)); } .composer-body { grid-template-columns:1fr; } }
+  @media (max-width: 640px) { .grid { grid-template-columns:1fr; } .chipset { display:none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <img src="sat_logo.jpeg" alt="Logotipo del SAT Ica" width="32" height="32">
+    <div>
+      <div class="brandname">SAT Ica</div>
+      <div class="brandsub">Administración de contenido</div>
+    </div>
+    <div class="topright">
+      <span class="avatar" aria-hidden="true">MP</span>
+      <span>María Paredes</span>
+      <a href="#">Salir</a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="head">
+    <h1>Noticias</h1>
+    <a class="btn" href="#">Ver sitio público ↗</a>
+  </div>
+  <p class="lede">Publicá y revisá las noticias institucionales. Los borradores no aparecen en el portal hasta que los publiques.</p>
+
+  <p class="flash" role="status">✓ Artículo «Calendario de vencimientos de enero 2026» creado correctamente.</p>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+      <input type="search" aria-label="Buscar noticias" placeholder="Buscar por título, slug o resumen…">
+    </div>
+    <div class="chipset" role="group" aria-label="Filtrar por estado">
+      <button class="chip" aria-pressed="true">Todas · 12</button>
+      <button class="chip" aria-pressed="false">Publicadas · 3</button>
+      <button class="chip" aria-pressed="false">Borradores · 1</button>
+      <button class="chip" aria-pressed="false">Archivadas · 8</button>
+    </div>
+    <div class="select-wrap">
+      <select aria-label="Ordenar por">
+        <option>Más recientes</option><option>Más antiguas</option><option>Título A–Z</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid">
+    <article class="art">
+      <div class="cover"><span class="badge b-pub"><span class="dot"></span>Publicado</span></div>
+      <div class="body">
+        <h3>Calendario de vencimientos de enero 2026</h3>
+        <p class="excerpt">Cronograma de vencimientos por número de RUC para el mes de enero.</p>
+        <p class="meta"><span class="cat">Comunicados</span> 05 ene 2026</p>
+      </div>
+      <div class="actions"><a class="primary" href="#">Editar</a><a href="#">Ver</a></div>
+    </article>
+
+    <article class="art">
+      <div class="cover alt"><span class="badge b-pub"><span class="dot"></span>Publicado</span></div>
+      <div class="body">
+        <h3>El SAT Ica habilita el servicio de declaraciones en línea</h3>
+        <p class="excerpt">La declaración mensual podrá presentarse sin acudir a la oficina.</p>
+        <p class="meta"><span class="cat">Comunicados</span> 03 ene 2026</p>
+      </div>
+      <div class="actions"><a class="primary" href="#">Editar</a><a href="#">Ver</a></div>
+    </article>
+
+    <article class="art">
+      <div class="cover muted"><span class="badge b-draft"><span class="dot"></span>Borrador</span></div>
+      <div class="body">
+        <h3>Nuevo horario de atención en la agencia de Ica</h3>
+        <p class="excerpt">Atención de 8:00 a 16:00 desde febrero de 2026.</p>
+        <p class="meta"><span class="cat">Avisos</span> sin publicar</p>
+      </div>
+      <div class="actions"><a class="primary" href="#">Continuar</a><a href="#">Publicar</a></div>
+    </article>
+
+    <article class="art">
+      <div class="cover"><span class="badge b-arch"><span class="dot"></span>Archivado</span></div>
+      <div class="body">
+        <h3>Campaña de fiscalización tributaria 2025</h3>
+        <p class="excerpt">Resultados del operativo anual de fiscalización.</p>
+        <p class="meta"><span class="cat">Institucional</span> 18 dic 2025</p>
+      </div>
+      <div class="actions"><a class="primary" href="#">Editar</a><a href="#">Ver</a></div>
+    </article>
+
+    <article class="art">
+      <div class="cover alt"><span class="badge b-pub"><span class="dot"></span>Publicado</span></div>
+      <div class="body">
+        <h3>Fraccionamiento de deudas: requisitos 2026</h3>
+        <p class="excerpt">Documentación y plazos vigentes para solicitar el fraccionamiento.</p>
+        <p class="meta"><span class="cat">Normativa</span> 12 dic 2025</p>
+      </div>
+      <div class="actions"><a class="primary" href="#">Editar</a><a href="#">Ver</a></div>
+    </article>
+
+    <div class="emptycard">
+      <div>
+        <strong>No hay más noticias en esta página</strong>
+        Usá el buscador o cambiá el filtro de estado para ver otras.
+      </div>
+    </div>
+  </div>
+
+  <section class="composer" aria-labelledby="composer-title">
+    <div class="composer-head">
+      <h2 id="composer-title">Nuevo artículo</h2>
+      <span class="hint">El slug debe ser único y no se edita después de publicar</span>
+    </div>
+    <form class="composer-body">
+      <div>
+        <div class="field">
+          <label for="t">Título</label>
+          <input id="t" type="text" maxlength="200" required placeholder="Calendario de vencimientos de febrero 2026">
+        </div>
+        <div class="field">
+          <label for="s">Slug (URL)</label>
+          <input id="s" type="text" maxlength="200" required placeholder="calendario-vencimientos-febrero-2026">
+          <p class="help">Solo minúsculas, números y guiones.</p>
+        </div>
+        <div class="field">
+          <label for="e">Resumen</label>
+          <textarea id="e" rows="2" maxlength="500" placeholder="Una o dos frases para el listado público."></textarea>
+        </div>
+        <div class="field">
+          <label for="b">Contenido</label>
+          <textarea id="b" rows="7" required placeholder="Cuerpo de la noticia…"></textarea>
+        </div>
+      </div>
+      <aside class="side">
+        <h3>Publicación</h3>
+        <div class="field">
+          <label for="cat">Categoría</label>
+          <select id="cat"><option>Comunicados</option><option>Avisos</option><option>Institucional</option><option>Normativa</option></select>
+        </div>
+        <div class="field">
+          <label for="st">Estado</label>
+          <select id="st"><option>Borrador</option><option>Publicado</option><option>Archivado</option></select>
+          <p class="help">«Publicado» usa la fecha de hoy.</p>
+        </div>
+        <h3 style="margin-top:16px;">Imagen de portada</h3>
+        <div class="dropzone">
+          <strong>Arrastrá una imagen</strong>
+          o <a href="#">seleccioná un archivo</a><br>JPG/PNG · máx. 5 MB
+        </div>
+      </aside>
+    </form>
+    <div class="composer-foot">
+      <span class="note">Se guarda en la base de datos del portal.</span>
+      <button class="btn" type="reset">Limpiar</button>
+      <button class="btn btn-primary" type="submit">Crear artículo</button>
+    </div>
+  </section>
+</div>
+</body>
+</html>

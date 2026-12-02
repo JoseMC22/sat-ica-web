@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noticias A — Bandeja editorial (tabla densa)</title>
+<style>
+  :root {
+    --brand-50:#eff3fb; --brand-100:#dde6f7; --brand-200:#c3d3f1; --brand-700:#334da0; --brand-800:#2a3f7e; --brand-900:#223163;
+    --accent-100:#d5efed; --accent-300:#9bd4d1; --accent-700:#2f5d5b;
+    --ink-50:#f8f9fb; --ink-100:#f1f3f6; --ink-200:#e4e7ec; --ink-300:#d1d6dd; --ink-500:#85898f; --ink-600:#6b6f76; --ink-700:#484c53; --ink-800:#31353a; --ink-900:#232629;
+    --focus:#4269d1;
+    --ok-bg:#e6f4ea; --ok-fg:#1f5c33; --warn-bg:#fdf3e2; --warn-fg:#7a5518; --mute-bg:#eef0f3; --mute-fg:#4b5057;
+    font-family:'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--ink-50); color:var(--ink-800); font-size:15px; line-height:1.55; }
+  a { color:var(--brand-700); text-decoration:none; }
+  a:hover { text-decoration:underline; text-underline-offset:2px; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+
+  /* ---------- Module header ---------- */
+  .topbar { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--ink-200); }
+  .topbar-in { max-width:1280px; margin:0 auto; padding:10px 24px; display:flex; align-items:center; gap:14px; }
+  .topbar img { width:34px; height:34px; border-radius:7px; }
+  .brandname { font-weight:700; color:var(--ink-900); font-size:15px; line-height:1.2; text-transform:uppercase; letter-spacing:.04em; }
+  .brandsub { font-size:11.5px; color:var(--ink-600); text-transform:uppercase; letter-spacing:.06em; }
+  .topnav { margin-left:22px; display:flex; gap:4px; }
+  .topnav a { font-size:14px; font-weight:600; color:var(--ink-700); padding:7px 11px; border-radius:8px; }
+  .topnav a:hover { background:var(--ink-100); text-decoration:none; }
+  .topnav a[aria-current="page"] { background:var(--brand-50); color:var(--brand-800); }
+  .topright { margin-left:auto; display:flex; align-items:center; gap:14px; font-size:13.5px; }
+  .user { display:flex; align-items:center; gap:8px; color:var(--ink-700); }
+  .avatar { width:30px; height:30px; border-radius:50%; background:var(--brand-700); color:#fff; display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .logout { font-weight:600; color:var(--ink-600); }
+
+  /* ---------- Page ---------- */
+  .page { max-width:1280px; margin:0 auto; padding:26px 24px 64px; }
+  .page-head { display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  .page-head h1 { font-size:23px; font-weight:700; color:var(--ink-900); letter-spacing:-.01em; }
+  .page-head .counts { font-size:13.5px; color:var(--ink-600); }
+  .page-head .counts b { color:var(--ink-800); }
+  .page-head .spacer { margin-left:auto; }
+
+  .flash { background:var(--ok-bg); border:1px solid #bfe0c8; color:var(--ok-fg); padding:10px 14px; border-radius:10px; font-size:13.5px; margin-bottom:16px; display:flex; gap:8px; align-items:center; }
+
+  /* ---------- Filters ---------- */
+  .filters { background:#fff; border:1px solid var(--ink-200); border-radius:12px; padding:12px 14px; display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-bottom:14px; }
+  .f { display:flex; flex-direction:column; gap:4px; }
+  .f label { font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-600); }
+  .f input, .f select { border:1px solid var(--ink-300); border-radius:8px; padding:8px 10px; font:inherit; font-size:14px; background:#fff; color:var(--ink-900); min-height:38px; }
+  .f.grow { flex:1 1 260px; }
+  .f.grow input { width:100%; }
+  .btn { border:1px solid var(--ink-300); background:#fff; border-radius:8px; padding:8px 14px; font:inherit; font-size:14px; font-weight:600; color:var(--ink-800); min-height:38px; cursor:pointer; }
+  .btn:hover { background:var(--ink-100); }
+  .btn-primary { background:var(--brand-700); border-color:var(--brand-700); color:#fff; }
+  .btn-primary:hover { background:var(--brand-800); }
+
+  /* ---------- Table ---------- */
+  .card-table { background:#fff; border:1px solid var(--ink-200); border-radius:12px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  caption { text-align:left; padding:12px 16px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; font-weight:700; color:var(--ink-600); border-bottom:1px solid var(--ink-200); background:var(--ink-50); }
+  thead th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-600); font-weight:700; padding:9px 16px; border-bottom:1px solid var(--ink-200); background:#fff; white-space:nowrap; }
+  tbody td { padding:11px 16px; border-bottom:1px solid var(--ink-100); vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:0; }
+  tbody tr:hover { background:var(--brand-50); }
+  .t-title { font-weight:600; color:var(--ink-900); }
+  .t-title small { display:block; font-weight:400; font-size:12.5px; color:var(--ink-600); margin-top:2px; }
+  .slug { font-size:12.5px; color:var(--ink-600); font-family:ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+  .cat { display:inline-block; font-size:12.5px; color:var(--ink-700); background:var(--ink-100); border-radius:999px; padding:2px 9px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; }
+  .badge { display:inline-flex; align-items:center; font-size:12.5px; font-weight:600; border-radius:999px; padding:3px 10px; border:1px solid transparent; white-space:nowrap; }
+  .b-pub { background:var(--ok-bg); color:var(--ok-fg); border-color:#bfe0c8; }
+  .b-pub .dot { background:#2e7d4f; }
+  .b-draft { background:var(--warn-bg); color:var(--warn-fg); border-color:#ecd9b0; }
+  .b-draft .dot { background:#a97a1f; }
+  .b-arch { background:var(--mute-bg); color:var(--mute-fg); border-color:var(--ink-300); }
+  .b-arch .dot { background:#7b8189; }
+  .when { font-size:13px; color:var(--ink-700); white-space:nowrap; }
+  .rowact { text-align:right; white-space:nowrap; }
+  .rowact a { font-size:13px; font-weight:600; }
+  .empty { padding:36px 16px; text-align:center; color:var(--ink-600); font-size:14px; }
+  .empty strong { display:block; color:var(--ink-800); font-size:15px; margin-bottom:4px; }
+
+  /* ---------- Pagination ---------- */
+  .pager { display:flex; align-items:center; gap:6px; padding:12px 16px; border-top:1px solid var(--ink-200); background:#fff; flex-wrap:wrap; }
+  .pager .info { margin-right:auto; font-size:13px; color:var(--ink-600); }
+  .pager a, .pager span { min-width:34px; height:34px; display:inline-grid; place-items:center; border:1px solid var(--ink-300); border-radius:8px; font-size:13.5px; font-weight:600; color:var(--ink-700); background:#fff; }
+  .pager a:hover { background:var(--ink-100); text-decoration:none; }
+  .pager .current { background:var(--brand-700); border-color:var(--brand-700); color:#fff; }
+  .pager .disabled { color:var(--ink-500); border-color:var(--ink-200); }
+
+  /* ---------- Side panel: new article ---------- */
+  .layout { display:grid; grid-template-columns: 1fr; gap:22px; }
+  .panel { background:#fff; border:1px solid var(--ink-200); border-radius:12px; }
+  .panel-head { display:flex; align-items:center; gap:10px; padding:14px 18px; border-bottom:1px solid var(--ink-200); }
+  .panel-head h2 { font-size:16px; font-weight:700; color:var(--ink-900); }
+  .panel-head .hint { font-size:12.5px; color:var(--ink-600); margin-left:auto; }
+  .panel-body { padding:18px; display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
+  .panel-body .full { grid-column:1 / -1; }
+  .panel-body label { display:block; font-size:12.5px; font-weight:700; color:var(--ink-700); margin-bottom:5px; }
+  .panel-body input, .panel-body select, .panel-body textarea { width:100%; border:1px solid var(--ink-300); border-radius:9px; padding:9px 11px; font:inherit; font-size:14px; color:var(--ink-900); background:#fff; }
+  .panel-body textarea { resize:vertical; min-height:86px; }
+  .panel-body .help { font-size:12px; color:var(--ink-600); margin-top:4px; }
+  .panel-foot { padding:14px 18px; border-top:1px solid var(--ink-200); display:flex; gap:10px; align-items:center; background:var(--ink-50); border-radius:0 0 12px 12px; }
+  .panel-foot .note { font-size:12.5px; color:var(--ink-600); margin-right:auto; }
+
+  @media (max-width: 900px) {
+    .panel-body { grid-template-columns: 1fr; }
+    .topnav { display:none; }
+    thead th:nth-child(2), tbody td:nth-child(2) { display:none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <img src="sat_logo.jpeg" alt="Logotipo del SAT Ica" width="34" height="34">
+    <div>
+      <div class="brandname">SAT Ica</div>
+      <div class="brandsub">Administración de contenido</div>
+    </div>
+    <nav class="topnav" aria-label="Módulos">
+      <a href="#" aria-current="page">Noticias</a>
+      <a href="#">Banners</a>
+      <a href="#">Organigrama</a>
+      <a href="#">Páginas</a>
+    </nav>
+    <div class="topright">
+      <span class="user"><span class="avatar" aria-hidden="true">MP</span> María Paredes</span>
+      <a class="logout" href="#">Salir</a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="page-head">
+    <h1>Noticias</h1>
+    <p class="counts"><b>3</b> publicadas · <b>1</b> en borrador · <b>12</b> en total</p>
+    <div class="spacer"></div>
+    <a class="btn" href="#">Ver sitio público ↗</a>
+  </div>
+
+  <p class="flash" role="status"><span aria-hidden="true">✓</span> Artículo «Calendario de vencimientos de enero 2026» creado correctamente.</p>
+
+  <form class="filters" role="search" aria-label="Filtros de noticias" action="#">
+    <div class="f grow">
+      <label for="q">Buscar</label>
+      <input id="q" type="search" value="" placeholder="Título, slug o resumen…">
+    </div>
+    <div class="f">
+      <label for="sort">Ordenar por</label>
+      <select id="sort">
+        <option>Fecha de creación</option>
+        <option>Fecha de publicación</option>
+        <option>Título</option>
+        <option>Estado</option>
+      </select>
+    </div>
+    <div class="f">
+      <label for="dir">Dirección</label>
+      <select id="dir"><option>Descendente</option><option>Ascendente</option></select>
+    </div>
+    <button class="btn btn-primary" type="submit">Aplicar</button>
+    <a class="btn" href="#">Limpiar</a>
+  </form>
+
+  <div class="layout">
+    <div class="card-table">
+      <table>
+        <caption>Artículos (12 resultados)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Título</th>
+            <th scope="col">Slug</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Publicado</th>
+            <th scope="col"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="t-title">Calendario de vencimientos de enero 2026<small>Resumen: cronograma por número de RUC</small></td>
+            <td class="slug">calendario-vencimientos-enero-2026</td>
+            <td><span class="cat">Comunicados</span></td>
+            <td><span class="badge b-pub"><span class="dot"></span>Publicado</span></td>
+            <td class="when">05 ene 2026, 09:12</td>
+            <td class="rowact"><a href="#">Editar</a></td>
+          </tr>
+          <tr>
+            <td class="t-title">El SAT Ica habilita el servicio de declaraciones en línea<small>Resumen: declaración mensual sin acudir a la oficina</small></td>
+            <td class="slug">sat-ica-habilita-declaraciones-en-linea</td>
+            <td><span class="cat">Comunicados</span></td>
+            <td><span class="badge b-pub"><span class="dot"></span>Publicado</span></td>
+            <td class="when">03 ene 2026, 16:40</td>
+            <td class="rowact"><a href="#">Editar</a></td>
+          </tr>
+          <tr>
+            <td class="t-title">Nuevo horario de atención en la agencia de Ica<small>Resumen: atención de 8:00 a 16:00 desde febrero</small></td>
+            <td class="slug">nuevo-horario-atencion-agencia-ica</td>
+            <td><span class="cat">Avisos</span></td>
+            <td><span class="badge b-draft"><span class="dot"></span>Borrador</span></td>
+            <td class="when">—</td>
+            <td class="rowact"><a href="#">Editar</a></td>
+          </tr>
+          <tr>
+            <td class="t-title">Campaña de fiscalización tributaria 2025<small>Resumen: resultados del operativo anual</small></td>
+            <td class="slug">campana-fiscalizacion-tributaria-2025</td>
+            <td><span class="cat">Institucional</span></td>
+            <td><span class="badge b-arch"><span class="dot"></span>Archivado</span></td>
+            <td class="when">18 dic 2025, 11:05</td>
+            <td class="rowact"><a href="#">Editar</a></td>
+          </tr>
+          <tr>
+            <td class="t-title">Fraccionamiento de deudas: requisitos 2026<small>Resumen: documentación y plazos vigentes</small></td>
+            <td class="slug">fraccionamiento-deudas-requisitos-2026</td>
+            <td><span class="cat">Normativa</span></td>
+            <td><span class="badge b-pub"><span class="dot"></span>Publicado</span></td>
+            <td class="when">12 dic 2025, 08:30</td>
+            <td class="rowact"><a href="#">Editar</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <nav class="pager" aria-label="Paginación">
+        <span class="info">Mostrando 1–5 de 12</span>
+        <span class="disabled" aria-disabled="true">‹</span>
+        <span class="current" aria-current="page">1</span>
+        <a href="#">2</a>
+        <a href="#">3</a>
+        <a href="#">›</a>
+      </nav>
+    </div>
+
+    <section class="panel" aria-labelledby="new-article">
+      <div class="panel-head">
+        <h2 id="new-article">Nuevo artículo</h2>
+        <span class="hint">El slug debe ser único</span>
+      </div>
+      <form class="panel-body" method="post" action="#">
+        <div class="full">
+          <label for="title">Título</label>
+          <input id="title" type="text" maxlength="200" required placeholder="Calendario de vencimientos de febrero 2026">
+        </div>
+        <div class="full">
+          <label for="slug">Slug (URL)</label>
+          <input id="slug" type="text" maxlength="200" required placeholder="calendario-vencimientos-febrero-2026">
+          <p class="help">Solo minúsculas, números y guiones. No se edita después de publicar.</p>
+        </div>
+        <div class="full">
+          <label for="excerpt">Resumen</label>
+          <textarea id="excerpt" maxlength="500" placeholder="Una o dos frases que resuman la noticia (máx. 500)."></textarea>
+        </div>
+        <div class="full">
+          <label for="content">Contenido</label>
+          <textarea id="content" required placeholder="Cuerpo de la noticia. Párrafos separados por una línea en blanco."></textarea>
+        </div>
+        <div>
+          <label for="category">Categoría</label>
+          <select id="category">
+            <option>Comunicados</option><option>Avisos</option><option>Institucional</option><option>Normativa</option>
+          </select>
+        </div>
+        <div>
+          <label for="status">Estado</label>
+          <select id="status"><option>Borrador</option><option>Publicado</option><option>Archivado</option></select>
+          <p class="help">«Publicado» fija la fecha de hoy si no se indica otra.</p>
+        </div>
+        <div class="full" style="border:1px dashed var(--ink-300); border-radius:10px; padding:14px; text-align:center; color:var(--ink-600); font-size:13px;">
+          Arrastrá una imagen o <a href="#">seleccioná un archivo</a> · JPG/PNG hasta 5 MB
+        </div>
+      </form>
+      <div class="panel-foot">
+        <span class="note">Se guarda en la base de datos del portal.</span>
+        <button class="btn" type="reset">Limpiar</button>
+        <button class="btn btn-primary" type="submit">Crear artículo</button>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

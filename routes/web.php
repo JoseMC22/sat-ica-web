@@ -9,7 +9,6 @@ use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OrgUnitController;
-use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BannerTrackingController;
 use App\Http\Controllers\TwoFactor\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
@@ -176,18 +175,6 @@ Route::get('/normativa', static function (Request $request) {
 
 /*
 |--------------------------------------------------------------------------
-| Authentication
-|--------------------------------------------------------------------------
-|
-| The login form itself is the Filament panel login screen; this endpoint owns
-| the credential check and the `login:{email}` rate limiting policy.
-|
-*/
-Route::get('/login', [LoginController::class, 'create'])->name('login');
-Route::post('/login', [LoginController::class, 'store'])->name('login.store');
-
-/*
-|--------------------------------------------------------------------------
 | Two factor authentication (S2)
 |--------------------------------------------------------------------------
 |
@@ -219,6 +206,13 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
     ->group(static function (): void {
         Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
         Route::post('/articles', [ArticleController::class, 'store'])->name('articles.store');
+
+        // Editor screen (S2): the role middleware keeps the press area in and
+        // everyone else out; inside, authorship is decided in the controller
+        // (read) and in UpdateArticleRequest (write) — `admin` and `editor`
+        // both manage any article (S4 as amended by S10).
+        Route::get('/articles/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
+        Route::put('/articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
 
         Route::post('/media', [MediaController::class, 'store'])->name('media.store');
     });

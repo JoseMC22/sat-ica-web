@@ -34,7 +34,7 @@ class TwoFactorChallengeController extends Controller
         $user = $request->user();
 
         if (! $user) {
-            return \redirect()->route('login');
+            return \redirect()->route('filament.admin.auth.login');
         }
 
         $config       = \config('rate-limiter.two_factor');
@@ -63,7 +63,9 @@ class TwoFactorChallengeController extends Controller
         $request->session()->put('2fa_verified', true);
         $request->session()->regenerate();
 
-        return \redirect()->intended(\route('filament.admin.pages.dashboard'));
+        // The post-sign-in destination is the news module (the staff's working
+        // screen); an intended URL still wins when present.
+        return \redirect()->intended(\route('admin.articles.index'));
     }
 
     private function verifyTotpCode(User $user, string $code): bool

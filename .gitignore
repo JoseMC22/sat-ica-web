@@ -2,8 +2,12 @@
 
 # SAT Ica extras
 .env
+# Ad-hoc deploy artifacts stay untracked, but the committed deploy kit
+# (scripts/deploy + database/seeders/Deploy) must travel with the code.
 deploy
 .deploy
+!scripts/deploy/
+!database/seeders/Deploy/
 *.pem
 *.key
 secrets/

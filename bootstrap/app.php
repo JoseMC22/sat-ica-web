@@ -28,6 +28,14 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // reverse proxy of the shared hosting (S2 audit trail).
         $middleware->trustProxies(at: '*');
 
+        // The dedicated /login route was removed: the only sign-in lives on
+        // the Filament panel at /admin (route filament.admin.auth.login).
+        // Laravel's Authenticate middleware falls back to the route name
+        // 'login' when a guest hits a web route — point it at the panel.
+        $middleware->redirectGuestsTo(
+            static fn (Request $request) => route('filament.admin.auth.login'),
+        );
+
         $middleware->alias([
             'admin.rate' => AdminRateLimit::class,
         ]);

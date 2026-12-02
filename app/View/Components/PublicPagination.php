@@ -15,12 +15,10 @@ use Illuminate\View\Component;
  */
 class PublicPagination extends Component
 {
-    public function __construct(public PaginatorContract $articles)
-    {
-    }
+    public function __construct(public PaginatorContract $articles) {}
 
     public function render(): View
     {
-        return view('components.public-pagination');
+        return \view('components.public-pagination');
     }
 }

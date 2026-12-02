@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editar noticia B — Ficha con pestañas · SAT ICA</title>
+<style>
+  :root{
+    --color-brand-50:oklch(97.4% .015 250); --color-brand-100:oklch(94.2% .032 250);
+    --color-brand-200:oklch(88.6% .062 250); --color-brand-700:oklch(39.5% .118 255);
+    --color-brand-800:oklch(32.4% .096 255);
+    --color-ink-50:oklch(98.6% .002 250); --color-ink-100:oklch(96.4% .003 250);
+    --color-ink-200:oklch(92.2% .005 250); --color-ink-300:oklch(86.4% .007 250);
+    --color-ink-500:oklch(57.6% .012 250); --color-ink-600:oklch(47.4% .013 250);
+    --color-ink-700:oklch(37.8% .014 252); --color-ink-800:oklch(28.2% .014 252);
+    --color-ink-900:oklch(21.4% .014 254);
+    --focus-ring-color:oklch(52% .16 255); --focus-ring-width:3px; --focus-ring-offset:2px;
+    --radius:12px;
+  }
+  *,::before,::after{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--color-ink-50); color:var(--color-ink-800); font-size:15px; line-height:1.55;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  }
+  h1,h2,h3,p{margin:0}
+  a{color:var(--color-brand-700);text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:2px}
+  :focus-visible{outline:var(--focus-ring-width) solid var(--focus-ring-color);outline-offset:var(--focus-ring-offset);border-radius:4px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--color-ink-200)}
+  .topbar-in{max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px}
+  .logo{width:34px;height:34px;border-radius:7px;background:var(--color-brand-700);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800}
+  .brandname{font-weight:700;color:var(--color-ink-900);font-size:15px;line-height:1.2;text-transform:uppercase;letter-spacing:.04em}
+  .brandsub{font-size:11.5px;color:var(--color-ink-600);text-transform:uppercase;letter-spacing:.06em}
+  .topnav{margin-left:22px;display:flex;gap:4px;flex-wrap:wrap}
+  .topnav a{font-size:14px;font-weight:600;color:var(--color-ink-700);padding:7px 11px;border-radius:8px}
+  .topnav a:hover{background:var(--color-ink-100);text-decoration:none}
+  .topnav a[aria-current="page"]{background:var(--color-brand-50);color:var(--color-brand-800)}
+  .topright{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:13.5px;color:var(--color-ink-700)}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--color-brand-700);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+  .linklike{background:none;border:0;padding:4px 2px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;color:var(--color-ink-600)}
+
+  .page{max-width:1280px;margin-inline:auto;padding:20px 24px 80px}
+  .crumb{font-size:13px;color:var(--color-ink-600);margin-bottom:10px}
+
+  /* ---------- Ficha (cabecera del registro) ---------- */
+  .ficha{background:#fff;border:1px solid var(--color-ink-200);border-radius:var(--radius);padding:18px 20px 0;margin-bottom:18px}
+  .ficha-top{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .ficha-main{flex:1 1 520px;min-width:0}
+  .ficha-eyebrow{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--color-ink-600);margin-bottom:6px}
+  .title-input{
+    width:100%;border:1px solid transparent;background:transparent;border-radius:8px;
+    font:inherit;font-size:25px;font-weight:700;line-height:1.25;letter-spacing:-.01em;
+    color:var(--color-ink-900);padding:4px 6px;margin-left:-6px;
+  }
+  .title-input:hover{background:var(--color-ink-50);border-color:var(--color-ink-200)}
+  .title-input:focus{background:#fff;border-color:var(--color-brand-700)}
+  .ficha-sub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--color-ink-600)}
+  .slug{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:12.5px;color:var(--color-ink-600)}
+  .lock{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--color-ink-500)}
+
+  .ficha-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--color-ink-300);background:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--color-ink-800);min-height:38px;cursor:pointer}
+  .btn:hover{background:var(--color-ink-100);text-decoration:none}
+  .btn-primary{background:var(--color-brand-700);border-color:var(--color-brand-700);color:#fff}
+  .btn-primary:hover{background:var(--color-brand-800)}
+  .btn-quiet{border-color:transparent;background:transparent;color:var(--color-ink-700)}
+  .btn-quiet:hover{background:var(--color-ink-100)}
+
+  .save-state{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#7a5518;font-weight:600;padding-top:4px}
+  .save-state .mark{width:7px;height:7px;border-radius:50%;background:#a97a1f}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;gap:2px;margin-top:16px;border-bottom:1px solid var(--color-ink-200);flex-wrap:wrap}
+  .tab{
+    border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--color-ink-600);
+    padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer;border-radius:6px 6px 0 0;min-height:40px;
+  }
+  .tab:hover{background:var(--color-ink-50);color:var(--color-ink-800)}
+  .tab[aria-selected="true"]{color:var(--color-brand-800);border-bottom-color:var(--color-brand-700)}
+  .tab .count{font-size:11.5px;color:var(--color-ink-500);font-weight:700;margin-left:5px}
+
+  /* ---------- Layout ---------- */
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+  .panel{background:#fff;border:1px solid var(--color-ink-200);border-radius:var(--radius);padding:18px}
+  .panel > * + *{margin-top:16px}
+  .panel h2{font-size:15px;font-weight:700;color:var(--color-ink-900)}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--color-ink-700);margin-bottom:5px}
+  .help{font-size:12px;color:var(--color-ink-600);margin-top:4px}
+  input[type=text],input[type=date],select,textarea{width:100%;border:1px solid var(--color-ink-300);border-radius:9px;padding:9px 11px;font:inherit;font-size:14px;color:var(--color-ink-900);background:#fff}
+  textarea{resize:vertical}
+  input:disabled{background:var(--color-ink-100);color:var(--color-ink-600);cursor:not-allowed}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .counter{font-size:11.5px;color:var(--color-ink-500);text-align:right;margin-top:3px}
+  .words{font-size:11.5px;color:var(--color-ink-500);margin-top:5px}
+  textarea#body{min-height:300px;line-height:1.7;font-size:15px}
+
+  /* ---------- Rail ---------- */
+  .rail-note{font-size:12.5px;color:var(--color-ink-600)}
+  .status-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--color-ink-200)}
+  .status-line:last-of-type{border-bottom:0}
+  .status-line dt{color:var(--color-ink-600)}
+  .status-line dd{margin:0;font-weight:600;color:var(--color-ink-800)}
+  dl{margin:0}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid transparent;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .b-pub{background:#e6f4ea;color:#1f5c33;border-color:#bfe0c8}
+  .b-pub .dot{background:#2e7d4f}
+  .audit{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .audit li{display:grid;grid-template-columns:18px 1fr;gap:8px;font-size:12.5px;color:var(--color-ink-700)}
+  .audit .bullet{width:8px;height:8px;border-radius:50%;background:var(--color-brand-700);margin-top:6px}
+  .audit time{display:block;color:var(--color-ink-500);font-size:11.5px}
+  .rail-danger{color:#8c2f2f;font-weight:600;font-size:13px}
+
+  @media (max-width:1080px){ .cols{grid-template-columns:1fr} }
+  @media (max-width:820px){
+    .topnav{display:none}
+    .topright .user{display:none}
+    .page{padding:16px 14px 60px}
+    .row-2{grid-template-columns:1fr}
+    .ficha-actions{width:100%}
+    .ficha-actions .btn{flex:1 1 auto}
+  }
+  @media (max-width:560px){
+    .ficha-actions{display:grid}
+    .ficha-actions .btn{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;scroll-behavior:auto !important} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="logo" aria-hidden="true">SAT</span>
+    <div>
+      <div class="brandname">SAT ICA</div>
+      <div class="brandsub">Administración de contenido</div>
+    </div>
+    <nav class="topnav" aria-label="Módulos del área de prensa">
+      <a href="#" aria-current="page">Noticias</a>
+      <a href="#">Banners</a>
+      <a href="#">Organigrama</a>
+      <a href="#">Páginas</a>
+    </nav>
+    <div class="topright">
+      <span class="user"><span class="avatar" aria-hidden="true">MP</span> María Paredes</span>
+      <button type="button" class="linklike">Salir</button>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <p class="crumb"><a href="#">‹ Volver a Noticias</a></p>
+
+  <section class="ficha" aria-labelledby="ficha-title">
+    <div class="ficha-top">
+      <div class="ficha-main">
+        <p class="ficha-eyebrow">Noticia #128 · Comunicados</p>
+        <h1 class="sr-only" id="ficha-title">Editar noticia</h1>
+        <label class="sr-only" for="title">Título de la noticia</label>
+        <input id="title" class="title-input" type="text" value="Calendario de vencimientos de enero 2026" maxlength="200" aria-describedby="title-help">
+        <p class="help" id="title-help">62 de 200 caracteres · es el título que se ve en el portal y en Google</p>
+
+        <div class="ficha-sub">
+          <span class="badge b-pub"><span class="dot"></span>Publicado</span>
+          <span class="slug">/noticias/calendario-de-vencimientos-de-enero-2026</span>
+          <span class="lock"><span aria-hidden="true">🔒</span> slug fijo desde la publicación</span>
+        </div>
+      </div>
+
+      <div class="ficha-actions">
+        <a class="btn btn-quiet" href="#">Ver en el sitio ↗</a>
+        <button class="btn" type="button">Descartar</button>
+        <button class="btn btn-primary" type="button">Guardar cambios</button>
+      </div>
+    </div>
+
+    <p class="save-state"><span class="mark" aria-hidden="true"></span> Tenés cambios sin guardar en «Resumen»</p>
+
+    <div class="tabs" role="tablist" aria-label="Secciones de la noticia">
+      <button class="tab" role="tab" id="tab-content" aria-selected="true" aria-controls="panel-content" type="button">Contenido</button>
+      <button class="tab" role="tab" id="tab-meta" aria-selected="false" aria-controls="panel-meta" type="button">Metadatos <span class="count">3</span></button>
+      <button class="tab" role="tab" id="tab-audit" aria-selected="false" aria-controls="panel-audit" type="button">Historial <span class="count">4</span></button>
+    </div>
+  </section>
+
+  <div class="cols">
+    <div role="tabpanel" id="panel-content" aria-labelledby="tab-content">
+      <section class="panel" aria-labelledby="text-h">
+        <h2 id="text-h">Texto publicado</h2>
+        <div>
+          <label for="excerpt">Resumen</label>
+          <textarea id="excerpt" rows="3" maxlength="500" aria-describedby="excerpt-count">Cronograma de vencimientos por número de RUC para enero de 2026, con fechas límite y canales de pago.</textarea>
+          <p class="counter" id="excerpt-count">118/500 · se muestra en el listado y en las tarjetas</p>
+        </div>
+        <div>
+          <label for="body">Cuerpo de la noticia</label>
+          <textarea id="body" aria-describedby="body-help">El Servicio de Administración Tributaria de Ica publica el calendario de vencimientos de enero de 2026 para los contribuyentes de la región.
+
+Las obligaciones se ordenan por el último dígito del RUC: las fechas van del 12 al 22 de enero según corresponda. El pago fuera de plazo genera intereses moratorios.
+
+Las declaraciones pueden presentarse en línea o en la agencia de Ica, de lunes a viernes de 8:00 a 16:00.</textarea>
+          <p class="words" id="body-help">148 palabras · 3 párrafos · separá los párrafos con una línea en blanco</p>
+        </div>
+      </section>
+    </div>
+
+    <aside aria-label="Estado y rastro de la noticia">
+      <section class="panel" aria-labelledby="state-h">
+        <h2 id="state-h">Estado de publicación</h2>
+        <dl>
+          <div class="status-line"><dt>Visible en el portal</dt><dd>Sí</dd></div>
+          <div class="status-line"><dt>Publicada</dt><dd>05 ene 2026, 09:12</dd></div>
+          <div class="status-line"><dt>Creada</dt><dd>03 ene 2026, 16:40</dd></div>
+          <div class="status-line"><dt>Autor</dt><dd>María Paredes</dd></div>
+          <div class="status-line"><dt>Versión</dt><dd>v3</dd></div>
+        </dl>
+        <p class="rail-note">Cambiar el estado a borrador la oculta del portal sin borrar el contenido.</p>
+        <button class="btn" type="button">Cambiar a borrador</button>
+      </section>
+
+      <section class="panel" aria-labelledby="audit-h" style="margin-top:16px">
+        <h2 id="audit-h">Últimos cambios</h2>
+        <ul class="audit">
+          <li><span class="bullet" aria-hidden="true"></span><div><b>María Paredes</b> editó el resumen<time>hoy 09:41</time></div></li>
+          <li><span class="bullet" aria-hidden="true"></span><div><b>María Paredes</b> publicó la noticia<time>05 ene 2026, 09:12</time></div></li>
+          <li><span class="bullet" aria-hidden="true"></span><div><b>María Paredes</b> creó el borrador<time>03 ene 2026, 16:40</time></div></li>
+          <li><span class="bullet" aria-hidden="true"></span><div><b>Sistema</b> registró el evento de auditoría<time>03 ene 2026, 16:40</time></div></li>
+        </ul>
+        <p class="rail-note" style="margin-top:12px"><a href="#">Ver historial completo</a></p>
+      </section>
+
+      <section class="panel" aria-labelledby="danger-h" style="margin-top:16px">
+        <h2 id="danger-h" class="rail-danger">Archivar</h2>
+        <p class="rail-note">Archivar saca la noticia del portal de inmediato. El contenido se conserva y se puede republicar.</p>
+        <button class="btn" type="button" style="color:#8c2f2f;border-color:#e2c4c4">Archivar noticia</button>
+      </section>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

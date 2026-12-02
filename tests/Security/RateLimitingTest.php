@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Security;
 
+use App\Filament\Auth\Pages\Login;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -17,30 +19,39 @@ class RateLimitingTest extends TestCase
 {
     public function testLoginRateLimitBlocksAfterFiveAttempts(): void
     {
-        $email = 'test@example.com';
-        $key   = 'login:' . $email;
+        $user = User::factory()->create(['email' => 'test@example.com']);
+        $user->assignRole('editor');
+
+        $key = 'login:test@example.com';
 
         // Clear any existing attempts
         RateLimiter::clear($key);
 
-        // Make 5 successful attempts (should pass)
+        // Make 5 failed attempts through the panel sign-in (should pass)
         for ($i = 0; $i < 5; $i++) {
-            $response = $this->post('/login', [
-                'email'    => $email,
-                'password' => 'wrongpassword',
-            ]);
+            $this->assertFalse(
+                RateLimiter::tooManyAttempts($key, 5),
+                "Attempt {$i} should not be rate limited",
+            );
 
-            // Should not be rate limited yet
-            $this->assertNotEquals(429, $response->status(), "Attempt {$i} should not be rate limited");
+            Livewire::test(Login::class)
+                ->set('data.email', 'test@example.com')
+                ->set('data.password', 'wrongpassword')
+                ->call('authenticate')
+                ->assertHasErrors(['data.email']);
         }
 
-        // 6th attempt should be rate limited
-        $response = $this->post('/login', [
-            'email'    => $email,
-            'password' => 'wrongpassword',
-        ]);
+        // The per-email counter is now full: the next attempt is blocked
+        // before any credential check runs.
+        $this->assertEquals(5, RateLimiter::attempts($key));
 
-        $this->assertEquals(429, $response->status(), 'Should be rate limited after 5 attempts');
+        Livewire::test(Login::class)
+            ->set('data.email', 'test@example.com')
+            ->set('data.password', 'wrongpassword')
+            ->call('authenticate')
+            ->assertHasErrors(['data.email']);
+
+        $this->assertEquals(5, RateLimiter::attempts($key), 'Blocked attempts must not extend the lockout');
     }
 
     public function testAdminRateLimitAllowsThirtyPerMinute(): void

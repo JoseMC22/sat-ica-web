@@ -21,8 +21,8 @@
         Illuminate\Support\Facades\Vite::useCspNonce($cspNonce);
     }
 
-    $siteName = 'SAT Ica';
-    $siteLegalName = 'Superintendencia de Administración Tributaria de Ica';
+    $siteName = 'SAT ICA';
+    $siteLegalName = 'Servicio de Administración Tributaria de Ica';
     $homeUrl = route('home');
 
     // `route` is optional: anchored placeholders have no route name yet, so only
@@ -144,7 +144,7 @@
                            class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">Normativa institucional</a>
                     </li>
                     <li>
-                        <a href="{{ route('login') }}"
+                        <a href="{{ url('/admin') }}"
                            class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">Acceso administrativo</a>
                     </li>
                 </ul>
