@@ -786,6 +786,7 @@
         color: var(--color-ink-600);
     }
 
+    /* --- Organigrama (04) --- */
     .tree {
         list-style: none;
         padding: 0;
@@ -1851,8 +1852,151 @@
     .satica-admin .zone-empty p { font-size: 13px; color: var(--color-ink-600); }
     .satica-admin .zone-empty .btn { margin-left: auto; white-space: nowrap; }
 
+    /* ---------- Organigrama (/admin/org-units) ----------
+       Implementación de design/sat-ica-admin-orgchart/01-arbol-y-ficha.html
+       (dirección A: árbol y ficha). Prefijo `.org-` porque `.tree`, `.unit`,
+       `.unit-avatar` y `.children` ya existen para el organigrama público:
+       reusar esos nombres haría que ambos cambiaran juntos. Colores, tipo,
+       espaciado y radios salen de los tokens de siempre (sin tokens nuevos). */
+    .satica-admin .org-layout {
+        display: grid; grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 18px; align-items: start;
+    }
+
+    .satica-admin .org-tree-card { overflow: hidden; }
+    .satica-admin .org-tree-card .card-head .hint { margin-left: auto; }
+
+    /* Riel de indentación: la jerarquía se lee por sangría, no por color. */
+    .satica-admin .org-tree { list-style: none; margin: 0; padding: 0; }
+    .satica-admin .org-children {
+        list-style: none; margin: 0 0 0 22px; padding-left: 12px;
+        border-left: 2px solid var(--color-ink-200);
+    }
+
+    .satica-admin .org-row {
+        display: grid; grid-template-columns: 18px 22px 30px minmax(0, 1fr) auto auto;
+        gap: 10px; align-items: center;
+        padding: 8px 12px; border-bottom: 1px solid var(--color-ink-100);
+        background: #fff; min-height: 48px;
+    }
+    .satica-admin .org-row:hover { background: var(--color-brand-50); }
+    .satica-admin .org-row.is-selected {
+        background: var(--color-brand-50);
+        box-shadow: inset 3px 0 0 var(--color-brand-700);
+    }
+
+    .satica-admin .org-handle {
+        color: var(--color-ink-400); font-size: 12px; letter-spacing: -2px;
+        line-height: 1; cursor: grab; user-select: none;
+    }
+    /* Con un filtro activo el asa no se marca como tal: el orden visible no es
+       el orden real, así que arrastrar enviaría una lista incompleta. */
+    .satica-admin .org-handle:not([data-org-drag-handle]) { cursor: default; }
+
+    .satica-admin .org-pos {
+        font-size: 11.5px; font-weight: 700; color: var(--color-ink-600);
+        font-variant-numeric: tabular-nums; text-align: center;
+    }
+
+    .satica-admin .org-avatar {
+        width: 30px; height: 30px; border-radius: 8px;
+        background: var(--color-brand-100); color: var(--color-brand-800);
+        display: grid; place-items: center;
+        font-size: 11px; font-weight: 800; letter-spacing: 0.02em; overflow: hidden;
+    }
+
+    .satica-admin .org-what { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .satica-admin .org-name {
+        font-size: 14px; font-weight: 700; color: var(--color-ink-900);
+        line-height: 1.35; overflow-wrap: anywhere;
+    }
+    .satica-admin .org-what small {
+        font-size: 12.5px; color: var(--color-ink-600); overflow-wrap: anywhere;
+    }
+
+    .satica-admin .org-acts { display: flex; align-items: center; gap: 4px; }
+    .satica-admin .org-acts form { display: inline-flex; }
+    .satica-admin .org-arrow {
+        min-width: 28px; min-height: 28px; padding: 0 6px;
+        border: 1px solid var(--color-ink-300); border-radius: 7px; background: #fff;
+        color: var(--color-ink-700); font: inherit; font-size: 12.5px; font-weight: 700;
+        cursor: pointer;
+    }
+    .satica-admin .org-arrow:hover:not(:disabled) { background: var(--color-ink-100); }
+    .satica-admin .org-arrow:disabled {
+        color: var(--color-ink-400); border-color: var(--color-ink-200); cursor: not-allowed;
+    }
+    .satica-admin .org-edit {
+        display: inline-flex; align-items: center; min-height: 28px; padding: 0 8px;
+        border: 1px solid var(--color-ink-300); border-radius: 7px; background: #fff;
+        font-size: 12.5px; font-weight: 600; color: var(--color-ink-700);
+    }
+    .satica-admin .org-edit:hover { background: var(--color-ink-100); text-decoration: none; }
+
+    /* Publicada pero con un ancestro sin publicar: no se ve en el portal. */
+    .satica-admin .b-hidden {
+        background: #fdf3e2; color: #7a5518; border: 1px dashed #ecd9b0;
+    }
+    .satica-admin .b-hidden .dot { background: #a97a1f; }
+
+    /* ---------- Ficha lateral ---------- */
+    .satica-admin .org-ficha { position: sticky; top: 74px; }
+    .satica-admin .org-ficha .card-head h2 {
+        font-size: 15px; line-height: 1.3; overflow-wrap: anywhere;
+    }
+    .satica-admin .org-kv {
+        display: grid; grid-template-columns: 104px minmax(0, 1fr);
+        gap: 6px 10px; font-size: 13.5px;
+    }
+    .satica-admin .org-kv dt { color: var(--color-ink-600); font-weight: 600; }
+    .satica-admin .org-kv dd { margin: 0; color: var(--color-ink-900); overflow-wrap: anywhere; }
+    .satica-admin .org-kv dd.is-empty { color: var(--color-ink-500); }
+
+    .satica-admin .org-divider { height: 1px; background: var(--color-ink-200); }
+
+    .satica-admin .org-warn {
+        background: #fdf3e2; border: 1px solid #ecd9b0; border-radius: 10px;
+        padding: 11px 13px; font-size: 12.5px; color: #7a5518;
+    }
+    .satica-admin .org-warn strong { display: block; margin-bottom: 3px; }
+    .satica-admin .org-warn p { margin: 0; }
+
+    .satica-admin .org-move {
+        display: grid; gap: 8px; border: 1px solid var(--color-ink-200);
+        border-radius: 10px; padding: 12px; background: var(--color-ink-50);
+    }
+    .satica-admin .org-move .org-move-row {
+        display: grid; grid-template-columns: minmax(0, 1fr) 96px;
+        gap: 8px; align-items: end;
+    }
+    .satica-admin .org-move-field { display: block; }
+    .satica-admin .org-move .help { font-size: 12px; color: var(--color-ink-600); }
+
+    .satica-admin .org-actions { display: grid; gap: 8px; }
+    .satica-admin .org-actions .btn { justify-content: center; }
+    /* Un enlace público que no lleva a ninguna parte no se dibuja: se explica
+       el estado, igual que hace la línea «En el portal». */
+    .satica-admin .org-action-off {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        min-height: 38px; padding: 8px 14px;
+        border: 1px dashed var(--color-ink-300); border-radius: 8px;
+        font-size: 14px; font-weight: 600; color: var(--color-ink-500);
+    }
+
+    .satica-admin .org-danger {
+        border: 1px solid #f0d6d6; background: #fffafa; border-radius: 10px;
+        padding: 12px; display: grid; gap: 8px;
+    }
+    .satica-admin .org-danger p { font-size: 12.5px; color: var(--color-ink-600); }
+    .satica-admin .org-danger form { display: flex; }
+
+    .satica-admin .empty .btn { margin-top: 12px; }
+    .satica-admin .empty p { font-size: 13.5px; }
+
     /* ---------- Responsive ---------- */
     @media (max-width: 1100px) {
+        .satica-admin .org-layout { grid-template-columns: 1fr; }
+        .satica-admin .org-ficha { position: static; }
     }
     @media (max-width: 1080px) {
         .satica-admin .grid-edit { grid-template-columns: 1fr; }
@@ -1861,6 +2005,17 @@
     @media (max-width: 900px) {
         .satica-admin .panel-body { grid-template-columns: 1fr; }
         .satica-admin .topnav { display: none; }
+        /* La fila del organigrama pasa a flujo flexible: sin columnas fijas no
+           hay scroll horizontal y las flechas siguen en el primer tab stop. */
+        .satica-admin .org-row {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+            padding: 8px 10px;
+        }
+        .satica-admin .org-what { flex: 1 1 180px; }
+        .satica-admin .org-children { margin-left: 12px; padding-left: 8px; }
+        .satica-admin .org-avatar { display: none; }
+        .satica-admin .org-kv { grid-template-columns: 88px minmax(0, 1fr); }
+        .satica-admin .org-move .org-move-row { grid-template-columns: minmax(0, 1fr) 84px; }
         .satica-admin thead th:nth-child(2),
         .satica-admin tbody td:nth-child(2) { display: none; }
         .satica-admin .user { display: none; }
