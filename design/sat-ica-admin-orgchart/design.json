@@ -1,0 +1,28 @@
+{
+  "title": "SAT ICA — organigrama del área de prensa (/admin/org-units)",
+  "feature": "odd/tasks/admin-orgchart.md",
+  "brief": "Pantalla de trabajo del organigrama institucional para el SAT ICA: unidades jerárquicas (Superintendencia, Sub-superintendencia de Recaudación, Dirección de Fiscalización, Asesoría Legal, Administración y Recursos) con cargo, responsable, correo y teléfono, estado publicado/borrador, orden dentro del nivel y movimiento entre dependencias. El caso crítico que la pantalla debe hacer visible es la unidad publicada que no aparece en el portal porque su rama está en borrador. Paleta y tipografía de design/system.md, cabecera de módulo sticky con la barra de módulos del área de prensa, WCAG AA, foco visible, sin assets externos ni JS inline (CSP). Español institucional.",
+  "artboards": [
+    {
+      "file": "01-arbol-y-ficha.html",
+      "title": "Organigrama A — Árbol y ficha",
+      "tradeoff": "Editar y mover sin salir del organigrama, con el contexto de la rama a la vista; el árbol pierde ancho, se ve menos por pantalla y cada acción de fila exige antes seleccionar la unidad",
+      "width": 1440,
+      "height": 1020
+    },
+    {
+      "file": "02-arbol-operativo.html",
+      "title": "Organigrama B — Árbol operativo",
+      "tradeoff": "Máxima densidad: nombre, responsable, contacto, estado y acciones en una sola pasada, más alta rápida al pie; la fila se vuelve ancha, el contacto compite con la jerarquía y los formularios largos siguen en otra pantalla",
+      "width": 1440,
+      "height": 1180
+    },
+    {
+      "file": "03-vista-publicacion.html",
+      "title": "Organigrama C — Vista de publicación",
+      "tradeoff": "Muestra exactamente qué va a leer el ciudadano y delata la unidad publicada que la rama esconde; menos eficiente para editar muchas unidades y no permite reordenar desde la vista",
+      "width": 1440,
+      "height": 1180
+    }
+  ]
+}

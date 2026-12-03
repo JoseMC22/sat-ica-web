@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -21,6 +22,28 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * other content record (S2) and guarded by soft deletes. The impression and
  * click columns are anonymized aggregates, updated with a single atomic
  * `increment()` and never linked to a visitor.
+ *
+ * The properties are declared because the columns are cast inside `casts()`:
+ * without them the static analysis reads the schedule window as a string and
+ * cannot tell that `starts_at`/`ends_at` are Carbon instances.
+ *
+ * @property int             $id
+ * @property int|null        $banner_zone_id
+ * @property string          $title
+ * @property string|null     $alt_text
+ * @property string|null     $link_url
+ * @property bool            $is_clickable
+ * @property string          $image_path
+ * @property int             $weight
+ * @property Carbon|null     $starts_at
+ * @property Carbon|null     $ends_at
+ * @property string          $status
+ * @property int             $impressions
+ * @property int             $clicks
+ * @property Carbon|null     $created_at
+ * @property Carbon|null     $updated_at
+ * @property Carbon|null     $deleted_at
+ * @property BannerZone|null $zone
  */
 #[Fillable([
     'banner_zone_id',

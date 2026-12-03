@@ -235,6 +235,7 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
         Route::post('/banners', [BannerController::class, 'store'])->name('banners.store');
         Route::get('/banners/{banner}/edit', [BannerController::class, 'edit'])->name('banners.edit');
         Route::put('/banners/{banner}', [BannerController::class, 'update'])->name('banners.update');
+        Route::post('/banners/{banner}/publish', [BannerController::class, 'publish'])->name('banners.publish');
         Route::delete('/banners/{banner}', [BannerController::class, 'destroy'])->name('banners.destroy');
     });
 

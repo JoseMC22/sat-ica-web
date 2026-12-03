@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-arbol-y-ficha.html",
+  "handoffs": {
+    "01-arbol-y-ficha.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-03T05:41:58.074Z",
+      "startedAt": "2026-12-03T05:42:03.978Z",
+      "implementedAt": "2026-12-03T05:53:11.735Z",
+      "note": "Árbol + ficha implementados: filas con avatar, cargo·responsable, badge, flechas ↑↓ por nivel y selección que alimenta la ficha sticky con Cargo/Responsable/Contacto/Posición/Dependencias, aviso de rama oculta, Mover a y zona de riesgo.",
+      "previewUrl": "http://127.0.0.1:8000/admin/org-units"
+    }
+  }
+}

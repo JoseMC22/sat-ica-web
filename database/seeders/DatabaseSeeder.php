@@ -26,5 +26,8 @@ class DatabaseSeeder extends Seeder
 
         // Canonical "Quiénes Somos" pages (S10): created once, never overwritten.
         $this->call(AboutPagesSeeder::class);
+
+        // Advertising zones of the portal (S8): the four spaces the site renders.
+        $this->call(BannerZonesSeeder::class);
     }
 }
