@@ -71,7 +71,7 @@ modificarse. `./vendor/bin/pint --test`, `./vendor/bin/phpstan analyse` y la sui
 
 - T1 (S1–S13) — pantalla del organigrama: `index()` con selección, conteos, filtros y datos de la ficha;
   vista nueva del listado; bloque `.satica-admin` del árbol y la ficha en `app.css`; tests nuevos.
-  → sin commit
+  → `afd845c`
 
 ## Log
 

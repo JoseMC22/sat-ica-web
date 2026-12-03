@@ -59,14 +59,14 @@ cambia (crear, editar, borrar banner, validación, autorización por rol) sigue 
 
 - T1 (S1, S2, S3, S6, S7, S9, S10) — datos por zona en el controlador (`index()` agrupado, `zoneSection()`,
   `card()`, conteos por estado efectivo) y vista nueva del listado con su bloque `.satica-admin` en
-  `app.css`. → sin commit (árbol con trabajo previo sin commitear)
+  `app.css`. → `78961d7`
 - T2 (S4, S5, S8, S11) — estado derivado (vencido por fecha de fin), métricas/CTR en formato español,
   acciones por tarjeta y `admin.banners.publish` para publicar un borrador desde el listado, con sus
-  tests. → sin commit (mismo árbol)
+  tests. → `78961d7`
 - T3 — `Database\Seeders\BannerZonesSeeder` con las cuatro zonas reales y su llamada desde
-  `DatabaseSeeder`; preselección de zona en el alta desde el estado vacío (`?zone=`). → sin commit
+  `DatabaseSeeder`; preselección de zona en el alta desde el estado vacío (`?zone=`). → `78961d7`
 - T4 — verificación visual contra el artboard (captura headless 1440 px, datos reales de las cuatro
-  zonas, estados publicado/vencido/borrador y zona vacía). → sin commit
+  zonas, estados publicado/vencido/borrador y zona vacía). → `78961d7`
 - T5 — pendientes fuera de esta entrega: acciones `Métricas` y `Duplicar` del artboard; miniaturas con
   la imagen real del banner; y el alta/edición de banners sigue sin hoja de estilos (esas dos vistas
   nunca cargaron `resources/css/app.css`), lo que deja el formulario sin estilos.
