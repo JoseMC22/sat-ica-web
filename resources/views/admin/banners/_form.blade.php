@@ -29,7 +29,7 @@
                     class="w-full rounded-lg border border-ink-300 bg-white px-3 py-3 text-fluid-base text-ink-900 shadow-sm">
                 <option value="">Sin zona asignada</option>
                 @foreach ($zones as $zoneId => $zoneName)
-                    <option value="{{ $zoneId }}" @selected((int) old('banner_zone_id', $banner?->banner_zone_id) === (int) $zoneId)>{{ $zoneName }}</option>
+                    <option value="{{ $zoneId }}" @selected((int) old('banner_zone_id', $banner?->banner_zone_id ?? $selectedZoneId ?? null) === (int) $zoneId)>{{ $zoneName }}</option>
                 @endforeach
             </select>
         </div>

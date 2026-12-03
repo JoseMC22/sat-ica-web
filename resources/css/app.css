@@ -786,7 +786,6 @@
         color: var(--color-ink-600);
     }
 
-    /* --- Organigrama (04) --- */
     .tree {
         list-style: none;
         padding: 0;
@@ -1785,7 +1784,76 @@
     /* Acciones de fila de la bandeja: "Editar" y el enlace público. */
     .satica-admin .rowact > * + * { margin-left: 10px; }
 
+    /* ---------- Banners (/admin/banners) ----------
+       Implementación de design/sat-ica-admin-banners/02-por-zona.html.
+       Se usan `.bgrid` y `.bcard` en lugar de `.grid` y `.card` porque esos
+       nombres ya existen en el sitio público: el prefijo `.satica-admin` alcanza
+       para ganar especificidad, pero un nombre propio evita sorpresas. */
+    .satica-admin .zone { margin-bottom: 24px; }
+    .satica-admin .zone-head {
+        display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 9px;
+    }
+    .satica-admin .zone-head h2 { font-size: 16px; font-weight: 700; color: var(--color-ink-900); }
+    .satica-admin .zone-head .size {
+        font-size: 12px; color: var(--color-ink-600);
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    }
+    .satica-admin .zone-head .meta { font-size: 12.5px; color: var(--color-ink-600); }
+    .satica-admin .zone-head .order { margin-left: auto; font-size: 12.5px; color: var(--color-ink-600); }
+
+    .satica-admin .bgrid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 380px));
+        gap: 12px; justify-content: start;
+    }
+    .satica-admin .bcard {
+        background: #fff; border: 1px solid var(--color-ink-200); border-radius: 12px;
+        padding: 12px; display: grid; gap: 10px; align-content: start;
+    }
+    .satica-admin .bcard.is-expired { background: #fbfbfc; }
+    .satica-admin .bcard h3 { font-size: 14.5px; font-weight: 700; color: var(--color-ink-900); line-height: 1.3; }
+
+    .satica-admin .preview {
+        min-height: 84px; border-radius: 8px; padding: 8px 10px;
+        background: linear-gradient(135deg, var(--color-brand-700), var(--color-brand-800));
+        color: #fff; display: flex; align-items: flex-end; justify-content: space-between;
+        gap: 10px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em;
+        text-transform: uppercase; overflow-wrap: anywhere;
+    }
+    .satica-admin .preview.is-expired {
+        background: linear-gradient(135deg, var(--color-ink-500), var(--color-ink-700));
+    }
+
+    .satica-admin .meta-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 12px; color: var(--color-ink-600);
+    }
+    .satica-admin .metrics {
+        display: flex; align-items: baseline; gap: 12px; font-size: 12px;
+        color: var(--color-ink-700); border-top: 1px solid var(--color-ink-100); padding-top: 8px;
+    }
+    .satica-admin .metrics b { font-variant-numeric: tabular-nums; color: var(--color-ink-900); }
+    .satica-admin .metrics .ctr { margin-left: auto; color: #1f5c33; font-weight: 700; }
+
+    .satica-admin .b-exp { background: #eef0f3; color: #4b5057; border-color: var(--color-ink-300); }
+    .satica-admin .b-exp .dot { background: #7b8189; }
+
+    .satica-admin .zactions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .satica-admin .zactions > * { flex: 1 1 auto; }
+    .satica-admin .zactions form { display: flex; }
+    .satica-admin .zactions form .btn { width: 100%; }
+    .satica-admin .btn-sm { min-height: 32px; padding: 5px 11px; font-size: 13px; }
+
+    .satica-admin .zone-empty {
+        border: 1px dashed var(--color-ink-300); border-radius: 12px;
+        padding: 18px; background: #fff; display: flex; align-items: center; gap: 12px;
+    }
+    .satica-admin .zone-empty strong { display: block; color: var(--color-ink-800); font-size: 14px; margin-bottom: 2px; }
+    .satica-admin .zone-empty p { font-size: 13px; color: var(--color-ink-600); }
+    .satica-admin .zone-empty .btn { margin-left: auto; white-space: nowrap; }
+
     /* ---------- Responsive ---------- */
+    @media (max-width: 1100px) {
+    }
     @media (max-width: 1080px) {
         .satica-admin .grid-edit { grid-template-columns: 1fr; }
         .satica-admin .actionbar { position: static; }
@@ -1796,5 +1864,8 @@
         .satica-admin thead th:nth-child(2),
         .satica-admin tbody td:nth-child(2) { display: none; }
         .satica-admin .user { display: none; }
+        .satica-admin .bgrid { grid-template-columns: 1fr; }
+        .satica-admin .zone-empty { flex-wrap: wrap; }
+        .satica-admin .zone-empty .btn { margin-left: 0; width: 100%; }
     }
 }

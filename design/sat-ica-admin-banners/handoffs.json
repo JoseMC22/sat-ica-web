@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "02-por-zona.html",
+  "handoffs": {
+    "02-por-zona.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-03T05:26:17.335Z",
+      "startedAt": "2026-12-03T05:26:20.619Z",
+      "implementedAt": "2026-12-03T05:32:20.397Z",
+      "note": "Vista por zona implementada: 4 zonas con tamaño, conteo y rotación por peso, tarjetas con estado derivado (vencido por fecha), métricas/CTR, y acciones Editar/Publicar/Eliminar.",
+      "previewUrl": "http://127.0.0.1:8000/admin/banners"
+    }
+  }
+}
