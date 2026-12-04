@@ -122,9 +122,14 @@
                 <div class="bgrid">
                     @foreach ($section['cards'] as $card)
                         <article class="bcard{{ $card['expired'] ? ' is-expired' : '' }}">
-                            <div class="preview{{ $card['expired'] ? ' is-expired' : '' }}" aria-hidden="true">
-                                <span>{{ $card['banner']->title }}</span>
-                                <span>SAT ICA</span>
+                            <div class="preview{{ $card['expired'] ? ' is-expired' : '' }}{{ $card['imageUrl'] !== null ? ' has-image' : '' }}"
+                                 aria-hidden="true">
+                                @if ($card['imageUrl'] !== null)
+                                    <img src="{{ $card['imageUrl'] }}" alt="" loading="lazy" decoding="async">
+                                @else
+                                    <span>{{ $card['banner']->title }}</span>
+                                    <span>SAT ICA</span>
+                                @endif
                             </div>
 
                             <h3>{{ $card['banner']->title }}</h3>

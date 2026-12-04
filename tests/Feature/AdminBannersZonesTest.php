@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Banner;
 use App\Models\BannerZone;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -24,6 +25,43 @@ use Tests\TestCase;
  */
 class AdminBannersZonesTest extends TestCase
 {
+    public function testTheTrayShowsTheRealCreativeAndFallsBackWhenTheFileIsGone(): void
+    {
+        Storage::fake('public');
+
+        $editor = User::factory()->create();
+        $editor->assignRole('editor');
+
+        $zone = BannerZone::factory()->create(['name' => 'Home · hero']);
+
+        Storage::disk('public')->put('banners/vigente.webp', 'contenido');
+
+        Banner::factory()->create([
+            'banner_zone_id' => $zone->id,
+            'title'          => 'Con creatividad',
+            'image_path'     => 'banners/vigente.webp',
+            'status'         => 'published',
+        ]);
+
+        Banner::factory()->create([
+            'banner_zone_id' => $zone->id,
+            'title'          => 'Sin archivo',
+            'image_path'     => 'banners/borrado.webp',
+            'status'         => 'published',
+        ]);
+
+        $response = $this->actingAs($editor)->get('/admin/banners')->assertOk();
+
+        // The card paints the uploaded creative...
+        $response->assertSee('storage/banners/vigente.webp', false);
+        $response->assertSee('preview has-image', false);
+
+        // ...and a banner whose file is gone keeps the placeholder instead of
+        // showing a broken image.
+        $response->assertDontSee('storage/banners/borrado.webp', false);
+        $response->assertSee('SAT ICA');
+    }
+
     public function testTheStatusSelectIsLabelledInSpanish(): void
     {
         $editor = User::factory()->create();

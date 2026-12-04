@@ -1979,6 +1979,22 @@
         gap: 10px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em;
         text-transform: uppercase; overflow-wrap: anywhere;
     }
+    /* Real creative of the banner: the box keeps its height so the grid stays
+       even, and the image is cropped instead of distorted. */
+    .satica-admin .preview.has-image {
+        padding: 0;
+        background: var(--color-ink-100);
+        border: 1px solid var(--color-ink-200);
+    }
+
+    .satica-admin .preview.has-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 7px;
+        display: block;
+    }
+
     .satica-admin .preview.is-expired {
         background: linear-gradient(135deg, var(--color-ink-500), var(--color-ink-700));
     }
