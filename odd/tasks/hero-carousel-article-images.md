@@ -57,3 +57,23 @@ para las personas, con iniciales: nunca caras generadas con nombres de funcionar
 L4 (decisión de UX): el carrusel va como fondo del hero (opción del usuario, no banda aparte), el
 primer slide es el frontis fijo, `weight` pasa a leerse como orden de aparición y se limita a cuatro
 banners más el frontis.
+
+L5 (evidencia de resultado): suite completa **196 tests / 1079 aserciones** en verde, `pint --test`
+limpio, `phpstan` 0 errores, `npm run build` verde. Capturas a 1440 px contra el servidor local:
+slide 1 (frontis, «Ver más» oculto) y slide 2 (banner con su «Ver más…», dots con `aria-current`),
+y `/noticias` con tres tarjetas con foto y tres con la figura decorativa, todas del mismo alto.
+
+L6 (deudas y decisiones de esta entrega):
+- La tarjeta usa `:has()` para el recorte 16:9 de la foto; en un navegador sin soporte cae a la caja
+  base (mismo alto, `object-fit: cover`), sin distorsión.
+- Reemplazar la foto de una noticia no borra el archivo anterior, igual que en banners: queda
+  huérfano en `storage/app/public/articles` hasta que se decida una limpieza.
+- `weight` del banner pasa a leerse como **orden de aparición** en el carrusel para la zona
+  `home-hero`; el resto de las zonas sigue usando el sorteo ponderado de `selectForZone()`.
+- El test `AdminArticleEditTest::testEditScreenOmitsTheFeaturedImageBlock` fijaba la regla vieja
+  («Article no tiene columna de imagen»); se reemplazó por `testEditScreenOffersTheFeaturedImageControl`,
+  que exige el control y el `enctype` del formulario.
+- Para revisar con imágenes reales se adjuntaron tres fotos de licencia libre (picsum, 1200×675) a
+  tres noticias de demo en la base local. No se versionan: viven en `storage/app/public/articles`.
+- El organigrama ya tenía el fallback de iniciales (`org-chart/_branch.blade.php`): lo que falta son
+  las fotos subidas, no código. No se cargan caras generadas con nombres de funcionarios.
