@@ -82,6 +82,8 @@ Además, las respuestas llevan los headers de seguridad:
 - Los banners/zonas no existen por defecto: créalos desde el panel (módulo Publicidad) para ver la rotación en la home.
 - Expiración de banners: `php artisan banners:expire` (también corre diario vía scheduler).
 - Contenido de Quiénes Somos: el seeder crea 5 páginas **sin publicar**. El módulo del panel que las editaba (páginas institucionales, normativa y transparencia) se retiró: ese contenido hoy solo se carga por datos (seeder o base de datos), no desde el panel.
+- Contenido demostrativo para revisar el portal (6 noticias, 1 banner por zona con imagen generada, organigrama de 5 unidades con foto): `php artisan db:seed --class=DemoContentSeeder`. **No** está en `DatabaseSeeder`: producción no lo recibe. Es idempotente y las imágenes se generan con GD en `storage/app/public/demo/` la primera vez.
+- Abrí el sitio por **`http://localhost:8000`**, no por `127.0.0.1:8000`: el CSP usa `img-src 'self'` y las imágenes se publican con `APP_URL`, así que con otro host el navegador las bloquea (los banners y las fotos se ven rotos).
 ## 🎯 Objetivo
 
 Portal web institucional robusto y seguro para el SAT Ica, con módulos de gestión de contenido (artículos, noticias, publicidad), organigrama interactivo, y sección de transparencia/quiénes somos. **La seguridad es la prioridad absoluta** tras el incidente anterior.
