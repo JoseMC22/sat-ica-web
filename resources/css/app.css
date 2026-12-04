@@ -1692,6 +1692,14 @@
     }
     .satica-admin .panel-foot .note { font-size: 12.5px; color: var(--color-ink-600); margin-right: auto; }
 
+    /* ---------- Form screens (/admin/banners|org-units create|edit) ----------
+       The forms keep their own internal layout, so the wrapper is a plain card
+       and not `.panel-body`, whose two-column grid is meant for field pairs. */
+    .satica-admin .form-card {
+        background: #fff; border: 1px solid var(--color-ink-200);
+        border-radius: 12px; padding: 18px;
+    }
+
     /* ---------- Article editor (/admin/articles/{id}/edit) ----------
        Implementación de design/sat-ica-admin-article-edit/01-editor-enfocado.html.
        Mismas variables que el resto de `.satica-admin`: sin tokens nuevos. */
