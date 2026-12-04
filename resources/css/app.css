@@ -330,7 +330,32 @@
         isolation: isolate;
         color: #fff;
         margin-bottom: 48px;
+        overflow: hidden;
     }
+
+    /* Hero carousel. The frontis photograph is slide 1 and the active banners
+       of the `home-hero` zone follow it. Every slide is server-rendered and the
+       script only toggles `.is-active`, so with scripting off the first one
+       stays visible. The gradient below sits between the slides (-2) and the
+       content, exactly as the single-photo version did. */
+    .hero-media {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+    }
+
+    .hero-shot {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 30%;
+        opacity: 0;
+        transition: opacity 900ms ease;
+    }
+
+    .hero-shot.is-active { opacity: 1; }
 
     /* Frontis photo as the base layer with both artboard brand sources
        composited on top: first the photo, over it the institutional
@@ -340,12 +365,110 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        background-image:
-            linear-gradient(160deg, rgb(24 36 73 / 0.88), rgb(42 63 126 / 0.82) 55%, rgb(51 77 160 / 0.76)),
-            url("/frontis.jpeg");
-        background-size: cover, cover;
-        background-position: center, center 30%;
-        background-repeat: no-repeat, no-repeat;
+        background-image: linear-gradient(160deg, rgb(24 36 73 / 0.88), rgb(42 63 126 / 0.82) 55%, rgb(51 77 160 / 0.76));
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    /* The dots and the pause button are useless without the script that drives
+       them, so they appear only once it marks the carousel as ready. */
+    .hero:not(.is-ready) .hero-foot { display: none; }
+
+    /* Over a banner the institutional copy steps aside: the creative is the
+       message. It keeps its box (no layout jump) but leaves the accessibility
+       tree and the tab order while hidden. */
+    .hero .hero-grid {
+        transition: opacity 350ms ease, visibility 0s linear 0s;
+    }
+
+    .hero.is-banner-slide .hero-grid {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 350ms ease, visibility 0s linear 350ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero .hero-grid { transition: none; }
+    }
+
+    /* A campaign creative is artwork, not a background: it is shown whole
+       (contain) over the institutional navy, and the brand gradient stops
+       darkening it. The frontis keeps its cover crop and its gradient. */
+    .hero.is-banner-slide { background: #0b1a3a; }
+
+    .hero.is-banner-slide::before {
+        background-image: linear-gradient(180deg, rgb(11 26 58 / 0.18), rgb(11 26 58 / 0.34));
+    }
+
+    .hero.is-banner-slide .hero-shot.is-active { object-fit: contain; }
+
+    .hero-foot {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-bottom: 22px;
+    }
+
+    .hero-dots {
+        display: flex;
+        gap: 6px;
+        margin-right: auto;
+    }
+
+    .hero-dot {
+        width: 30px;
+        height: 6px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.38);
+        cursor: pointer;
+        transition: background-color 200ms ease, width 200ms ease;
+    }
+
+    .hero-dot:hover { background: rgb(255 255 255 / 0.65); }
+
+    .hero-dot[aria-current="true"] {
+        width: 44px;
+        background: #fff;
+    }
+
+    /* Only the active slide's call to action is displayed, so the hidden ones
+       stay out of the tab order. */
+    /* Two classes deep on purpose: `.btn` comes later in this sheet and would
+       otherwise win the `display` tie against a single-class selector. */
+    .hero .hero-more { display: none; }
+
+    .hero .hero-more.is-active {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 16px;
+    }
+
+    .hero-pause {
+        min-height: 40px;
+        padding: 8px 16px;
+        border: 1px solid rgb(255 255 255 / 0.55);
+        border-radius: 999px;
+        background: transparent;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .hero-pause:hover { background: rgb(255 255 255 / 0.12); }
+
+    .hero :focus-visible {
+        outline: 3px solid var(--color-accent-300);
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-shot { transition: none; }
     }
 
     .hero-grid {
@@ -516,7 +639,26 @@
         padding: 28px 28px 0;
     }
 
-    .news-card .fig { height: 150px; border-radius: 8px; background: linear-gradient(135deg, var(--color-brand-100), var(--color-brand-200) 55%, var(--color-accent-200)); display: grid; place-items: center;
+    /* One 16:9 framed box for both branches of the home teaser (decorative
+       figure and featured image), so the three cards of the band keep the same
+       rhythm; the artboard's fixed 150px band clipped a photo too hard. */
+    .news-card .fig {
+        aspect-ratio: 16 / 9;
+        height: auto;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--color-brand-100), var(--color-brand-200) 55%, var(--color-accent-200));
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+    }
+
+    .news-card .fig-photo { background: var(--color-ink-100); }
+
+    .news-card .fig-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
     .news-card .fig svg {
@@ -991,6 +1133,31 @@
         opacity: 0.85;
     }
 
+    /* Photograph of the news item itself: the same band, cropped 16:9 so a
+       portrait upload is never stretched. Only cards that really carry a photo
+       change their height; without one the artboard's 150px decorative figure
+       stays exactly as it is. */
+    /* One box for both branches: with a photo the card crops it 16:9, and the
+       decorative figure uses the same 16:9 box (it used to be a fixed 150px
+       band, taller than a photo card's body), so cards in a row line up. */
+    .newscard .fig {
+        aspect-ratio: 16 / 9;
+        height: auto;
+        overflow: hidden;
+    }
+
+    .newscard .fig:has(> img) {
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+
+    .newscard .fig img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
     .newscard .body {
         display: flex;
         flex-direction: column;
@@ -1076,6 +1243,7 @@
         background: linear-gradient(135deg, var(--color-brand-100), var(--color-brand-200) 55%, var(--color-accent-200));
         display: grid;
         place-items: center;
+        overflow: hidden;
         margin: 24px 0 24px;
     }
 
@@ -1083,6 +1251,14 @@
         width: 64px;
         height: 64px;
         opacity: 0.85;
+    }
+
+    /* Photograph of the news item, cropped to the header plate. */
+    .artfig img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
     .articlewrap .meta {
@@ -1283,7 +1459,10 @@
         background: var(--color-ink-50);
     }
 
-    .form-card {
+    /* Sign-in only: this column is what keeps the form at 400px next to the
+       brand wall. Scoped so an admin card named `.form-card` does not inherit
+       the limit (same leak family as the `.btn-primary { width: 100% }` one). */
+    .satica-signin-body .form-card {
         width: 100%;
         max-width: 400px;
     }
@@ -1692,6 +1871,14 @@
     }
     .satica-admin .panel-foot .note { font-size: 12.5px; color: var(--color-ink-600); margin-right: auto; }
 
+    /* ---------- Form screens (/admin/banners|org-units create|edit) ----------
+       The forms keep their own internal layout, so the wrapper is a plain card
+       and not `.panel-body`, whose two-column grid is meant for field pairs. */
+    .satica-admin .form-card {
+        background: #fff; border: 1px solid var(--color-ink-200);
+        border-radius: 12px; padding: 18px; max-width: 760px;
+    }
+
     /* ---------- Article editor (/admin/articles/{id}/edit) ----------
        Implementación de design/sat-ica-admin-article-edit/01-editor-enfocado.html.
        Mismas variables que el resto de `.satica-admin`: sin tokens nuevos. */
@@ -1820,6 +2007,22 @@
         gap: 10px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em;
         text-transform: uppercase; overflow-wrap: anywhere;
     }
+    /* Real creative of the banner: the box keeps its height so the grid stays
+       even, and the image is cropped instead of distorted. */
+    .satica-admin .preview.has-image {
+        padding: 0;
+        background: var(--color-ink-100);
+        border: 1px solid var(--color-ink-200);
+    }
+
+    .satica-admin .preview.has-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 7px;
+        display: block;
+    }
+
     .satica-admin .preview.is-expired {
         background: linear-gradient(135deg, var(--color-ink-500), var(--color-ink-700));
     }

@@ -10,7 +10,12 @@ use Illuminate\Database\Seeder;
 /**
  * Advertising zones of the portal (S8).
  *
- * The four spaces the site actually renders, with their real creative size.
+ * A single zone, by product decision (2026-12): the hero carousel of the home
+ * is the only advertising space the site renders, so a banner in any other
+ * space would never be visible. The artboards still define the other spaces
+ * (home band, news sidebar, transparency footer); if one is implemented later,
+ * add it here with its real creative size.
+ *
  * Created once and never overwritten: the zone is the unit of work of the
  * press area, and its id is what every banner points to.
  */
@@ -21,9 +26,6 @@ class BannerZonesSeeder extends Seeder
      */
     private const ZONES = [
         ['key' => 'home-hero', 'name' => 'Home · hero', 'width' => 1280, 'height' => 320],
-        ['key' => 'home-band', 'name' => 'Home · banda media', 'width' => 1280, 'height' => 160],
-        ['key' => 'news-sidebar', 'name' => 'Noticias · sidebar', 'width' => 320, 'height' => 480],
-        ['key' => 'transparency-foot', 'name' => 'Transparencia · pie', 'width' => 970, 'height' => 90],
     ];
 
     public function run(): void

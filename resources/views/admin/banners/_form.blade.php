@@ -21,7 +21,9 @@
         <div class="flex flex-col gap-3">
             <label for="banner_zone_id" class="text-fluid-sm font-semibold text-ink-800">Zona de visualización</label>
             <p id="banner_zone_id-help" class="text-fluid-sm text-ink-600">
-                Determina en qué parte del sitio se muestra el banner.
+                El carrusel de la portada muestra los avisos de esta zona y recorta la creatividad a
+                su proporción (1280 × 320). Es el único espacio publicitario que el sitio renderiza
+                hoy: un banner sin zona no aparece en ninguna parte.
             </p>
             <select id="banner_zone_id"
                     name="banner_zone_id"
@@ -56,7 +58,15 @@
             :value="$banner?->link_url"
             autocomplete="off"
             placeholder="https://"
-            help="Solo se admiten direcciones http o https."
+            help="Acepta direcciones http o https, también de otros sitios. En el carrusel abre en una pestaña nueva cuando el destino es externo."
+        />
+
+        <x-accessible-field
+            name="cta_label"
+            label="Texto del enlace (opcional)"
+            :value="$banner?->cta_label"
+            placeholder="Ver más…"
+            help="Lo que dice el botón que acompaña al aviso en el carrusel de la portada. Vacío = «Ver más…»."
         />
 
         <div class="flex items-start gap-3">
@@ -106,7 +116,7 @@
                     name="status"
                     class="w-full rounded-lg border border-ink-300 bg-white px-3 py-3 text-fluid-base text-ink-900 shadow-sm">
                 @foreach ($statuses as $status)
-                    <option value="{{ $status }}" @selected(old('status', $banner?->status ?? 'draft') === $status)>{{ $status }}</option>
+                    <option value="{{ $status }}" @selected(old('status', $banner?->status ?? 'draft') === $status)>{{ \App\Http\Controllers\Admin\BannerController::STATUS_LABELS[$status] ?? $status }}</option>
                 @endforeach
             </select>
         </div>

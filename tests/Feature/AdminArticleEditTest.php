@@ -72,17 +72,22 @@ class AdminArticleEditTest extends TestCase
             ->assertSee('Archivar artículo');
     }
 
-    public function testEditScreenOmitsTheFeaturedImageBlock(): void
+    public function testEditScreenOffersTheFeaturedImageControl(): void
     {
         $editor  = $this->editor();
         $article = Article::factory()->published()->create(['user_id' => $editor->id]);
 
-        // S7: Article has no image column, so the artboard block is not built.
+        // S5 of odd/tasks/hero-carousel-article-images.md: the article carries
+        // its own photo, so the editor offers the upload control and the form
+        // can actually send the file.
         $this->actingAs($editor)
             ->get(\route('admin.articles.edit', $article))
             ->assertOk()
-            ->assertDontSee('Imagen destacada')
-            ->assertDontSee('Reemplazar imagen');
+            ->assertSee('Imagen destacada')
+            ->assertSee('id="image"', false)
+            ->assertSee('type="file"', false)
+            ->assertSee('accept="image/jpeg,image/png,image/webp"', false)
+            ->assertSee('enctype="multipart/form-data"', false);
     }
 
     public function testPermissionsCardDescribesTheCurrentRole(): void
@@ -512,7 +517,8 @@ class AdminArticleEditTest extends TestCase
         $this->get($editUrl)->assertRedirect();
         $this->put($putUrl, $this->payload($article))->assertRedirect();
 
-        foreach (['publicidad', 'author', 'transparencia'] as $roleName) {
+        // Every remaining non-editor role is kept out of the article module.
+        foreach (['publicidad', 'author'] as $roleName) {
             $outsider = User::factory()->create();
             $outsider->assignRole($roleName);
 

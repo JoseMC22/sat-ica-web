@@ -2,8 +2,9 @@
      artboard design/sat-ica-admin-article-edit/01-editor-enfocado.html.
      Mismo chrome de panel que la bandeja (resources/views/admin/articles/index.blade.php)
      y las clases `.satica-admin` de resources/css/app.css. El bloque "Imagen
-     destacada" del artboard no se implementa: el modelo Article no tiene columna
-     de imagen (S7). --}}
+     destacada" del artboard sí se implementa desde que Article tiene su propia
+     fotografía (S5): sube por App\Services\SecureFileUpload, que la reencodea a
+     WebP. --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -26,7 +27,6 @@
             ['label' => 'Noticias',    'route' => 'admin.articles.index'],
             ['label' => 'Banners',     'route' => 'admin.banners.index'],
             ['label' => 'Organigrama', 'route' => 'admin.org-units.index'],
-            ['label' => 'Páginas',     'route' => 'admin.about-pages.index'],
         ];
 
         $current = 'admin.articles.index';
@@ -39,6 +39,7 @@
             'excerpt'      => 'Resumen',
             'content'      => 'Cuerpo de la noticia',
             'category_id'  => 'Categoría',
+            'image'        => 'Imagen destacada',
             'status'       => 'Estado',
             'published_at' => 'Fecha de publicación',
         ];
@@ -122,7 +123,7 @@
         </div>
     @endif
 
-    <form id="article-form" class="edit-form" method="POST" action="{{ route('admin.articles.update', $article) }}">
+    <form id="article-form" class="edit-form" method="POST" action="{{ route('admin.articles.update', $article) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -297,6 +298,26 @@
                             <p class="help" id="category-help">Se usa para agrupar la noticia en el portal.</p>
                             @error('category_id')
                                 <p class="error-text" id="category-error"><span aria-hidden="true">⚠</span> {{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="image">Imagen destacada</label>
+                            <input
+                                id="image"
+                                name="image"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                aria-describedby="image-help{{ $errors->has('image') ? ' image-error' : '' }}"
+                                @error('image') aria-invalid="true" @enderror
+                            >
+                            @if (filled($article->image_path))
+                                <p class="help" id="image-help">Imagen actual: {{ $article->image_path }}. Subir otra la reemplaza.</p>
+                            @else
+                                <p class="help" id="image-help">Opcional. JPG, PNG o WebP de hasta 5 MB; se convierte a WebP. Se recorta a 16:9 en la tarjeta y en la nota. Sin imagen, la tarjeta usa la figura decorativa.</p>
+                            @endif
+                            @error('image')
+                                <p class="error-text" id="image-error"><span aria-hidden="true">⚠</span> {{ $message }}</p>
                             @enderror
                         </div>
                     </div>

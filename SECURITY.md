@@ -413,9 +413,6 @@ $permissions = [
     // Organigrama
     'orgchart.view', 'orgchart.manage',
 
-    // Páginas (Quiénes Somos)
-    'pages.view', 'pages.edit',
-
     // Usuarios/Sistema
     'users.view', 'users.create', 'users.edit', 'users.delete', 'users.impersonate',
     'roles.manage', 'permissions.manage',
@@ -429,10 +426,9 @@ foreach ($permissions as $perm) {
 $roles = [
     'super-admin' => $permissions,
     'admin' => array_diff($permissions, ['users.impersonate', 'settings.manage', 'backup.manage']),
-    'editor' => ['articles.view', 'articles.create', 'articles.edit', 'articles.own.edit', 'articles.own.delete', 'articles.publish', 'categories.manage', 'tags.manage', 'banners.view', 'banners.create', 'banners.edit', 'banners.delete', 'banners.track', 'orgchart.view', 'orgchart.manage', 'pages.view', 'pages.edit'],
+    'editor' => ['articles.view', 'articles.create', 'articles.edit', 'articles.own.edit', 'articles.own.delete', 'articles.publish', 'categories.manage', 'tags.manage', 'banners.view', 'banners.create', 'banners.edit', 'banners.delete', 'banners.track', 'orgchart.view', 'orgchart.manage'],
     'author' => ['articles.view', 'articles.create', 'articles.own.edit', 'articles.own.delete'],
     'publicidad' => ['banners.view', 'banners.create', 'banners.edit', 'banners.delete', 'banners.track'],
-    'transparencia' => ['pages.view', 'pages.edit', 'orgchart.view'],
 ];
 
 foreach ($roles as $roleName => $perms) {

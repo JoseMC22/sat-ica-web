@@ -13,9 +13,10 @@ use Tests\TestCase;
  * SECURITY.md.
  *
  * The press role (`editor`) is the single newsroom of the SAT ICA: it writes
- * the news, the advertising and the org chart, and also the institutional
- * pages of "Quiénes Somos" (product-owner decision, 2026-12-02). The same
- * decision keeps user administration out of that role.
+ * the news, the advertising and the org chart. The institutional pages module
+ * and the `transparencia` role that existed only to reach it were retired in
+ * odd/tasks/admin-remove-pages.md, so neither the permissions nor the role
+ * may come back through the seeder.
  *
  * @internal
  *
@@ -24,8 +25,8 @@ use Tests\TestCase;
 class RoleMatrixTest extends TestCase
 {
     /**
-     * Least-privilege expectation per role: the matrix may grow, but never
-     * silently, and never for the roles that were not part of the decision.
+     * Least-privilege expectation per newsroom role: the matrix may grow, but
+     * never silently, and never for the roles that were not part of a decision.
      */
     private const EXPECTED = [
         'editor' => [
@@ -35,7 +36,6 @@ class RoleMatrixTest extends TestCase
             'banners.view', 'banners.create', 'banners.edit',
             'banners.delete', 'banners.track',
             'orgchart.view', 'orgchart.manage',
-            'pages.view', 'pages.edit',
         ],
         'author' => [
             'articles.view', 'articles.create', 'articles.own.edit',
@@ -45,19 +45,15 @@ class RoleMatrixTest extends TestCase
             'banners.view', 'banners.create', 'banners.edit',
             'banners.delete', 'banners.track',
         ],
-        'transparencia' => ['pages.view', 'pages.edit', 'orgchart.view'],
     ];
 
-    public function testPressRoleHoldsTheInstitutionalPagesPermissions(): void
+    public function testNewsroomRolesKeepTheirExactPermissionSet(): void
     {
-        $editor = User::factory()->create();
-        $editor->assignRole('editor');
+        foreach (self::EXPECTED as $role => $expected) {
+            \sort($expected);
 
-        // The institutional content module (pages, normativa, transparency)
-        // is reachable for prensa through the role gate; the permission matrix
-        // must say the same thing instead of contradicting it.
-        $this->assertTrue($editor->can('pages.view'), 'editor must hold pages.view');
-        $this->assertTrue($editor->can('pages.edit'), 'editor must hold pages.edit');
+            $this->assertSame($expected, $this->permissionNames($role), "role {$role} drifted");
+        }
     }
 
     public function testPressRoleGainsNoUserAdministrationPermissions(): void
@@ -79,44 +75,19 @@ class RoleMatrixTest extends TestCase
         }
     }
 
-    public function testRolesOutsideTheDecisionKeepTheirExactPermissionSet(): void
+    public function testAdministrativeRolesKeepTheirDocumentedShape(): void
     {
-        foreach (['author', 'publicidad', 'transparencia'] as $role) {
-            $expected = self::EXPECTED[$role];
-            \sort($expected);
-
-            $this->assertSame($expected, $this->permissionNames($role), "role {$role} drifted");
-        }
-
         // The two administrative roles are documented by size and by what they
         // deliberately lack, which is what a careless `->givePermissionTo()`
         // would break first.
         $admin = $this->permissionNames('admin');
-        $this->assertCount(26, $admin);
+        $this->assertCount(24, $admin);
 
         foreach (['users.impersonate', 'settings.manage', 'backup.manage'] as $withheld) {
             $this->assertNotContains($withheld, $admin);
         }
 
-        $this->assertCount(29, $this->permissionNames('super-admin'));
-    }
-
-    public function testPressRoleReachesTheInstitutionalPagesModule(): void
-    {
-        $editor = User::factory()->create();
-        $editor->assignRole('editor');
-
-        foreach (['/admin/about-pages', '/admin/legal-documents', '/admin/transparency-items'] as $uri) {
-            $this->actingAs($editor)->get($uri)->assertOk();
-        }
-    }
-
-    public function testAdvertisingRoleStillCannotReachTheInstitutionalPages(): void
-    {
-        $publicidad = User::factory()->create();
-        $publicidad->assignRole('publicidad');
-
-        $this->actingAs($publicidad)->get('/admin/about-pages')->assertForbidden();
+        $this->assertCount(27, $this->permissionNames('super-admin'));
     }
 
     /**

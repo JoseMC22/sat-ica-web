@@ -202,6 +202,124 @@ function initOrgChartSorting() {
     });
 }
 
+// --- Hero carousel ----------------------------------------------------------
+
+const HERO_SELECTOR = '[data-hero-carousel]';
+
+/**
+ * Rotate the hero background between the fixed institutional photograph and
+ * the active banners of the `home-hero` zone.
+ *
+ * Everything is server-rendered (slides, dots, links); this only toggles
+ * `.is-active` and `aria-current`, so the page keeps its first slide and its
+ * links with scripting off. Autoplay stops on hover, on keyboard focus, when
+ * the tab is hidden and when the visitor asks for reduced motion (WCAG 2.2.2:
+ * there is always a visible pause control).
+ */
+function initHeroCarousel() {
+    const roots = Array.from(document.querySelectorAll(HERO_SELECTOR));
+
+    roots.forEach((root) => {
+        const slides = Array.from(root.querySelectorAll('[data-hero-slide]'));
+
+        if (slides.length < 2) {
+            return;
+        }
+
+        const links = Array.from(root.querySelectorAll('[data-hero-more]'));
+        const dots = Array.from(root.querySelectorAll('[data-hero-dot]'));
+        const pause = root.querySelector('[data-hero-pause]');
+        const pauseLabel = root.querySelector('[data-hero-pause-label]');
+        const parsed = Number.parseInt(root.dataset.heroInterval ?? '', 10);
+        const interval = Number.isFinite(parsed) && parsed >= 3000 ? parsed : 7000;
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+        let current = 0;
+        let timer = null;
+        let pausedByUser = reducedMotion;
+        let pausedByPointer = false;
+
+        const show = (index) => {
+            current = index;
+            slides.forEach((slide, position) => slide.classList.toggle('is-active', position === index));
+
+            // The institutional copy (headline, CTAs, quick links) belongs to
+            // the frontis; over a campaign creative it covers the artwork, so
+            // it steps aside while a banner is on screen.
+            root.classList.toggle('is-banner-slide', index > 0);
+            links.forEach((link) => link.classList.toggle('is-active', Number(link.dataset.heroMore) === index));
+            dots.forEach((dot, position) => dot.setAttribute('aria-current', position === index ? 'true' : 'false'));
+        };
+
+        const stop = () => {
+            if (timer !== null) {
+                window.clearInterval(timer);
+                timer = null;
+            }
+        };
+
+        const sync = () => {
+            const paused = pausedByUser || pausedByPointer;
+
+            stop();
+
+            if (pause) {
+                pause.setAttribute('aria-pressed', pausedByUser ? 'true' : 'false');
+                pause.setAttribute('aria-label', pausedByUser ? 'Reanudar el carrusel' : 'Pausar el carrusel');
+            }
+
+            if (pauseLabel) {
+                pauseLabel.textContent = pausedByUser ? 'Reanudar' : 'Pausar';
+            }
+
+            if (!paused && !document.hidden) {
+                timer = window.setInterval(() => show((current + 1) % slides.length), interval);
+            }
+        };
+
+        pause?.addEventListener('click', () => {
+            pausedByUser = !pausedByUser;
+            sync();
+        });
+
+        root.addEventListener('mouseenter', () => {
+            pausedByPointer = true;
+            sync();
+        });
+
+        root.addEventListener('mouseleave', () => {
+            pausedByPointer = false;
+            sync();
+        });
+
+        root.addEventListener('focusin', () => {
+            pausedByPointer = true;
+            sync();
+        });
+
+        root.addEventListener('focusout', (event) => {
+            if (!root.contains(event.relatedTarget)) {
+                pausedByPointer = false;
+                sync();
+            }
+        });
+
+        dots.forEach((dot, position) => {
+            dot.addEventListener('click', () => {
+                show(position);
+                sync();
+            });
+        });
+
+        document.addEventListener('visibilitychange', sync);
+
+        root.classList.add('is-ready');
+
+        show(0);
+        sync();
+    });
+}
+
 // --- Alpine -----------------------------------------------------------------
 
 // Optional console handle, mirroring the upstream Alpine docs.
@@ -209,6 +327,7 @@ window.Alpine = Alpine;
 
 const startAlpine = () => {
     initOrgChartSorting();
+    initHeroCarousel();
     Alpine.start();
 };
 

@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Admin banner CRUD (S8).
@@ -36,6 +37,18 @@ class BannerController extends Controller
      * @var array<int, string>
      */
     public const STATUSES = ['draft', 'published', 'expired', 'archived'];
+
+    /**
+     * Spanish label of each stored status, shared by the form select.
+     *
+     * @var array<string, string>
+     */
+    public const STATUS_LABELS = [
+        'draft'     => 'Borrador',
+        'published' => 'Publicado',
+        'expired'   => 'Vencido',
+        'archived'  => 'Archivado',
+    ];
 
     /**
      * State label and pill class per effective banner state.
@@ -343,11 +356,14 @@ class BannerController extends Controller
         $clicks      = (int) $banner->clicks;
 
         return [
-            'banner'      => $banner,
-            'state'       => $state,
-            'label'       => self::STATE_LABELS[$state] ?? $state,
-            'badge'       => self::STATE_CLASSES[$state] ?? 'b-arch',
-            'expired'     => $state === 'expired',
+            'banner'  => $banner,
+            'state'   => $state,
+            'label'   => self::STATE_LABELS[$state] ?? $state,
+            'badge'   => self::STATE_CLASSES[$state] ?? 'b-arch',
+            'expired' => $state === 'expired',
+            // The tray shows the real creative; the gradient placeholder is
+            // only for a banner whose file is gone.
+            'imageUrl'    => $this->imageUrl($banner),
             'window'      => $this->windowLabel($banner),
             'hasMetrics'  => $impressions > 0 || $clicks > 0,
             'impressions' => \number_format($impressions, 0, ',', ' '),
@@ -357,6 +373,22 @@ class BannerController extends Controller
                 : null,
             'canPublish' => $banner->status === 'draft',
         ];
+    }
+
+    /**
+     * Public URL of the creative, or null when the file is missing.
+     */
+    private function imageUrl(Banner $banner): ?string
+    {
+        $path = $banner->image_path;
+
+        if (! \is_string($path) || $path === '') {
+            return null;
+        }
+
+        return Storage::disk('public')->exists($path)
+            ? Storage::disk('public')->url($path)
+            : null;
     }
 
     /**

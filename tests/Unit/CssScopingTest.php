@@ -40,4 +40,31 @@ class CssScopingTest extends TestCase
             'The sign-in page keeps its full-width submit button.',
         );
     }
+
+    public function testSigninFormColumnWidthStaysScopedToTheSigninPage(): void
+    {
+        $css = (string) \file_get_contents(\base_path('resources/css/app.css'));
+
+        // A bare `.form-card { max-width: 400px }` turns the admin form card
+        // into a 400px column, which is how it was found after the shell went
+        // in: the form screens rendered half-styled.
+        $this->assertDoesNotMatchRegularExpression(
+            '/(?:^|})\s*\.form-card\s*\{[^}]*?max-width\s*:/m',
+            $css,
+            'A bare .form-card rule must not declare max-width — scope it to .satica-signin-body.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\.satica-signin-body\s+\.form-card\s*\{[^}]*?max-width\s*:\s*400px/s',
+            $css,
+            'The sign-in page keeps its 400px form column.',
+        );
+
+        // The admin form card is a full-width card of the panel section.
+        $this->assertMatchesRegularExpression(
+            '/\.satica-admin\s+\.form-card\s*\{/',
+            $css,
+            'The admin form screens need their own .form-card rule, scoped to the panel.',
+        );
+    }
 }

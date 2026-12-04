@@ -87,6 +87,9 @@
             <label for="photo" class="text-fluid-sm font-semibold text-ink-800">Fotografía</label>
             <p id="photo-help" class="text-fluid-sm text-ink-600">
                 Opcional. JPG, PNG o WebP de hasta 5 MB. Se convierte automáticamente a WebP sin metadatos.
+                Conviene cuadrada (1:1), de al menos 400 × 400 px y con fondo parejo: en el organigrama se
+                muestra recortada en un círculo de 48 px. Si no cargás foto, la ficha muestra las iniciales
+                del responsable.
             </p>
             <input id="photo"
                    name="photo"

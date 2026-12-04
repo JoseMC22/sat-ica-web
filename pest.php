@@ -135,6 +135,6 @@ afterEach(static function (): void {
 */
 
 dataset('article_statuses', ['draft', 'published', 'archived']);
-dataset('user_roles', ['super-admin', 'admin', 'editor', 'author', 'publicidad', 'transparencia']);
+dataset('user_roles', ['super-admin', 'admin', 'editor', 'author', 'publicidad']);
 dataset('banner_types', ['image', 'html', 'script']);
 dataset('ad_zones', ['header', 'sidebar', 'footer', 'inline', 'popup']);

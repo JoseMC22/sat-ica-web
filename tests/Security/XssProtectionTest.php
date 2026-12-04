@@ -150,8 +150,9 @@ class XssProtectionTest extends TestCase
             'status'      => 'published',
         ]);
 
-        // Should fail validation
-        $this->assertEquals(422, $response->status());
+        // Should fail validation: the page form redirects back with the error.
+        $response->assertRedirect()->assertSessionHasErrors(['content']);
+        $this->assertDatabaseMissing('articles', ['slug' => 'test-article']);
     }
 
     public function testFormRequestAllowsSafeHtmlInArticle(): void

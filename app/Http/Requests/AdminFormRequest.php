@@ -24,6 +24,11 @@ abstract class AdminFormRequest extends FormRequest
 
     /**
      * Answer invalid input with 422 + field errors instead of a redirect.
+     *
+     * The fragment endpoints (JSON/HTMX clients) rely on this body. The
+     * full-page forms extend App\Http\Requests\AdminPageRequest instead, so a
+     * person typing in admin/banners gets the form back with its errors and
+     * never a raw JSON document.
      */
     protected function failedValidation(Validator $validator): void
     {

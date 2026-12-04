@@ -37,6 +37,34 @@ final class BannerRotationService
     }
 
     /**
+     * Banners of a zone in display order, for the hero carousel.
+     *
+     * Unlike selectForZone(), the order is deterministic on purpose: a
+     * carousel must not reshuffle between requests, and the weight is read as
+     * "position": highest weight first, oldest first on ties.
+     *
+     * @return Collection<int, Banner>
+     */
+    public function carouselForZone(BannerZone|string $zone, int $limit = 5): Collection
+    {
+        $zoneModel = $zone instanceof BannerZone
+            ? $zone
+            : BannerZone::query()->where('key', $zone)->first();
+
+        if (! $zoneModel instanceof BannerZone) {
+            return new Collection;
+        }
+
+        return Banner::query()
+            ->active()
+            ->where('banner_zone_id', $zoneModel->getKey())
+            ->orderByDesc('weight')
+            ->orderBy('id')
+            ->limit(\max(1, $limit))
+            ->get();
+    }
+
+    /**
      * Banners to render for a zone, best weighted candidates first.
      *
      * @return Collection<int, Banner>

@@ -2,9 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\About\AboutPageController;
-use App\Http\Controllers\About\LegalDocumentController;
-use App\Http\Controllers\About\TransparencyItemController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\MediaController;
@@ -17,6 +14,7 @@ use App\Models\AboutPage;
 use App\Models\Article;
 use App\Models\LegalDocument;
 use App\Models\TransparencyItem;
+use App\Services\BannerRotationService;
 use App\Services\OrgChartService;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -36,6 +34,9 @@ Route::get('/', static fn () => view('welcome', [
         ->limit(3)
         ->with('category')
         ->get(),
+    // Hero carousel: the frontis photograph is slide 1 in the view and these
+    // banners follow it, in display order (highest weight first).
+    'heroBanners' => app(BannerRotationService::class)->carouselForZone('home-hero', 4),
 ]))->name('home');
 
 /*
@@ -262,44 +263,6 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
         Route::get('/org-units/{orgUnit}/edit', [OrgUnitController::class, 'edit'])->name('org-units.edit');
         Route::put('/org-units/{orgUnit}', [OrgUnitController::class, 'update'])->name('org-units.update');
         Route::delete('/org-units/{orgUnit}', [OrgUnitController::class, 'destroy'])->name('org-units.destroy');
-    });
-
-/*
-|--------------------------------------------------------------------------
-| Admin panel - "Quiénes Somos" (S10)
-|--------------------------------------------------------------------------
-|
-| Editorial roles only (same guard as the article module): the pages, the
-| normativa and the transparency portal share one module because they are the
-| same institutional-content workflow. Every write is validated by a
-| FormRequest, documents go through SecureFileUpload::uploadDocument() and the
-| models are audited (S2).
-|
-*/
-Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin'])])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(static function (): void {
-        Route::get('/about-pages', [AboutPageController::class, 'index'])->name('about-pages.index');
-        Route::get('/about-pages/create', [AboutPageController::class, 'create'])->name('about-pages.create');
-        Route::post('/about-pages', [AboutPageController::class, 'store'])->name('about-pages.store');
-        Route::get('/about-pages/{aboutPage}/edit', [AboutPageController::class, 'edit'])->name('about-pages.edit');
-        Route::put('/about-pages/{aboutPage}', [AboutPageController::class, 'update'])->name('about-pages.update');
-        Route::delete('/about-pages/{aboutPage}', [AboutPageController::class, 'destroy'])->name('about-pages.destroy');
-
-        Route::get('/legal-documents', [LegalDocumentController::class, 'index'])->name('legal-documents.index');
-        Route::get('/legal-documents/create', [LegalDocumentController::class, 'create'])->name('legal-documents.create');
-        Route::post('/legal-documents', [LegalDocumentController::class, 'store'])->name('legal-documents.store');
-        Route::get('/legal-documents/{legalDocument}/edit', [LegalDocumentController::class, 'edit'])->name('legal-documents.edit');
-        Route::put('/legal-documents/{legalDocument}', [LegalDocumentController::class, 'update'])->name('legal-documents.update');
-        Route::delete('/legal-documents/{legalDocument}', [LegalDocumentController::class, 'destroy'])->name('legal-documents.destroy');
-
-        Route::get('/transparency-items', [TransparencyItemController::class, 'index'])->name('transparency-items.index');
-        Route::get('/transparency-items/create', [TransparencyItemController::class, 'create'])->name('transparency-items.create');
-        Route::post('/transparency-items', [TransparencyItemController::class, 'store'])->name('transparency-items.store');
-        Route::get('/transparency-items/{transparencyItem}/edit', [TransparencyItemController::class, 'edit'])->name('transparency-items.edit');
-        Route::put('/transparency-items/{transparencyItem}', [TransparencyItemController::class, 'update'])->name('transparency-items.update');
-        Route::delete('/transparency-items/{transparencyItem}', [TransparencyItemController::class, 'destroy'])->name('transparency-items.destroy');
     });
 
 /*

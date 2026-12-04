@@ -32,9 +32,6 @@ class RolesAndPermissionsSeeder extends Seeder
             // Org chart
             'orgchart.view', 'orgchart.manage',
 
-            // Pages (about/transparency)
-            'pages.view', 'pages.edit',
-
             // Users & system
             'users.view', 'users.create', 'users.edit', 'users.delete',
             'users.impersonate', 'roles.manage', 'permissions.manage',
@@ -60,12 +57,6 @@ class RolesAndPermissionsSeeder extends Seeder
                 'banners.view', 'banners.create', 'banners.edit',
                 'banners.delete', 'banners.track',
                 'orgchart.view', 'orgchart.manage',
-
-                // Same decision: the institutional pages (pages, normativa,
-                // transparency) are reachable for prensa through the role
-                // gate, so the matrix grants the matching permissions instead
-                // of contradicting the routes.
-                'pages.view', 'pages.edit',
             ],
             'author' => [
                 'articles.view', 'articles.create', 'articles.own.edit',
@@ -74,9 +65,6 @@ class RolesAndPermissionsSeeder extends Seeder
             'publicidad' => [
                 'banners.view', 'banners.create', 'banners.edit',
                 'banners.delete', 'banners.track',
-            ],
-            'transparencia' => [
-                'pages.view', 'pages.edit', 'orgchart.view',
             ],
         ];
 

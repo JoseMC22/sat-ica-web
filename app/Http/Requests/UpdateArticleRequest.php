@@ -25,6 +25,11 @@ use Illuminate\Validation\Rule;
  * answers a full page form: an invalid submission is a redirect back to the
  * editor carrying the error bag and the submitted input (S5), not a 422 JSON
  * body.
+ *
+ * The featured photograph (S5 of the news image round) follows the same rule as
+ * the banners and the org chart: optional, bounded here and processed by
+ * App\Services\SecureFileUpload, which re-encodes it to WebP. A rejected file
+ * is reported on the `image` field so the editor comes back with the message.
  */
 class UpdateArticleRequest extends FormRequest
 {
@@ -56,6 +61,10 @@ class UpdateArticleRequest extends FormRequest
             // Action bar / danger zone intents of the editor screen (S6).
             'save_as' => ['nullable', Rule::in(['draft'])],
             'archive' => ['nullable', 'boolean'],
+            // Featured photograph (S5): a submitted file replaces the stored
+            // one; omitting it keeps the current image untouched. The real MIME
+            // and magic-byte checks live in App\Services\SecureFileUpload.
+            'image' => ['nullable', 'file', 'max:' . (int) \config('image.max_size', 5120)],
         ];
 
         $article = $this->article();
@@ -90,6 +99,8 @@ class UpdateArticleRequest extends FormRequest
             'slug.max'            => 'El slug no puede exceder 200 caracteres.',
             'excerpt.max'         => 'El resumen no puede exceder 500 caracteres.',
             'content.required'    => 'El contenido es obligatorio.',
+            'image.file'          => 'La imagen no es un archivo válido.',
+            'image.max'           => 'La imagen no puede superar los 5 MB.',
             'status.in'           => 'El estado debe ser borrador, publicado o archivado.',
             'category_id.integer' => 'La categoría no es válida.',
             'published_at.date'   => 'La fecha de publicación no es válida.',

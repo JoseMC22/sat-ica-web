@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
  * the scheme whitelist (http/https only) rejects `javascript:`, `data:` and
  * every other protocol, and SafeInput rejects the script/handler payloads.
  */
-abstract class BannerRequest extends AdminFormRequest
+abstract class BannerRequest extends AdminPageRequest
 {
     /**
      * Get the validation rules that apply to the request.
@@ -37,6 +37,7 @@ abstract class BannerRequest extends AdminFormRequest
                 'regex:#^https?://[^\s<>"]+$#i',
                 new SafeInput,
             ],
+            'cta_label'    => ['nullable', 'string', 'max:40', new SafeInput],
             'is_clickable' => ['nullable', 'boolean'],
             'weight'       => ['nullable', 'integer', 'between:1,100'],
             'starts_at'    => ['nullable', 'date'],
@@ -57,10 +58,13 @@ abstract class BannerRequest extends AdminFormRequest
             'title.min'             => 'El título debe tener al menos 3 caracteres.',
             'link_url.url'          => 'El enlace debe ser una URL válida.',
             'link_url.regex'        => 'El enlace solo puede usar http o https.',
+            'cta_label.max'         => 'El texto del enlace no puede superar los 40 caracteres.',
             'weight.between'        => 'El peso debe estar entre 1 y 100.',
             'status.in'             => 'El estado debe ser borrador, publicado, expirado o archivado.',
             'banner_zone_id.exists' => 'La zona seleccionada no existe.',
             'is_clickable.boolean'  => 'El valor de clicable no es válido.',
+            'image.uploaded'        => 'La imagen no se pudo subir. Revisá el tamaño (máximo 5 MB) e intentá de nuevo.',
+            'image.image'           => 'El archivo debe ser una imagen JPG, PNG o WebP.',
         ];
     }
 

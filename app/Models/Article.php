@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -33,6 +34,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property string        $slug
  * @property string|null   $excerpt
  * @property string        $content
+ * @property string|null   $image_path
  * @property string        $status
  * @property Carbon|null   $published_at
  * @property Carbon|null   $created_at
@@ -40,7 +42,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property Carbon|null   $deleted_at
  * @property Category|null $category
  */
-#[Fillable(['title', 'slug', 'excerpt', 'content', 'category_id', 'status', 'published_at'])]
+#[Fillable(['title', 'slug', 'excerpt', 'content', 'image_path', 'category_id', 'status', 'published_at'])]
 class Article extends Model implements AuditableContract
 {
     /** Immutable audit trail (S2) */
@@ -59,6 +61,23 @@ class Article extends Model implements AuditableContract
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Public URL of the news photograph, or null when it has none.
+     *
+     * The card and the article header ask this instead of reading the column,
+     * so a missing photo is a null URL and not an <img> pointing at an empty
+     * path: without a photograph the portal keeps its decorative figure and
+     * never shows a broken-image icon (S5).
+     */
+    public function imageUrl(): ?string
+    {
+        if (! \is_string($this->image_path) || $this->image_path === '') {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->image_path);
     }
 
     /**

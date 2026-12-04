@@ -16,8 +16,7 @@ return new class extends Migration
      *
      * `key` is a stable machine identifier (not a URL slug): the public template
      * decides where each page is rendered and the seeders create the canonical
-     * set once, so the key is unique and editor-editable only within the pattern
-     * validated by App\Http\Requests\AboutPageRequest.
+     * set once, so the key is unique and follows the lowercase section pattern.
      *
      * `content` is the only rich field: it is purified on write through
      * App\Rules\SafeInput(allowHtml: true) and rendered unescaped by the public

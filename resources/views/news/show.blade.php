@@ -12,10 +12,12 @@
          | .relcols). This route only receives published articles (aborted 404
          | otherwise) and `content` is the module's single rich field,
          | purified on write by App\Rules\SafeInput(allowHtml: true), so it
-         | renders as sanitized HTML (S3). Article has no uploaded image field
-         | yet, so .artfig is the artboard's gradient plate with a decorative,
-         | aria-hidden SVG instead of a photo.
+         | renders as sanitized HTML (S3). When the news item carries its own
+         | photograph (.artfig) it is the task's image; without one .artfig is
+         | the artboard's gradient plate with a decorative, aria-hidden SVG, so
+         | the page never shows a broken-image icon (S5).
          */
+        $imageUrl = $article->imageUrl();
     @endphp
     <article aria-labelledby="noticia-titulo">
         <div class="articlewrap">
@@ -31,11 +33,19 @@
                 <span class="tag"><i aria-hidden="true"></i>{{ $article->category?->name ?? 'Comunicado' }}</span>
             </div>
 
-            <div class="artfig" role="img" aria-label="Imagen ilustrativa del aviso">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 3v18M5 8h14" stroke="#334da0" stroke-width="2" stroke-linecap="round" />
-                </svg>
-            </div>
+            @if ($imageUrl !== null)
+                <div class="artfig">
+                    {{-- Alt is empty on purpose: the headline above names the
+                         news item, so repeating it would double-announce it. --}}
+                    <img src="{{ $imageUrl }}" alt="">
+                </div>
+            @else
+                <div class="artfig" role="img" aria-label="Imagen ilustrativa del aviso">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3v18M5 8h14" stroke="#334da0" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </div>
+            @endif
 
             @if (filled($article->excerpt))
                 <p>{{ $article->excerpt }}</p>
