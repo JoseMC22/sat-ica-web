@@ -122,3 +122,23 @@ zonas `home-band`, `news-sidebar` y `transparency-foot` se eliminaron de la base
 banners de demo. El admin agrupa por zona y ahora muestra un único grupo. El test
 `testOnlyTheHeroZoneIsSeeded` fija la decisión; `AdminBannersZonesTest` y `AdvertisingModuleTest`
 siguen creando sus propias zonas con factory, así que no dependen del seeder.
+
+L14 (usuario, verbatim): «cuando estoy creando un banners el select de id "status" sus items deben ser
+en español , ahora cuando subi la iamgen tipo webp y quise crear el banner me saleio este error:
+Warning: File upload error - unable to create a temporary file in Unknown on line 0
+{"message":"Los datos enviados no son v\u00e1lidos.","errors":{"image":["The image failed to upload."]}}»
+
+L15 (diagnóstico del fallo de subida): reproducido con una sonda en `public/`: el proceso del servidor
+tenía `sys_get_temp_dir()` = `C:\Windows` (no escribible) y `upload_tmp_dir` vacío, así que PHP
+devolvía `UPLOAD_ERR_NO_TMP_DIR`. El servidor de desarrollo se había arrancado desde una shell con
+`TMP`/`TEMP` POSIX. Se relanzó con `-d upload_tmp_dir` fijo y la sonda pasó de `upload error: 6` a
+`upload error: 0`. No era el archivo, ni el formulario, ni la validación.
+
+L16 (arreglado en el código): el select de estado del formulario de banners mostraba los valores
+crudos; ahora usa `BannerController::STATUS_LABELS` (Borrador/Publicado/Vencido/Archivado) y el valor
+almacenado sigue en inglés. Se agregaron los mensajes en español de `image.uploaded` e `image.image`.
+Y el 422 JSON que vio el usuario era un defecto previo de `AdminFormRequest`: los formularios de
+página completa (banners, unidades orgánicas, alta de artículos) ahora extienden `AdminPageRequest`,
+que redirige de vuelta con la bolsa de errores salvo que el cliente pida JSON; los endpoints de
+fragmento (`move`/`reorder` del organigrama, media) conservan el 422. Dos tests que fijaban el cuerpo
+JSON para esos formularios se actualizaron: la propiedad (se rechaza y no se guarda nada) se mantiene.

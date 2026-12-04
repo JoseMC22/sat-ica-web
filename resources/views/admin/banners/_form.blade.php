@@ -116,7 +116,7 @@
                     name="status"
                     class="w-full rounded-lg border border-ink-300 bg-white px-3 py-3 text-fluid-base text-ink-900 shadow-sm">
                 @foreach ($statuses as $status)
-                    <option value="{{ $status }}" @selected(old('status', $banner?->status ?? 'draft') === $status)>{{ $status }}</option>
+                    <option value="{{ $status }}" @selected(old('status', $banner?->status ?? 'draft') === $status)>{{ \App\Http\Controllers\Admin\BannerController::STATUS_LABELS[$status] ?? $status }}</option>
                 @endforeach
             </select>
         </div>

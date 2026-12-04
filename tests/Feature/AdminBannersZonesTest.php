@@ -24,6 +24,35 @@ use Tests\TestCase;
  */
 class AdminBannersZonesTest extends TestCase
 {
+    public function testTheStatusSelectIsLabelledInSpanish(): void
+    {
+        $editor = User::factory()->create();
+        $editor->assignRole('editor');
+
+        $this->actingAs($editor)
+            ->get('/admin/banners/create')
+            ->assertOk()
+            ->assertSee('Borrador')
+            ->assertSee('Publicado')
+            ->assertSee('Vencido')
+            ->assertSee('Archivado')
+            // The stored values stay English for the database and the scope.
+            ->assertSee('value="draft"', false);
+    }
+
+    public function testAnInvalidFullPageSubmissionReturnsToTheFormWithErrors(): void
+    {
+        $editor = User::factory()->create();
+        $editor->assignRole('editor');
+
+        // No Accept: application/json — this is the browser form, so it must
+        // come back with its error bag instead of a raw JSON body.
+        $this->actingAs($editor)
+            ->post('/admin/banners', ['title' => 'x'])
+            ->assertRedirect()
+            ->assertSessionHasErrors(['title', 'status']);
+    }
+
     public function testListingGroupsBannersByZoneWithSizeCountAndRotation(): void
     {
         $zone = BannerZone::factory()->create([

@@ -192,8 +192,9 @@ class AdvertisingModuleTest extends TestCase
             'status'         => 'published',
         ]);
 
-        $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['link_url']);
+        // A full-page form comes back with its error bag, not with JSON.
+        $response->assertRedirect()
+            ->assertSessionHasErrors(['link_url']);
 
         $this->assertDatabaseMissing('banners', ['title' => 'Banner sospechoso']);
     }

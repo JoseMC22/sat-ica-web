@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 /**
  * Validation for creating an article (S7) with strict input sanitization (S3).
  */
-class StoreArticleRequest extends AdminFormRequest
+class StoreArticleRequest extends AdminPageRequest
 {
     /**
      * Get the validation rules that apply to the request.

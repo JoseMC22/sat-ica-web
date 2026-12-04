@@ -38,6 +38,18 @@ class BannerController extends Controller
     public const STATUSES = ['draft', 'published', 'expired', 'archived'];
 
     /**
+     * Spanish label of each stored status, shared by the form select.
+     *
+     * @var array<string, string>
+     */
+    public const STATUS_LABELS = [
+        'draft'     => 'Borrador',
+        'published' => 'Publicado',
+        'expired'   => 'Vencido',
+        'archived'  => 'Archivado',
+    ];
+
+    /**
      * State label and pill class per effective banner state.
      *
      * @var array<string, string>

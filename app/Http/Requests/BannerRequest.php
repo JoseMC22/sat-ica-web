@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
  * the scheme whitelist (http/https only) rejects `javascript:`, `data:` and
  * every other protocol, and SafeInput rejects the script/handler payloads.
  */
-abstract class BannerRequest extends AdminFormRequest
+abstract class BannerRequest extends AdminPageRequest
 {
     /**
      * Get the validation rules that apply to the request.
@@ -63,6 +63,8 @@ abstract class BannerRequest extends AdminFormRequest
             'status.in'             => 'El estado debe ser borrador, publicado, expirado o archivado.',
             'banner_zone_id.exists' => 'La zona seleccionada no existe.',
             'is_clickable.boolean'  => 'El valor de clicable no es válido.',
+            'image.uploaded'        => 'La imagen no se pudo subir. Revisá el tamaño (máximo 5 MB) e intentá de nuevo.',
+            'image.image'           => 'El archivo debe ser una imagen JPG, PNG o WebP.',
         ];
     }
 

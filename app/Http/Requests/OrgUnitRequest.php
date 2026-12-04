@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
  * handlers and `javascript:` URLs are rejected before they reach the database.
  * The DB keeps the raw accepted text; escaping happens at render time.
  */
-abstract class OrgUnitRequest extends AdminFormRequest
+abstract class OrgUnitRequest extends AdminPageRequest
 {
     public function authorize(): bool
     {
