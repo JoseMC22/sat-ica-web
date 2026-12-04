@@ -8,13 +8,16 @@ use App\Models\AboutPage;
 use App\Models\LegalDocument;
 use App\Models\OrgUnit;
 use App\Models\TransparencyItem;
-use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * "Quiénes Somos" module (S10): institutional pages, transparency portal and
- * normativa, with the strict input/markup rules of S3.
+ * Public institutional pages: "Quiénes Somos", the transparency portal and the
+ * normativa listing, with the strict markup rules of S3.
+ *
+ * These pages are served by closures in routes/web.php that read the models
+ * directly; they are not part of the admin module retired in
+ * odd/tasks/admin-remove-pages.md.
  *
  * @internal
  *
@@ -179,128 +182,5 @@ class AboutPagesTest extends TestCase
         $unknown->assertOk();
         $unknown->assertSee('Ley de transparencia y acceso a la información pública');
         $unknown->assertSee('Resolución de superintendencia 001-2026');
-    }
-
-    public function testEditorCanCreateUpdateAndSoftDeleteAboutPageWithRichContent(): void
-    {
-        $editor = User::factory()->create();
-        $editor->assignRole('editor');
-
-        $response = $this->actingAs($editor)->post('/admin/about-pages', [
-            'key'       => 'mision',
-            'title'     => 'Misión institucional',
-            'content'   => '<p>Recaudar tributos con <strong>transparencia</strong>.</p>',
-            'excerpt'   => 'Nuestra razón de ser.',
-            'published' => '1',
-        ]);
-
-        $response->assertRedirect('/admin/about-pages');
-
-        $page = AboutPage::query()->where('key', 'mision')->first();
-
-        $this->assertInstanceOf(AboutPage::class, $page);
-        $this->assertTrue($page->published);
-        $this->assertSame('Nuestra razón de ser.', $page->excerpt);
-        // Allowed markup survives the sanitizer.
-        $this->assertIsString($page->content);
-        $this->assertStringContainsString('<strong>transparencia</strong>', $page->content);
-
-        // Every write lands in the immutable audit trail (S2).
-        $this->assertDatabaseHas('audits', [
-            'auditable_type' => AboutPage::class,
-            'auditable_id'   => $page->id,
-            'event'          => 'created',
-        ]);
-
-        // The stored body is what the public page renders.
-        $this->get('/quienes-somos')
-            ->assertOk()
-            ->assertSee('<strong>transparencia</strong>', false);
-
-        // Updating the same key is allowed (the unique rule ignores the record).
-        $this->actingAs($editor)
-            ->put('/admin/about-pages/' . $page->id, [
-                'key'       => 'mision',
-                'title'     => 'Misión actualizada',
-                'content'   => '<p>Nuevo contenido institucional.</p>',
-                'published' => '0',
-            ])
-            ->assertRedirect('/admin/about-pages');
-
-        $page->refresh();
-
-        $this->assertSame('Misión actualizada', $page->title);
-        $this->assertFalse($page->published);
-        $this->assertIsString($page->content);
-        $this->assertStringContainsString('Nuevo contenido institucional.', $page->content);
-        $this->assertDatabaseHas('audits', [
-            'auditable_type' => AboutPage::class,
-            'auditable_id'   => $page->id,
-            'event'          => 'updated',
-        ]);
-
-        // Destroy is a soft delete: the row and its audit trail survive.
-        $this->actingAs($editor)
-            ->delete('/admin/about-pages/' . $page->id)
-            ->assertRedirect('/admin/about-pages');
-
-        $this->assertSoftDeleted('about_pages', ['id' => $page->id]);
-        $this->assertDatabaseHas('audits', [
-            'auditable_type' => AboutPage::class,
-            'auditable_id'   => $page->id,
-            'event'          => 'deleted',
-        ]);
-    }
-
-    public function testAboutAdminScreensRequireEditorRoleAndRejectInvalidKeys(): void
-    {
-        $editor = User::factory()->create();
-        $editor->assignRole('editor');
-
-        $author = User::factory()->create();
-        $author->assignRole('author');
-
-        $page = AboutPage::factory()->forSection('vision')->create();
-
-        $this->actingAs($editor)
-            ->get('/admin/about-pages')
-            ->assertOk()
-            ->assertSee('Quiénes Somos')
-            ->assertSee('vision');
-
-        $this->actingAs($editor)
-            ->get('/admin/about-pages/create')
-            ->assertOk()
-            ->assertSee('Nueva página institucional');
-
-        $this->actingAs($editor)
-            ->get('/admin/about-pages/' . $page->id . '/edit')
-            ->assertOk()
-            ->assertSee('Visión');
-
-        // Role gate: an author does not hold the editorial panel roles.
-        $this->actingAs($author)->get('/admin/about-pages')->assertForbidden();
-
-        // Invalid key shape: 422 JSON contract, nothing stored.
-        $this->actingAs($editor)
-            ->postJson('/admin/about-pages', [
-                'key'   => 'Misión Institucional',
-                'title' => 'Página inválida',
-            ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors(['key']);
-
-        $this->assertDatabaseMissing('about_pages', ['title' => 'Página inválida']);
-
-        // Duplicate key is rejected as well.
-        $this->actingAs($editor)
-            ->postJson('/admin/about-pages', [
-                'key'   => 'vision',
-                'title' => 'Visión duplicada',
-            ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors(['key']);
-
-        $this->assertDatabaseMissing('about_pages', ['title' => 'Visión duplicada']);
     }
 }

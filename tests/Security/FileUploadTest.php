@@ -198,6 +198,46 @@ class FileUploadTest extends TestCase
         $this->assertEquals(422, $response->status());
     }
 
+    public function testRejectsDocumentsOutsideTheDocumentWhitelist(): void
+    {
+        $service = new SecureFileUpload;
+
+        $cases = [
+            'script.php' => ['<?php echo "x";', 'Extensión no permitida'],
+            // Allowed extension, non-PDF bytes: the magic-byte check stops it.
+            'norma.pdf' => ['esto no es un PDF', 'Archivo corrupto o malicioso.'],
+        ];
+
+        foreach ($cases as $name => [$content, $message]) {
+            try {
+                $service->uploadDocument(UploadedFile::fake()->createWithContent($name, $content));
+                $this->fail("Should have rejected {$name}");
+            } catch (\InvalidArgumentException $e) {
+                $this->assertStringContainsString($message, $e->getMessage());
+            }
+        }
+
+        // A rejected document never reaches the disk.
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function testAcceptsRealPdfDocumentAndKeepsItsOriginalBytes(): void
+    {
+        $pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<<>>\n%%EOF\n";
+
+        $path = (new SecureFileUpload)->uploadDocument(
+            UploadedFile::fake()->createWithContent('ley.pdf', $pdf),
+            directory: 'legal-documents',
+        );
+
+        $this->assertStringStartsWith('legal-documents/', $path);
+        $this->assertStringEndsWith('.pdf', $path);
+        Storage::disk('public')->assertExists($path);
+
+        // Institutional documents are served byte for byte: no WebP re-encode.
+        $this->assertSame($pdf, Storage::disk('public')->get($path));
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

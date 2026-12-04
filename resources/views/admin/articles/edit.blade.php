@@ -26,7 +26,6 @@
             ['label' => 'Noticias',    'route' => 'admin.articles.index'],
             ['label' => 'Banners',     'route' => 'admin.banners.index'],
             ['label' => 'Organigrama', 'route' => 'admin.org-units.index'],
-            ['label' => 'Páginas',     'route' => 'admin.about-pages.index'],
         ];
 
         $current = 'admin.articles.index';
