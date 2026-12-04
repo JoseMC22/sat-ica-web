@@ -375,6 +375,34 @@
        them, so they appear only once it marks the carousel as ready. */
     .hero:not(.is-ready) .hero-foot { display: none; }
 
+    /* Over a banner the institutional copy steps aside: the creative is the
+       message. It keeps its box (no layout jump) but leaves the accessibility
+       tree and the tab order while hidden. */
+    .hero .hero-grid {
+        transition: opacity 350ms ease, visibility 0s linear 0s;
+    }
+
+    .hero.is-banner-slide .hero-grid {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 350ms ease, visibility 0s linear 350ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero .hero-grid { transition: none; }
+    }
+
+    /* A campaign creative is artwork, not a background: it is shown whole
+       (contain) over the institutional navy, and the brand gradient stops
+       darkening it. The frontis keeps its cover crop and its gradient. */
+    .hero.is-banner-slide { background: #0b1a3a; }
+
+    .hero.is-banner-slide::before {
+        background-image: linear-gradient(180deg, rgb(11 26 58 / 0.18), rgb(11 26 58 / 0.34));
+    }
+
+    .hero.is-banner-slide .hero-shot.is-active { object-fit: contain; }
+
     .hero-foot {
         display: flex;
         align-items: center;

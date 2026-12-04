@@ -242,6 +242,11 @@ function initHeroCarousel() {
         const show = (index) => {
             current = index;
             slides.forEach((slide, position) => slide.classList.toggle('is-active', position === index));
+
+            // The institutional copy (headline, CTAs, quick links) belongs to
+            // the frontis; over a campaign creative it covers the artwork, so
+            // it steps aside while a banner is on screen.
+            root.classList.toggle('is-banner-slide', index > 0);
             links.forEach((link) => link.classList.toggle('is-active', Number(link.dataset.heroMore) === index));
             dots.forEach((dot, position) => dot.setAttribute('aria-current', position === index ? 'true' : 'false'));
         };

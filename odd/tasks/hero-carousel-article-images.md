@@ -142,3 +142,17 @@ página completa (banners, unidades orgánicas, alta de artículos) ahora extien
 que redirige de vuelta con la bolsa de errores salvo que el cliente pida JSON; los endpoints de
 fragmento (`move`/`reorder` del organigrama, media) conservan el 422. Dos tests que fijaban el cuerpo
 JSON para esos formularios se actualizaron: la propiedad (se rechaza y no se guarda nada) se mantiene.
+
+L17 (usuario, verbatim): «las imagenes de los card de http://localhost:8000/admin/banners tmb quiero
+que se vea las iamgenes como preview, otra cosa en eso 2 banners cuando se ven en el home no deberia
+verse las letras de banner principal, no se aprecian estos banners.»
+
+L18 (resuelto): dos cambios.
+- El listado del panel pintaba un bloque degradado con el título y nunca la creatividad. El controller
+  expone `imageUrl` (null si el archivo no existe) y la tarjeta lo usa como miniatura con
+  `object-fit: cover`; el placeholder de marca queda sólo para el banner cuyo archivo se perdió.
+- Sobre un banner, el texto institucional del hero (título, bajada, botones y panel de accesos) tapaba
+  la creatividad. Ahora el carrusel marca `.is-banner-slide` en el hero cuando el slide es un banner:
+  el bloque de texto se oculta (sin colapsar el alto, así no salta el layout) y la creatividad se
+  muestra **completa** (`object-fit: contain` sobre azul institucional) con el velo de marca reducido,
+  en vez de recortarse con `cover` bajo un degradado al 88 %. El frontis conserva su recorte y su velo.
