@@ -308,6 +308,8 @@ function initHeroCarousel() {
 
         document.addEventListener('visibilitychange', sync);
 
+        root.classList.add('is-ready');
+
         show(0);
         sync();
     });

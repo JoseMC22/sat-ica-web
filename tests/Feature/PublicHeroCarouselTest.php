@@ -50,7 +50,7 @@ class PublicHeroCarouselTest extends TestCase
 
     public function testBannerCtaLabelIsUsedAndExternalLinksOpenInANewTab(): void
     {
-        $this->banner('Campaña externa', [
+        $banner = $this->banner('Campaña externa', [
             'cta_label'    => 'Consultar cronograma',
             'link_url'     => 'https://www.sunat.gob.pe/',
             'is_clickable' => true,
@@ -59,7 +59,9 @@ class PublicHeroCarouselTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Consultar cronograma')
-            ->assertSee('https://www.sunat.gob.pe/', false)
+            // The click goes through the counting endpoint, which validates the
+            // destination again before redirecting off-site.
+            ->assertSee(\route('banners.click', $banner), false)
             ->assertSee('target="_blank"', false)
             ->assertSee('rel="noopener noreferrer"', false)
             ->assertDontSee('Ver más…');
@@ -67,14 +69,14 @@ class PublicHeroCarouselTest extends TestCase
 
     public function testInternalLinksStayInTheSameTab(): void
     {
-        $this->banner('Noticia del portal', [
-            'link_url'     => '/noticias',
+        $banner = $this->banner('Noticia del portal', [
+            'link_url'     => 'http://localhost/noticias',
             'is_clickable' => true,
         ]);
 
         $html = (string) $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('href="/noticias"', $html);
+        $this->assertStringContainsString('href="' . \route('banners.click', $banner) . '"', $html);
         $this->assertStringNotContainsString('target="_blank"', $html);
     }
 

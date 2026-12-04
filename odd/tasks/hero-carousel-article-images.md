@@ -77,3 +77,26 @@ L6 (deudas y decisiones de esta entrega):
   tres noticias de demo en la base local. No se versionan: viven en `storage/app/public/articles`.
 - El organigrama ya tenía el fallback de iniciales (`org-chart/_branch.blade.php`): lo que falta son
   las fotos subidas, no código. No se cargan caras generadas con nombres de funcionarios.
+
+L7 (verificación independiente): PASS en S1-S6 y en las dos migraciones (nullable, reversibles,
+rollback y re-migrate observados sin tocar columnas ni filas existentes). Sin hallazgos de open
+redirect, traversal ni tipos sin acotar en los caminos nuevos.
+
+L8 (avisos resueltos tras la verificación, en `fix(public)`):
+- Los enlaces del carrusel pasan por `banners/{banner}/click`, que revalida el esquema y recién
+  entonces redirige: los clics ahora existen (318 → 319 observado) en lugar de quedar en cero.
+- Los dots y el botón de pausa se ocultan hasta que el script marca el carrusel como listo, así que
+  sin JavaScript no quedan controles muertos.
+- Se corrigió el comentario del bloque `.newscard .fig` (decía que la figura decorativa conservaba
+  los 150 px y la regla los reemplaza por la caja 16:9).
+- El formulario de banners aclara que la zona «Home · hero» alimenta el carrusel de la portada y que
+  las demás zonas todavía no se muestran en el sitio público.
+- Se marcó como superada la spec S7 de `odd/tasks/admin-article-edit.md`, que afirmaba que `Article`
+  no tiene columna de imagen.
+
+L9 (deuda declarada, fuera de alcance): `AdminFormRequest::failedValidation()` responde siempre
+422 JSON, así que un formulario de página completa (el alta de artículo del panel, o el de banners)
+devuelve JSON crudo ante un error de validación en vez de volver con el error. Es previo a esta
+feature y toca una clase base compartida: se reporta, no se cambia sin decidirlo aparte. El
+seguimiento de impresiones del carrusel tampoco se cuenta (sólo clics): contar impresiones exigiría
+que el navegador avise qué slide se vio.

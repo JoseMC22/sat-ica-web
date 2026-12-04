@@ -81,7 +81,7 @@
         </div>
 
         @if ($heroBanners->isNotEmpty())
-            <div class="wrap hero-foot">
+            <div class="wrap hero-foot" data-hero-controls>
                 <div class="hero-dots" role="group" aria-label="Imágenes del carrusel">
                     <button type="button" class="hero-dot" data-hero-dot aria-current="true"
                             aria-label="Mostrar la imagen institucional"></button>
@@ -101,7 +101,7 @@
 
                     @if ($banner->hasDestination())
                         <a class="btn btn-onDark hero-more"
-                           href="{{ $banner->link_url }}"
+                           href="{{ route('banners.click', $banner) }}"
                            data-hero-more="{{ $index + 1 }}"
                            @if ($external) target="_blank" rel="noopener noreferrer" @endif>{{ $banner->linkLabel() }}</a>
                     @endif

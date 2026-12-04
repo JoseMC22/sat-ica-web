@@ -40,6 +40,8 @@ el modelo usa soft deletes) y la tarjeta "Permisos" explica qué puede hacer el 
 
 S7. El artboard incluye un bloque "Imagen destacada"; el modelo `Article` no tiene columna de imagen,
 así que ese bloque no se implementa y la tarjeta "Organización" queda solo con Categoría.
+**[Superado]** por `odd/tasks/hero-carousel-article-images.md` S5: `articles.image_path` existe y el
+editor ofrece el control de imagen desde `ecddbe9`.
 
 S8. La bandeja de noticias suma el enlace "Editar" en la columna de acciones de las filas editables,
 como muestra `design/sat-ica-admin-articles/01-bandeja-tabla.html`.

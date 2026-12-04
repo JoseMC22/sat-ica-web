@@ -371,6 +371,10 @@
         background-repeat: no-repeat;
     }
 
+    /* The dots and the pause button are useless without the script that drives
+       them, so they appear only once it marks the carousel as ready. */
+    .hero:not(.is-ready) .hero-foot { display: none; }
+
     .hero-foot {
         display: flex;
         align-items: center;
@@ -1087,7 +1091,8 @@
        change their height; without one the artboard's 150px decorative figure
        stays exactly as it is. */
     /* One box for both branches: with a photo the card crops it 16:9, and the
-       decorative figure keeps the same height, so cards in a row line up. */
+       decorative figure uses the same 16:9 box (it used to be a fixed 150px
+       band, taller than a photo card's body), so cards in a row line up. */
     .newscard .fig {
         aspect-ratio: 16 / 9;
         height: auto;
