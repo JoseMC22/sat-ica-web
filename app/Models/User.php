@@ -46,7 +46,6 @@ class User extends Authenticatable implements Auditable, FilamentUser
             'editor',
             'author',
             'publicidad',
-            'transparencia',
         ]);
     }
 

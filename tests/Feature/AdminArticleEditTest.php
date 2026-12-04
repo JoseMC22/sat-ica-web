@@ -512,7 +512,8 @@ class AdminArticleEditTest extends TestCase
         $this->get($editUrl)->assertRedirect();
         $this->put($putUrl, $this->payload($article))->assertRedirect();
 
-        foreach (['publicidad', 'author', 'transparencia'] as $roleName) {
+        // Every remaining non-editor role is kept out of the article module.
+        foreach (['publicidad', 'author'] as $roleName) {
             $outsider = User::factory()->create();
             $outsider->assignRole($roleName);
 

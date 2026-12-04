@@ -71,7 +71,7 @@ Además, las respuestas llevan los headers de seguridad:
 
 - URL: `http://127.0.0.1:8000/admin`
 - Login con usuario + contraseña + **2FA obligatorio** para roles `super-admin`/`admin`.
-- Los 5 roles de panel (`super-admin, admin, editor, author, publicidad, transparencia`) se crean con `php artisan migrate --seed` (RolesAndPermissionsSeeder).
+- Los 4 roles de panel (`super-admin, admin, editor, author, publicidad`) se crean con `php artisan migrate --seed` (RolesAndPermissionsSeeder). El rol `transparencia` ya no existe: se retiró junto con el módulo institucional del panel.
 - Para el primer login de admin: crear un usuario y asignar rol + secret TOTP;
   ver `tests/Security/AuthTwoFactorTest.php` para el flujo esperado.
 
@@ -81,7 +81,7 @@ Además, las respuestas llevan los headers de seguridad:
 - Modo desarrollo con recarga en vivo: `npm run dev` (Vite dev server) en una terminal y `php artisan serve` en otra.
 - Los banners/zonas no existen por defecto: créalos desde el panel (módulo Publicidad) para ver la rotación en la home.
 - Expiración de banners: `php artisan banners:expire` (también corre diario vía scheduler).
-- Contenido de Quiénes Somos: el seeder crea 5 páginas **sin publicar**; la institución las revisa y publica desde el admin.
+- Contenido de Quiénes Somos: el seeder crea 5 páginas **sin publicar**. El módulo del panel que las editaba (páginas institucionales, normativa y transparencia) se retiró: ese contenido hoy solo se carga por datos (seeder o base de datos), no desde el panel.
 ## 🎯 Objetivo
 
 Portal web institucional robusto y seguro para el SAT Ica, con módulos de gestión de contenido (artículos, noticias, publicidad), organigrama interactivo, y sección de transparencia/quiénes somos. **La seguridad es la prioridad absoluta** tras el incidente anterior.
