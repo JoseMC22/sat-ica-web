@@ -84,5 +84,12 @@
                 </div>
             @endif
         </div>
+
+        {{-- Advertising slot at the foot of the portal (S8). --}}
+        @if ($footBanner instanceof \App\Models\Banner)
+            <div class="mt-8">
+                @include('partials.zone-banner', ['banner' => $footBanner])
+            </div>
+        @endif
     </div>
 @endsection

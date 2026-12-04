@@ -14,6 +14,7 @@ use App\Models\AboutPage;
 use App\Models\Article;
 use App\Models\LegalDocument;
 use App\Models\TransparencyItem;
+use App\Services\BannerRotationService;
 use App\Services\OrgChartService;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -33,6 +34,10 @@ Route::get('/', static fn () => view('welcome', [
         ->limit(3)
         ->with('category')
         ->get(),
+    // Advertising slots of the home: one weighted draw per zone, resolved on
+    // the server (no JavaScript picks the banner).
+    'heroBanner' => app(BannerRotationService::class)->selectForZone('home-hero')->first(),
+    'bandBanner' => app(BannerRotationService::class)->selectForZone('home-band')->first(),
 ]))->name('home');
 
 /*
@@ -56,7 +61,10 @@ Route::get('/noticias', static function () {
         ->with('category')
         ->paginate(6);
 
-    return view('news.index', ['articles' => $articles]);
+    return view('news.index', [
+        'articles'      => $articles,
+        'sidebarBanner' => app(BannerRotationService::class)->selectForZone('news-sidebar')->first(),
+    ]);
 })->name('noticias.index');
 
 Route::get('/noticias/{article:slug}', static function (Article $article) {
@@ -140,6 +148,7 @@ Route::get('/transparencia', static function () {
 
     return view('about.transparencia', [
         'disclosure' => $disclosure,
+        'footBanner' => app(BannerRotationService::class)->selectForZone('transparency-foot')->first(),
         'items'      => TransparencyItem::query()
             ->published()
             ->orderByDesc('published_at')

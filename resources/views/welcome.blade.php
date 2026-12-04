@@ -60,6 +60,14 @@
         </div>
     </section>
 
+    {{-- Advertising slot of the zone above the news band (S8): server-rendered,
+         nothing to show when the zone has no active banner. --}}
+    @if ($heroBanner instanceof \App\Models\Banner)
+        <section class="wrap mb-10" aria-label="Publicidad institucional">
+            @include('partials.zone-banner', ['banner' => $heroBanner])
+        </section>
+    @endif
+
     {{-- Noticias band: .sec-head + .news-grid of home-flavoured news cards. --}}
     <section id="noticias" class="wrap mb-12 scroll-mt-24 bg-ink-50 pt-16 pb-[104px]" aria-labelledby="noticias-titulo">
         <div class="sec-head">
@@ -112,6 +120,13 @@
     </section>
 
     {{-- Contacto band: same rhythm as the news band. --}}
+    {{-- Advertising slot of the middle band: full-width, above the contact block. --}}
+    @if ($bandBanner instanceof \App\Models\Banner)
+        <section class="wrap mb-10" aria-label="Publicidad institucional">
+            @include('partials.zone-banner', ['banner' => $bandBanner])
+        </section>
+    @endif
+
     <section id="contacto" class="wrap mb-12 scroll-mt-24 bg-ink-50 pt-16 pb-[104px]" aria-labelledby="contacto-titulo">
         <div class="sec-head">
             <span class="eyebrow">Atención al ciudadano</span>

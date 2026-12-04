@@ -963,6 +963,35 @@
         padding-bottom: 72px;
     }
 
+    /* The advertising aside of the news index (S8) rides along on wide
+       screens only; on narrow ones it stacks below the cards and the zone
+       image keeps its own aspect ratio. */
+    .news-layout {
+        display: grid;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .news-aside {
+        max-width: 320px;
+    }
+
+    @media (min-width: 1100px) {
+        .news-layout {
+            grid-template-columns: minmax(0, 1fr) 320px;
+        }
+
+        /* Two cards per row next to the aside: three would be cramped. */
+        .news-layout .newsgrid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .news-aside {
+            position: sticky;
+            top: 24px;
+        }
+    }
+
     .newscard {
         background: #fff;
         border: 1px solid var(--color-ink-200);

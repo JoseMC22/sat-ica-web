@@ -20,23 +20,36 @@
     </div>
 
     <div class="wrap">
-        @if ($articles->isEmpty())
-            <div class="pb-[72px]">
-                <x-card>
-                    <p class="text-fluid-lead font-semibold text-ink-900">Todavía no hay noticias publicadas.</p>
-                    <p>Las noticias aparecerán aquí en cuanto el equipo institucional las publique.</p>
-                    <x-status-badge variant="info">Sin noticias por ahora</x-status-badge>
-                </x-card>
-            </div>
-        @else
-            <div class="newsgrid"
-                 aria-label="Listado de noticias, página {{ $articles->currentPage() }} de {{ $articles->lastPage() }}">
-                @foreach ($articles as $article)
-                    @include('partials.news-card', ['article' => $article, 'headingLevel' => 2])
-                @endforeach
+        <div class="news-layout">
+            <div>
+                @if ($articles->isEmpty())
+                    <div class="pb-[72px]">
+                        <x-card>
+                            <p class="text-fluid-lead font-semibold text-ink-900">Todavía no hay noticias publicadas.</p>
+                            <p>Las noticias aparecerán aquí en cuanto el equipo institucional las publique.</p>
+                            <x-status-badge variant="info">Sin noticias por ahora</x-status-badge>
+                        </x-card>
+                    </div>
+                @else
+                    <div class="newsgrid"
+                         aria-label="Listado de noticias, página {{ $articles->currentPage() }} de {{ $articles->lastPage() }}">
+                        @foreach ($articles as $article)
+                            @include('partials.news-card', ['article' => $article, 'headingLevel' => 2])
+                        @endforeach
+                    </div>
+
+                    <x-public-pagination :articles="$articles" />
+                @endif
             </div>
 
-            <x-public-pagination :articles="$articles" />
-        @endif
+            {{-- Advertising slot of the zone that rides along with the listing
+                 (S8). The aside only exists when the zone has an active banner,
+                 and it also shows while the listing is empty. --}}
+            @if ($sidebarBanner instanceof \App\Models\Banner)
+                <aside class="news-aside" aria-label="Publicidad institucional">
+                    @include('partials.zone-banner', ['banner' => $sidebarBanner])
+                </aside>
+            @endif
+        </div>
     </div>
 @endsection
