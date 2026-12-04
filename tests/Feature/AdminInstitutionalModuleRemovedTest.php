@@ -53,14 +53,22 @@ class AdminInstitutionalModuleRemovedTest extends TestCase
 
     public function testInstitutionalAdminRoutesAndScreensAreGone(): void
     {
-        $admin = $this->admin();
-
         foreach (['admin.about-pages.index', 'admin.legal-documents.index', 'admin.transparency-items.index'] as $name) {
             $this->assertFalse(Route::has($name), "route {$name} must no longer exist");
         }
 
+        // A removed route is not even a redirect for a guest: it simply is not
+        // there, whatever the visitor holds.
         foreach (['/admin/about-pages', '/admin/legal-documents', '/admin/transparency-items'] as $uri) {
-            $this->actingAs($admin)->get($uri)->assertNotFound();
+            $this->get($uri)->assertNotFound();
+        }
+
+        $actors = ['admin' => $this->admin(), 'editor' => $this->editor()];
+
+        foreach (['/admin/about-pages', '/admin/legal-documents', '/admin/transparency-items'] as $uri) {
+            foreach ($actors as $user) {
+                $this->actingAs($user)->get($uri)->assertNotFound();
+            }
         }
     }
 

@@ -71,7 +71,7 @@ Además, las respuestas llevan los headers de seguridad:
 
 - URL: `http://127.0.0.1:8000/admin`
 - Login con usuario + contraseña + **2FA obligatorio** para roles `super-admin`/`admin`.
-- Los 4 roles de panel (`super-admin, admin, editor, author, publicidad`) se crean con `php artisan migrate --seed` (RolesAndPermissionsSeeder). El rol `transparencia` ya no existe: se retiró junto con el módulo institucional del panel.
+- Los 5 roles de panel (`super-admin, admin, editor, author, publicidad`) se crean con `php artisan migrate --seed` (RolesAndPermissionsSeeder). El rol `transparencia` ya no existe: se retiró junto con el módulo institucional del panel.
 - Para el primer login de admin: crear un usuario y asignar rol + secret TOTP;
   ver `tests/Security/AuthTwoFactorTest.php` para el flujo esperado.
 
