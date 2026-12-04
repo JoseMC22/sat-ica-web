@@ -21,9 +21,9 @@
         <div class="flex flex-col gap-3">
             <label for="banner_zone_id" class="text-fluid-sm font-semibold text-ink-800">Zona de visualización</label>
             <p id="banner_zone_id-help" class="text-fluid-sm text-ink-600">
-                Determina en qué parte del sitio se muestra el banner. Los avisos de la zona
-                «Home · hero» alimentan el carrusel de la portada (la creatividad se recorta a esa
-                proporción); las demás zonas todavía no se muestran en el sitio público.
+                El carrusel de la portada muestra los avisos de esta zona y recorta la creatividad a
+                su proporción (1280 × 320). Es el único espacio publicitario que el sitio renderiza
+                hoy: un banner sin zona no aparece en ninguna parte.
             </p>
             <select id="banner_zone_id"
                     name="banner_zone_id"

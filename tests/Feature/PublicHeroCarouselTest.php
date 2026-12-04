@@ -26,6 +26,21 @@ use Tests\TestCase;
  */
 class PublicHeroCarouselTest extends TestCase
 {
+    /**
+     * The hero carousel is the only public advertising surface, so the seeder
+     * declares a single zone: a banner in any other space would never be shown.
+     */
+    public function testOnlyTheHeroZoneIsSeeded(): void
+    {
+        $this->seed(BannerZonesSeeder::class);
+
+        $this->assertSame(
+            ['home-hero'],
+            BannerZone::query()->orderBy('key')->pluck('key')->all(),
+            'the seeder must declare the hero zone only',
+        );
+    }
+
     public function testHeroKeepsTheFrontisFirstAndListsTheActiveBannersInOrder(): void
     {
         $this->banner('Aviso secundario', ['weight' => 2, 'image_path' => 'demo/banners/secundario.webp']);

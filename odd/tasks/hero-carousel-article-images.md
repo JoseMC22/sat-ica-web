@@ -112,3 +112,13 @@ el artículo la tiene (`loading="lazy"`, marco interior de 28 px que ya definía
 se unificó a 16:9 en ambas ramas para que las tres tarjetas de la banda alineen. Con foto: primera y
 tercera; la del medio conserva la figura decorativa. Test nuevo en `ArticleImageTest`
 (`testTheHomeTeaserShowsThePhotographToo`, cuenta una sola figura decorativa).
+
+L12 (usuario, verbatim): «en el admin/banners hay 2 banners que no deberian estar ya creo Noticias ·
+sidebar y Transparencia · pie ya que los unicos banners deben ser las que se ven en hero».
+
+L13 (resuelto): el carrusel del hero es la única superficie publicitaria que el sitio renderiza, así
+que `BannerZonesSeeder` declara una sola zona (`home-hero`, 1280 × 320) y el resto quedó fuera: las
+zonas `home-band`, `news-sidebar` y `transparency-foot` se eliminaron de la base local junto con sus
+banners de demo. El admin agrupa por zona y ahora muestra un único grupo. El test
+`testOnlyTheHeroZoneIsSeeded` fija la decisión; `AdminBannersZonesTest` y `AdvertisingModuleTest`
+siguen creando sus propias zonas con factory, así que no dependen del seeder.
