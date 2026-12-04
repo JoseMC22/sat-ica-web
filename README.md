@@ -49,8 +49,23 @@ php artisan serve
 
 ```bash
 npm run build        # solo si cambiaste resources/js o resources/css
-php artisan serve    # http://127.0.0.1:8000
+php artisan serve    # http://localhost:8000
 ```
+
+> Usá **`http://localhost:8000`**, no `127.0.0.1:8000`: el CSP declara `img-src 'self'` y las
+> imágenes se publican con `APP_URL`, así que con otro host el navegador las bloquea (banners y fotos
+> de noticias se ven rotos aunque el archivo exista).
+>
+> Si al subir una imagen aparece `file upload error - unable to create a temporary file`, el proceso
+> del servidor quedó sin directorio temporal escribible (pasa al lanzarlo desde shells que exportan
+> rutas POSIX en `TMP`/`TEMP`). Arrancalo desde PowerShell o con el directorio fijo, **desde
+> `public/`**:
+>
+> ```bash
+> cd public
+> php -d upload_tmp_dir="C:/Users/<usuario>/AppData/Local/Temp" -S 127.0.0.1:8000 \
+>     ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+> ```
 
 ### Verificación rápida (lo que se comprobó el día de hoy)
 
