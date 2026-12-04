@@ -138,15 +138,24 @@
                         Home card inlined on purpose: the artboard's card (:figure.fig,
                         :div.body, :time, :h3>a, :p, :a.more, :span.tag) differs from the
                         shared news-index card partial, which the index page owns.
-                        No article image field exists yet, so the figure is the
-                        artboard's decorative SVG placeholder.
+                        With a featured image the figure shows that photograph inside the
+                        same inset frame; without one it keeps the decorative SVG.
                     --}}
                     <article class="news-card">
-                        <figure class="fig" role="img" aria-label="Imagen ilustrativa del aviso">
-                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M4 5h16M4 12h10M4 19h7" stroke="#334da0" stroke-width="2" stroke-linecap="round" />
-                            </svg>
-                        </figure>
+                        @if ($noticia->imageUrl() !== null)
+                            <figure class="fig fig-photo">
+                                <img src="{{ $noticia->imageUrl() }}"
+                                     alt=""
+                                     loading="lazy"
+                                     decoding="async">
+                            </figure>
+                        @else
+                            <figure class="fig" role="img" aria-label="Imagen ilustrativa del aviso">
+                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M4 5h16M4 12h10M4 19h7" stroke="#334da0" stroke-width="2" stroke-linecap="round" />
+                                </svg>
+                            </figure>
+                        @endif
                         <div class="body">
                             @if ($noticia->published_at !== null)
                                 <time datetime="{{ $noticia->published_at->toDateString() }}">{{ $noticia->published_at->format('d/m/Y') }}</time>

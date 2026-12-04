@@ -611,7 +611,26 @@
         padding: 28px 28px 0;
     }
 
-    .news-card .fig { height: 150px; border-radius: 8px; background: linear-gradient(135deg, var(--color-brand-100), var(--color-brand-200) 55%, var(--color-accent-200)); display: grid; place-items: center;
+    /* One 16:9 framed box for both branches of the home teaser (decorative
+       figure and featured image), so the three cards of the band keep the same
+       rhythm; the artboard's fixed 150px band clipped a photo too hard. */
+    .news-card .fig {
+        aspect-ratio: 16 / 9;
+        height: auto;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--color-brand-100), var(--color-brand-200) 55%, var(--color-accent-200));
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+    }
+
+    .news-card .fig-photo { background: var(--color-ink-100); }
+
+    .news-card .fig-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
     .news-card .fig svg {

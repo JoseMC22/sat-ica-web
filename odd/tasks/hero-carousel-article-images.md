@@ -100,3 +100,15 @@ devuelve JSON crudo ante un error de validación en vez de volver con el error. 
 feature y toca una clase base compartida: se reporta, no se cambia sin decidirlo aparte. El
 seguimiento de impresiones del carrusel tampoco se cuenta (sólo clics): contar impresiones exigiría
 que el navegador avise qué slide se vio.
+
+L10 (usuario, verbatim): «la primera observacion es sobre noticias ejemplo, la noticia con tiutlo
+"Calendario tributario de diciembre 2026: vencimientos del régimen general" en la seccion noticias del
+home no se ve la imagen quiero que se muestre la imagen asi como se muestra en
+http://localhost:8000/noticias como un preview algo asi».
+
+L11 (resuelto): el teaser del home usa su propia tarjeta en `welcome.blade.php`, que no es el partial
+del índice; tenía la figura decorativa fija en 150 px y ningún `<img>`. Ahora muestra la foto cuando
+el artículo la tiene (`loading="lazy"`, marco interior de 28 px que ya definía el artboard) y la caja
+se unificó a 16:9 en ambas ramas para que las tres tarjetas de la banda alineen. Con foto: primera y
+tercera; la del medio conserva la figura decorativa. Test nuevo en `ArticleImageTest`
+(`testTheHomeTeaserShowsThePhotographToo`, cuenta una sola figura decorativa).

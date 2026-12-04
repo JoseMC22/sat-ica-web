@@ -27,6 +27,42 @@ use Tests\TestCase;
 class ArticleImageTest extends TestCase
 {
     /**
+     * The home teaser shows the same photograph, and only the teasers without
+     * one keep the decorative figure.
+     */
+    public function testTheHomeTeaserShowsThePhotographToo(): void
+    {
+        Storage::fake('public');
+
+        $editor = $this->editor();
+
+        Storage::disk('public')->put('articles/con-foto.webp', 'contenido');
+
+        Article::factory()->published()->create([
+            'user_id'      => $editor->id,
+            'title'        => 'Con fotografía',
+            'slug'         => 'con-fotografia',
+            'image_path'   => 'articles/con-foto.webp',
+            'published_at' => Carbon::now()->subDay(),
+        ]);
+
+        Article::factory()->published()->create([
+            'user_id'      => $editor->id,
+            'title'        => 'Sin fotografía',
+            'slug'         => 'sin-fotografia',
+            'published_at' => Carbon::now()->subDays(2),
+        ]);
+
+        $html = (string) $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('storage/articles/con-foto.webp', $html);
+        $this->assertStringContainsString('loading="lazy"', $html);
+
+        // Exactly one decorative figure survives: the article without a photo.
+        $this->assertSame(1, \substr_count($html, 'Imagen ilustrativa del aviso'));
+    }
+
+    /**
      * An uploaded photograph is stored as WebP and rendered by the card.
      */
     public function testUploadingAnImageStoresAWebpAndTheCardAndDetailRenderIt(): void
