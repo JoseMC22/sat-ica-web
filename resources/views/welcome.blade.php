@@ -31,8 +31,29 @@
         $siteLegalName ??= 'Servicio de Administración Tributaria de Ica';
     @endphp
 
-    {{-- Hero: the page's only <h1>; .hero carries the 160deg brand gradient. --}}
-    <section class="hero" aria-labelledby="hero">
+    {{-- Hero: the page's only <h1>; .hero carries the 160deg brand gradient over
+         the carousel. Slide 1 is always the frontis photograph: the banners of
+         the `home-hero` zone follow it, in display order, with an editable
+         "ver más" link that may point outside the site. --}}
+    <section class="hero" aria-labelledby="hero" data-hero-carousel data-hero-interval="7000">
+        <div class="hero-media">
+            <img class="hero-shot is-active"
+                 src="{{ asset('frontis.jpeg') }}"
+                 alt=""
+                 fetchpriority="high"
+                 decoding="async"
+                 data-hero-slide>
+
+            @foreach ($heroBanners as $banner)
+                <img class="hero-shot"
+                     src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($banner->image_path) }}"
+                     alt=""
+                     loading="lazy"
+                     decoding="async"
+                     data-hero-slide>
+            @endforeach
+        </div>
+
         <div class="wrap hero-grid">
             <div>
                 <p class="eyebrow">{{ $siteLegalName }}</p>
@@ -58,6 +79,40 @@
                 </div>
             </div>
         </div>
+
+        @if ($heroBanners->isNotEmpty())
+            <div class="wrap hero-foot">
+                <div class="hero-dots" role="group" aria-label="Imágenes del carrusel">
+                    <button type="button" class="hero-dot" data-hero-dot aria-current="true"
+                            aria-label="Mostrar la imagen institucional"></button>
+
+                    @foreach ($heroBanners as $banner)
+                        <button type="button" class="hero-dot" data-hero-dot aria-current="false"
+                                aria-label="Mostrar el aviso {{ $loop->iteration }}: {{ $banner->title }}"></button>
+                    @endforeach
+                </div>
+
+                @foreach ($heroBanners as $index => $banner)
+                    @php
+                        $host = \is_string($banner->link_url) ? \parse_url($banner->link_url, PHP_URL_HOST) : null;
+                        $external = \is_string($host) && $host !== ''
+                            && \mb_strtolower($host) !== \mb_strtolower(request()->getHost());
+                    @endphp
+
+                    @if ($banner->hasDestination())
+                        <a class="btn btn-onDark hero-more"
+                           href="{{ $banner->link_url }}"
+                           data-hero-more="{{ $index + 1 }}"
+                           @if ($external) target="_blank" rel="noopener noreferrer" @endif>{{ $banner->linkLabel() }}</a>
+                    @endif
+                @endforeach
+
+                <button type="button" class="hero-pause" data-hero-pause aria-pressed="false"
+                        aria-label="Pausar el carrusel">
+                    <span data-hero-pause-label>Pausar</span>
+                </button>
+            </div>
+        @endif
     </section>
 
     {{-- Noticias band: .sec-head + .news-grid of home-flavoured news cards. --}}

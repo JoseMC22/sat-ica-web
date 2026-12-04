@@ -249,7 +249,7 @@
                 <span class="hint">El slug debe ser único</span>
             </div>
 
-            <form id="composer-form" class="panel-body" method="POST" action="{{ route('admin.articles.store') }}">
+            <form id="composer-form" class="panel-body" method="POST" action="{{ route('admin.articles.store') }}" enctype="multipart/form-data">
                 @csrf
 
                 <div class="full">
@@ -271,6 +271,12 @@
                 <div class="full">
                     <label for="content">Contenido</label>
                     <textarea id="content" name="content" rows="7" required placeholder="Cuerpo de la noticia. Párrafos separados por una línea en blanco.">{{ old('content') }}</textarea>
+                </div>
+
+                <div class="full">
+                    <label for="image">Imagen destacada</label>
+                    <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+                    <p class="help">Opcional. JPG, PNG o WebP de hasta 5 MB; se convierte a WebP. En la tarjeta y en la nota se recorta a 16:9. Sin imagen, la tarjeta usa la figura decorativa.</p>
                 </div>
 
                 <div>

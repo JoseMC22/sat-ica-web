@@ -10,12 +10,15 @@ use App\Http\Requests\UpdateArticleRequest;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\User;
+use App\Services\SecureFileUpload;
 use DateTimeInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Admin article CRUD (S7).
@@ -68,6 +71,12 @@ class ArticleController extends Controller
     private const DEFAULT_PER_PAGE = 9;
 
     private const MAX_PER_PAGE = 100;
+
+    /**
+     * The image pipeline is the shared one (real MIME + magic bytes + WebP
+     * re-encoding), exactly as the banner and org chart uploads use it.
+     */
+    public function __construct(private readonly SecureFileUpload $uploads) {}
 
     /**
      * Paginated, searchable article listing.
@@ -147,6 +156,13 @@ class ArticleController extends Controller
     {
         $data = $request->validated();
 
+        // The upload is not a column: it is processed and becomes image_path.
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $this->storeImage($request->file('image'));
+        }
+
         $data['user_id'] = $request->user()->getKey();
 
         if ($data['status'] === 'published' && empty($data['published_at'])) {
@@ -187,6 +203,8 @@ class ArticleController extends Controller
     {
         $data = $request->validated();
 
+        unset($data['image']);
+
         if (self::slugIsLocked($article)) {
             unset($data['slug']);
         }
@@ -220,6 +238,12 @@ class ArticleController extends Controller
         }
 
         unset($data['save_as'], $data['archive']);
+
+        // The photograph is uploaded last, like the org chart does: a rejected
+        // submission never leaves an orphan file behind (S5).
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $this->storeImage($request->file('image'));
+        }
 
         $article->update($data);
 
@@ -262,6 +286,26 @@ class ArticleController extends Controller
         $user = $request->user();
 
         \abort_unless($user instanceof User && self::userCanEdit($user, $article), 403);
+    }
+
+    /**
+     * Store the featured photograph through the shared image pipeline (S5).
+     *
+     * The editor screens answer a full page form, so a rejected file comes back
+     * as a validation error on `image` carrying the message of the pipeline,
+     * not as a 422 JSON body.
+     */
+    private function storeImage(mixed $file): string
+    {
+        if (! $file instanceof UploadedFile) {
+            throw ValidationException::withMessages(['image' => ['Debe seleccionar una imagen válida.']]);
+        }
+
+        try {
+            return $this->uploads->upload($file, 'public', 'articles');
+        } catch (\InvalidArgumentException $e) {
+            throw ValidationException::withMessages(['image' => [$e->getMessage()]]);
+        }
     }
 
     /**

@@ -330,7 +330,32 @@
         isolation: isolate;
         color: #fff;
         margin-bottom: 48px;
+        overflow: hidden;
     }
+
+    /* Hero carousel. The frontis photograph is slide 1 and the active banners
+       of the `home-hero` zone follow it. Every slide is server-rendered and the
+       script only toggles `.is-active`, so with scripting off the first one
+       stays visible. The gradient below sits between the slides (-2) and the
+       content, exactly as the single-photo version did. */
+    .hero-media {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+    }
+
+    .hero-shot {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 30%;
+        opacity: 0;
+        transition: opacity 900ms ease;
+    }
+
+    .hero-shot.is-active { opacity: 1; }
 
     /* Frontis photo as the base layer with both artboard brand sources
        composited on top: first the photo, over it the institutional
@@ -340,12 +365,78 @@
         position: absolute;
         inset: 0;
         z-index: -1;
-        background-image:
-            linear-gradient(160deg, rgb(24 36 73 / 0.88), rgb(42 63 126 / 0.82) 55%, rgb(51 77 160 / 0.76)),
-            url("/frontis.jpeg");
-        background-size: cover, cover;
-        background-position: center, center 30%;
-        background-repeat: no-repeat, no-repeat;
+        background-image: linear-gradient(160deg, rgb(24 36 73 / 0.88), rgb(42 63 126 / 0.82) 55%, rgb(51 77 160 / 0.76));
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .hero-foot {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-bottom: 22px;
+    }
+
+    .hero-dots {
+        display: flex;
+        gap: 6px;
+        margin-right: auto;
+    }
+
+    .hero-dot {
+        width: 30px;
+        height: 6px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.38);
+        cursor: pointer;
+        transition: background-color 200ms ease, width 200ms ease;
+    }
+
+    .hero-dot:hover { background: rgb(255 255 255 / 0.65); }
+
+    .hero-dot[aria-current="true"] {
+        width: 44px;
+        background: #fff;
+    }
+
+    /* Only the active slide's call to action is displayed, so the hidden ones
+       stay out of the tab order. */
+    /* Two classes deep on purpose: `.btn` comes later in this sheet and would
+       otherwise win the `display` tie against a single-class selector. */
+    .hero .hero-more { display: none; }
+
+    .hero .hero-more.is-active {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 16px;
+    }
+
+    .hero-pause {
+        min-height: 40px;
+        padding: 8px 16px;
+        border: 1px solid rgb(255 255 255 / 0.55);
+        border-radius: 999px;
+        background: transparent;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .hero-pause:hover { background: rgb(255 255 255 / 0.12); }
+
+    .hero :focus-visible {
+        outline: 3px solid var(--color-accent-300);
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-shot { transition: none; }
     }
 
     .hero-grid {
@@ -991,6 +1082,30 @@
         opacity: 0.85;
     }
 
+    /* Photograph of the news item itself: the same band, cropped 16:9 so a
+       portrait upload is never stretched. Only cards that really carry a photo
+       change their height; without one the artboard's 150px decorative figure
+       stays exactly as it is. */
+    /* One box for both branches: with a photo the card crops it 16:9, and the
+       decorative figure keeps the same height, so cards in a row line up. */
+    .newscard .fig {
+        aspect-ratio: 16 / 9;
+        height: auto;
+        overflow: hidden;
+    }
+
+    .newscard .fig:has(> img) {
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+
+    .newscard .fig img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
     .newscard .body {
         display: flex;
         flex-direction: column;
@@ -1076,6 +1191,7 @@
         background: linear-gradient(135deg, var(--color-brand-100), var(--color-brand-200) 55%, var(--color-accent-200));
         display: grid;
         place-items: center;
+        overflow: hidden;
         margin: 24px 0 24px;
     }
 
@@ -1083,6 +1199,14 @@
         width: 64px;
         height: 64px;
         opacity: 0.85;
+    }
+
+    /* Photograph of the news item, cropped to the header plate. */
+    .artfig img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
     }
 
     .articlewrap .meta {

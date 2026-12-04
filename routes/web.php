@@ -14,6 +14,7 @@ use App\Models\AboutPage;
 use App\Models\Article;
 use App\Models\LegalDocument;
 use App\Models\TransparencyItem;
+use App\Services\BannerRotationService;
 use App\Services\OrgChartService;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -33,6 +34,9 @@ Route::get('/', static fn () => view('welcome', [
         ->limit(3)
         ->with('category')
         ->get(),
+    // Hero carousel: the frontis photograph is slide 1 in the view and these
+    // banners follow it, in display order (highest weight first).
+    'heroBanners' => app(BannerRotationService::class)->carouselForZone('home-hero', 4),
 ]))->name('home');
 
 /*

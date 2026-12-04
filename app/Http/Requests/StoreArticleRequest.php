@@ -35,6 +35,10 @@ class StoreArticleRequest extends AdminFormRequest
             'category_id'  => ['nullable', 'integer', 'min:1'],
             'status'       => ['required', 'string', Rule::in(['draft', 'published', 'archived'])],
             'published_at' => ['nullable', 'date'],
+            // The featured photograph is optional at creation and is processed
+            // by App\Services\SecureFileUpload (real MIME, magic bytes, size
+            // cap and WebP re-encoding); the rule only bounds the upload.
+            'image' => ['nullable', 'file', 'max:' . (int) \config('image.max_size', 5120)],
         ];
     }
 
@@ -51,6 +55,8 @@ class StoreArticleRequest extends AdminFormRequest
             'slug.regex'          => 'El slug solo admite minúsculas, números y guiones.',
             'slug.unique'         => 'Ya existe un artículo con ese slug.',
             'content.required'    => 'El contenido es obligatorio.',
+            'image.file'          => 'La imagen no es un archivo válido.',
+            'image.max'           => 'La imagen no puede superar los 5 MB.',
             'status.in'           => 'El estado debe ser borrador, publicado o archivado.',
             'category_id.integer' => 'La categoría no es válida.',
         ];

@@ -56,7 +56,15 @@
             :value="$banner?->link_url"
             autocomplete="off"
             placeholder="https://"
-            help="Solo se admiten direcciones http o https."
+            help="Acepta direcciones http o https, también de otros sitios. En el carrusel abre en una pestaña nueva cuando el destino es externo."
+        />
+
+        <x-accessible-field
+            name="cta_label"
+            label="Texto del enlace (opcional)"
+            :value="$banner?->cta_label"
+            placeholder="Ver más…"
+            help="Lo que dice el botón que acompaña al aviso en el carrusel de la portada. Vacío = «Ver más…»."
         />
 
         <div class="flex items-start gap-3">
