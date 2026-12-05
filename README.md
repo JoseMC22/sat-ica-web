@@ -90,6 +90,19 @@ Además, las respuestas llevan los headers de seguridad:
 - Para el primer login de admin: crear un usuario y asignar rol + secret TOTP;
   ver `tests/Security/AuthTwoFactorTest.php` para el flujo esperado.
 
+### Medidas de imagen recomendadas
+
+El límite de subida es 5 MB y el sitio convierte todo a WebP (calidad 85, sin metadatos). Cargar por
+debajo del mínimo se ve pixelado; cargar por encima del recomendado sólo pesa más.
+
+| Uso | Dónde se sube | Recomendado | Mínimo | Proporción |
+|---|---|---|---|---|
+| Banner del carrusel de portada | `/admin/banners` | 1920 × 480 px | 1280 × 320 px | 4:1 |
+| Foto de la noticia (tarjeta y nota) | `/admin/articles/{id}/edit` | 1600 × 900 px | 1200 × 675 px | 16:9 |
+| Retrato del responsable del organigrama | `/admin/org-units` | 800 × 800 px | 400 × 400 px | 1:1 |
+
+Formatos aceptados: JPG, PNG y WebP. Para fotos, JPG o WebP; para logos con transparencia, PNG.
+
 ### Notas de operacion
 
 - El layout requiere `public/build/manifest.json`: si dejas sin `npm run build`, **todas las páginas van a 500** con `ViteManifestNotFoundException`.
