@@ -63,23 +63,22 @@ class PublicHeroCarouselTest extends TestCase
         $this->assertStringNotContainsString('hero-more', $html);
     }
 
-    public function testBannerCtaLabelIsUsedAndExternalLinksOpenInANewTab(): void
+    public function testBannerShowsTheSingleFixedMoreLinkAndExternalLinksOpenInANewTab(): void
     {
         $banner = $this->banner('Campaña externa', [
-            'cta_label'    => 'Consultar cronograma',
             'link_url'     => 'https://www.sunat.gob.pe/',
             'is_clickable' => true,
         ]);
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Consultar cronograma')
+            // A banner is only an image: the carousel supplies the one label.
+            ->assertSee('Ver más…')
             // The click goes through the counting endpoint, which validates the
             // destination again before redirecting off-site.
             ->assertSee(\route('banners.click', $banner), false)
             ->assertSee('target="_blank"', false)
-            ->assertSee('rel="noopener noreferrer"', false)
-            ->assertDontSee('Ver más…');
+            ->assertSee('rel="noopener noreferrer"', false);
     }
 
     public function testInternalLinksStayInTheSameTab(): void

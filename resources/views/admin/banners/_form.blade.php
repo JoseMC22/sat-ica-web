@@ -61,14 +61,6 @@
             help="Acepta direcciones http o https, también de otros sitios. En el carrusel abre en una pestaña nueva cuando el destino es externo."
         />
 
-        <x-accessible-field
-            name="cta_label"
-            label="Texto del enlace (opcional)"
-            :value="$banner?->cta_label"
-            placeholder="Ver más…"
-            help="Lo que dice el botón que acompaña al aviso en el carrusel de la portada. Vacío = «Ver más…»."
-        />
-
         <div class="flex items-start gap-3">
             <input type="hidden" name="is_clickable" value="0">
             <input id="is_clickable"
@@ -129,7 +121,9 @@
                 @endif
             </label>
             <p id="image-help" class="text-fluid-sm text-ink-600">
-                JPG, PNG o WebP de hasta 5 MB. Se convierte automáticamente a WebP sin metadatos.
+                JPG, PNG o WebP de hasta 5 MB. Medida recomendada 1920 × 480 px (4:1); mínimo
+                1280 × 320 px, que es el recorte del carrusel. Se convierte automáticamente a WebP
+                sin metadatos.
             </p>
             <input id="image"
                    name="image"
