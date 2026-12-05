@@ -87,6 +87,7 @@ Además, las respuestas llevan los headers de seguridad:
 - URL: `http://127.0.0.1:8000/admin`
 - Login con usuario + contraseña + **2FA obligatorio** para roles `super-admin`/`admin`.
 - Los 5 roles de panel (`super-admin, admin, editor, author, publicidad`) se crean con `php artisan migrate --seed` (RolesAndPermissionsSeeder). El rol `transparencia` ya no existe: se retiró junto con el módulo institucional del panel.
+- El módulo de banners admite **sólo `editor` y `admin`**. El rol `publicidad` conserva sus permisos pero ya no abre ninguna pantalla, así que tampoco entra al panel (`User::canAccessPanel`): una cuenta con ese rol debe reasignarse a `editor` o `admin` antes de desplegar.
 - Al desplegar sobre una base que **ya existía**, el rol `transparencia` y los permisos `pages.view`/`pages.edit` quedan como filas huérfanas que no otorgan nada. Reasignar antes del despliegue las cuentas que los tuvieran (quedan sin acceso al panel si no) y borrar las filas:
 
   ```sql
