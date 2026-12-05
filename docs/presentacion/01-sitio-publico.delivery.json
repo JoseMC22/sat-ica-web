@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f2076cc6-ceb4-42bf-81a9-8e9bc6dc3ef7",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\mcjos\\Documents\\Proyectos\\SatIcaWeb\\.archify\\architecture-sitio-publico-20261204-224359\\candidate.json",
+  "output": "C:\\Users\\mcjos\\Documents\\Proyectos\\SatIcaWeb\\docs\\presentacion\\01-sitio-publico.html",
+  "specification": {
+    "sha256": "3782aa0e18a09f8a280a70526ac6e886cc1e00836fd2fa3b349d4c28f500a710",
+    "bytes": 10149
+  },
+  "artifact": {
+    "sha256": "c685b2bb79f09b71f8389ff96fab0e41cd5796627f7cb9ac719998781dbbdba6",
+    "bytes": 978641
+  }
+}
