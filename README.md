@@ -87,8 +87,40 @@ Además, las respuestas llevan los headers de seguridad:
 - URL: `http://127.0.0.1:8000/admin`
 - Login con usuario + contraseña + **2FA obligatorio** para roles `super-admin`/`admin`.
 - Los 5 roles de panel (`super-admin, admin, editor, author, publicidad`) se crean con `php artisan migrate --seed` (RolesAndPermissionsSeeder). El rol `transparencia` ya no existe: se retiró junto con el módulo institucional del panel.
+- Al desplegar sobre una base que **ya existía**, el rol `transparencia` y los permisos `pages.view`/`pages.edit` quedan como filas huérfanas que no otorgan nada. Reasignar antes del despliegue las cuentas que los tuvieran (quedan sin acceso al panel si no) y borrar las filas:
+
+  ```sql
+  -- Cuentas con el rol retirado (revisarlas una por una antes de tocar nada)
+  SELECT u.id, u.email FROM users u
+    JOIN model_has_roles m ON m.model_id = u.id AND m.model_type = 'App\\Models\\User'
+    JOIN roles r ON r.id = m.role_id WHERE r.name = 'transparencia';
+
+  -- Pasarlas a editor (o admin) y quitarles el rol viejo
+  -- UPDATE model_has_roles / asignar desde el panel con el rol nuevo
+
+  DELETE FROM role_has_permissions WHERE permission_id IN (SELECT id FROM permissions WHERE name LIKE 'pages.%');
+  DELETE FROM permissions WHERE name LIKE 'pages.%';
+  DELETE FROM model_has_roles WHERE role_id IN (SELECT id FROM roles WHERE name = 'transparencia');
+  DELETE FROM role_has_permissions WHERE role_id IN (SELECT id FROM roles WHERE name = 'transparencia');
+  DELETE FROM roles WHERE name = 'transparencia';
+  ```
+
+  En el entorno local ya se hicieron el reasignado (no había cuentas) y la limpieza: la base quedó con `admin, author, editor, publicidad, super-admin` y `editor` con 15 permisos.
 - Para el primer login de admin: crear un usuario y asignar rol + secret TOTP;
   ver `tests/Security/AuthTwoFactorTest.php` para el flujo esperado.
+
+### Medidas de imagen recomendadas
+
+El límite de subida es 5 MB y el sitio convierte todo a WebP (calidad 85, sin metadatos). Cargar por
+debajo del mínimo se ve pixelado; cargar por encima del recomendado sólo pesa más.
+
+| Uso | Dónde se sube | Recomendado | Mínimo | Proporción |
+|---|---|---|---|---|
+| Banner del carrusel de portada | `/admin/banners` | 1920 × 480 px | 1280 × 320 px | 4:1 |
+| Foto de la noticia (tarjeta y nota) | `/admin/articles/{id}/edit` | 1600 × 900 px | 1200 × 675 px | 16:9 |
+| Retrato del responsable del organigrama | `/admin/org-units` | 800 × 800 px | 400 × 400 px | 1:1 |
+
+Formatos aceptados: JPG, PNG y WebP. Para fotos, JPG o WebP; para logos con transparencia, PNG.
 
 ### Notas de operacion
 

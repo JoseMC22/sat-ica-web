@@ -78,6 +78,20 @@ class AdminBannersZonesTest extends TestCase
             ->assertSee('value="draft"', false);
     }
 
+    public function testTheFormNoLongerOffersACustomLinkLabel(): void
+    {
+        $editor = User::factory()->create();
+        $editor->assignRole('editor');
+
+        // A banner is only an image: the carousel supplies the single fixed
+        // «Ver más…» link, so the form must not ask for a per-banner label.
+        $this->actingAs($editor)
+            ->get('/admin/banners/create')
+            ->assertOk()
+            ->assertDontSee('cta_label', false)
+            ->assertDontSee('Texto del enlace');
+    }
+
     public function testAnInvalidFullPageSubmissionReturnsToTheFormWithErrors(): void
     {
         $editor = User::factory()->create();

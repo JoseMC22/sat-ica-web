@@ -8,7 +8,7 @@
         /*
          | Public "Quiénes Somos" page (S10) — body markup and classes ported
          | from artboard design/sat-ica-public/02-quienes-somos.html (`.wrap`,
-         | `.pagehead`, `.toc`, `.section`, `.grid3`/`.pill-card`, `.team`).
+         | `.pagehead`, `.toc`, `.section`, `.team`).
          |
          | Only published rows reach this template (the route applies the
          | `published` scope), so no draft title or body can leak. The sections

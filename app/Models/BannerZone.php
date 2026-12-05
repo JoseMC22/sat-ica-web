@@ -8,7 +8,6 @@ use Database\Factories\BannerZoneFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Display zone for advertising banners (S8).
@@ -22,16 +21,6 @@ class BannerZone extends Model
 {
     /** @use HasFactory<BannerZoneFactory> */
     use HasFactory;
-
-    /**
-     * Banners assigned to this zone.
-     *
-     * @return HasMany<Banner, $this>
-     */
-    public function banners(): HasMany
-    {
-        return $this->hasMany(Banner::class);
-    }
 
     /**
      * Get the attributes that should be cast.

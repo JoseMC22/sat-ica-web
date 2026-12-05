@@ -35,6 +35,16 @@ class NewsPublicTest extends TestCase
         $response->assertDontSee('Noticia 7');
     }
 
+    public function testTheEmptyHomeNoLongerClaimsTheNewsModuleIsInPreparation(): void
+    {
+        // The news module is live: with nothing published yet the home explains
+        // that, instead of announcing a module that already ships.
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Todavía no hay noticias publicadas.')
+            ->assertDontSee('Módulo de noticias en preparación');
+    }
+
     public function testIndexNeverShowsDraftOrUndatedArticles(): void
     {
         Article::factory()->create(['title' => 'Borrador oculto', 'slug' => 'borrador-oculto']);

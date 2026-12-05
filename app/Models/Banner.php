@@ -32,7 +32,6 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property string          $title
  * @property string|null     $alt_text
  * @property string|null     $link_url
- * @property string|null     $cta_label
  * @property bool            $is_clickable
  * @property string          $image_path
  * @property int             $weight
@@ -51,7 +50,6 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
     'title',
     'alt_text',
     'link_url',
-    'cta_label',
     'is_clickable',
     'image_path',
     'weight',
@@ -115,15 +113,12 @@ class Banner extends Model implements AuditableContract
     /**
      * Label of the call to action shown next to the banner.
      *
-     * Editable per banner because the hero carousel sends visitors to news of
-     * this site, to an external campaign or to a form, and a fixed "Ver más"
-     * does not fit all of them.
+     * A banner is only an image (S1): the carousel supplies the single fixed
+     * label, so there is nothing per banner to choose here.
      */
     public function linkLabel(): string
     {
-        $label = $this->cta_label;
-
-        return \is_string($label) && \trim($label) !== '' ? \trim($label) : 'Ver más…';
+        return 'Ver más…';
     }
 
     /**

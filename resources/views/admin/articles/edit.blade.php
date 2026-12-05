@@ -314,7 +314,7 @@
                             @if (filled($article->image_path))
                                 <p class="help" id="image-help">Imagen actual: {{ $article->image_path }}. Subir otra la reemplaza.</p>
                             @else
-                                <p class="help" id="image-help">Opcional. JPG, PNG o WebP de hasta 5 MB; se convierte a WebP. Se recorta a 16:9 en la tarjeta y en la nota. Sin imagen, la tarjeta usa la figura decorativa.</p>
+                                <p class="help" id="image-help">Opcional. JPG, PNG o WebP de hasta 5 MB. Medida recomendada 1600 × 900 px (16:9); mínimo 1200 × 675 px. Se recorta a 16:9 en la tarjeta y en la nota y se convierte a WebP. Sin imagen, la tarjeta usa la figura decorativa.</p>
                             @endif
                             @error('image')
                                 <p class="error-text" id="image-error"><span aria-hidden="true">⚠</span> {{ $message }}</p>
