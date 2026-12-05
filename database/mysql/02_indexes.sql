@@ -63,6 +63,7 @@ CALL satica_add_index('transparency_items', 'idx_transparency_publication', '`pu
 -- (published, document_type) pair already exists in 01_schema.sql).
 CALL satica_add_index('legal_documents', 'idx_legal_publication', '`published`, `published_at`');
 
-DROP PROCEDURE IF EXISTS `satica_add_index` //
-
 DELIMITER ;
+
+-- The helper is dropped once the indexes exist: nothing is left behind.
+DROP PROCEDURE IF EXISTS `satica_add_index`;
