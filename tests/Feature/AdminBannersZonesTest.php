@@ -201,13 +201,12 @@ class AdminBannersZonesTest extends TestCase
         $response->assertDontSee('Vencido');
     }
 
-    public function testBannerWithoutMetricsPrintsNoNumbers(): void
+    public function testBannerWithoutClicksPrintsNoNumbers(): void
     {
         $zone = BannerZone::factory()->create(['name' => 'Noticias · sidebar']);
 
         Banner::factory()->create([
             'banner_zone_id' => $zone->id,
-            'impressions'    => 0,
             'clicks'         => 0,
         ]);
 
@@ -215,26 +214,27 @@ class AdminBannersZonesTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Sin métricas todavía');
+        // S1: neither the impression counter nor the CTR survives.
+        $response->assertDontSee('impr.');
         $response->assertDontSee('0 %');
     }
 
-    public function testMetricsAreFormattedForReadingInSpanish(): void
+    public function testTheClickCounterIsTheOnlyMetricAndIsFormattedForReading(): void
     {
         $zone = BannerZone::factory()->create(['name' => 'Home · hero']);
 
         Banner::factory()->published()->create([
             'banner_zone_id' => $zone->id,
-            'impressions'    => 12480,
             'clicks'         => 318,
         ]);
 
         $response = $this->actingAs($this->editor())->get('/admin/banners');
 
         $response->assertOk();
-        $response->assertSee('12 480');
-        $response->assertSee('318');
-        // 318 / 12 480 = 2,5 %
-        $response->assertSee('2,5 %');
+        $response->assertSeeText('318 clics');
+        // Only the click remains: no impressions column, no derived CTR.
+        $response->assertDontSee('impr.');
+        $response->assertDontSee('2,5 %');
     }
 
     public function testEmptyZoneInvitesToCreateItsFirstBanner(): void

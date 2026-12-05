@@ -2,7 +2,7 @@
      design/sat-ica-admin-banners/02-por-zona.html (dirección B: agrupado por zona).
      Cada zona es una sección con su tamaño, cuántos banners tiene y el peso con
      el que rota lo que está vigente; cada banner es una tarjeta con su estado
-     efectivo, su ventana, las métricas anónimas y sus acciones.
+     efectivo, su ventana, sus clics y sus acciones.
      Todo lo que se muestra viene calculado del controller: la vista no decide
      estados ni formatos. --}}
 <!DOCTYPE html>
@@ -141,14 +141,10 @@
                                 <span>{{ $card['window'] }}</span>
                             </div>
 
-                            {{-- Aggregate counters only: no visitor is identifiable from them. --}}
+                            {{-- Aggregate click counter only: no visitor is identifiable from it, and impressions are not measured (S1). --}}
                             <div class="metrics">
-                                @if ($card['hasMetrics'])
-                                    <span><b>{{ $card['impressions'] }}</b> impr.</span>
+                                @if ($card['hasClicks'])
                                     <span><b>{{ $card['clicks'] }}</b> clics</span>
-                                    @if ($card['ctr'] !== null)
-                                        <span class="ctr">{{ $card['ctr'] }}</span>
-                                    @endif
                                 @else
                                     <span>Sin métricas todavía</span>
                                 @endif
