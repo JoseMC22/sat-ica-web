@@ -223,11 +223,12 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
 | Admin panel - advertising/banners (S8)
 |--------------------------------------------------------------------------
 |
-| Same guards as the article module, with the `publicidad` role allowed to run
-| the campaign workflow (S2 role matrix).
+| Editorial roles only: the press area (`editor`) and the panel administrator
+| (`admin`). The `publicidad` role keeps its permissions but no longer reaches
+| the campaign workflow (S2).
 |
 */
-Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin', 'publicidad'])])
+Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin'])])
     ->prefix('admin')
     ->name('admin.')
     ->group(static function (): void {
@@ -270,13 +271,14 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
 | Public banner tracking (S8) - anonymized
 |--------------------------------------------------------------------------
 |
-| Public, unauthenticated endpoints because a visitor is anonymous by design.
-| They only bump an aggregate counter: no per-visitor row and no log entry.
+| A public, unauthenticated endpoint because a visitor is anonymous by design.
+| It only bumps the aggregate click counter: no per-visitor row, no log entry
+| and no impression measurement (S1: only clicks count).
 |
-| The session/CSRF stack is removed on these two routes on purpose: the web
-| group would otherwise answer the impression pixel and the click redirect
-| with `XSRF-TOKEN`/session cookies, and the tracking contract is explicitly
-| cookie-free. Route model binding (SubstituteBindings) stays in place.
+| The session/CSRF stack is removed on this route on purpose: the web group
+| would otherwise answer the click redirect with `XSRF-TOKEN`/session cookies,
+| and the tracking contract is explicitly cookie-free. Route model binding
+| (SubstituteBindings) stays in place.
 */
 $trackingWithoutSession = [
     EncryptCookies::class,
@@ -286,9 +288,6 @@ $trackingWithoutSession = [
     PreventRequestForgery::class,
 ];
 
-Route::get('/banners/{banner}/img', [BannerTrackingController::class, 'impress'])
-    ->withoutMiddleware($trackingWithoutSession)
-    ->name('banners.impress');
 Route::get('/banners/{banner}/click', [BannerTrackingController::class, 'click'])
     ->withoutMiddleware($trackingWithoutSession)
     ->middleware(AdvancedRateLimit::class . ':banner_click')

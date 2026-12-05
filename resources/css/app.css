@@ -2002,7 +2002,6 @@
         color: var(--color-ink-700); border-top: 1px solid var(--color-ink-100); padding-top: 8px;
     }
     .satica-admin .metrics b { font-variant-numeric: tabular-nums; color: var(--color-ink-900); }
-    .satica-admin .metrics .ctr { margin-left: auto; color: #1f5c33; font-weight: 700; }
 
     .satica-admin .zactions { display: flex; gap: 6px; flex-wrap: wrap; }
     .satica-admin .zactions > * { flex: 1 1 auto; }

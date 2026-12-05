@@ -153,6 +153,16 @@ php artisan migrate --force
 #   ADMIN_EMAIL=... ADMIN_PASSWORD='minimo12caracteres' \
 #     ./scripts/deploy/mysql/bootstrap.sh
 
+# Sin SSH (phpMyAdmin > Importar, un archivo por vez, en este orden):
+#   database/mysql/00_create_database.sql   solo si la base no existe
+#   database/mysql/01_schema.sql
+#   database/mysql/02_indexes.sql           opcional
+#   database/mysql/03_views.sql             opcional
+#   database/mysql/04_procedures.sql        opcional
+#   database/mysql/05_seed.sql              roles, zona home-hero, admin
+# Tras el import, `php artisan migrate --force` debe decir "Nothing to migrate"
+# y hay que cambiar la contraseña del admin de arranque (admin@example.com).
+
 # Optimizar
 php artisan config:cache
 php artisan route:cache

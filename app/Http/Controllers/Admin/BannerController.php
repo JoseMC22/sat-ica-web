@@ -80,7 +80,7 @@ class BannerController extends Controller
      * This screen implements design/sat-ica-admin-banners/02-por-zona.html: one
      * section per zone with its size, how many banners it holds and the rotation
      * weights that are live right now, and one card per banner with its
-     * effective state, its window, the anonymized metrics and its actions.
+     * effective state, its window, its click count and its actions.
      *
      * Column sorting and pagination are gone on purpose: grouping by zone is the
      * navigation now and a zone holds a handful of banners. The search term
@@ -347,13 +347,15 @@ class BannerController extends Controller
     /**
      * Card data of one banner: effective state, window, metrics and actions.
      *
+     * The count of clicks is the only performance figure (S1): impressions are
+     * not measured, so there is no CTR to derive either.
+     *
      * @return array<string, mixed>
      */
     private function card(Banner $banner, CarbonInterface $now): array
     {
-        $state       = self::effectiveState($banner, $now);
-        $impressions = (int) $banner->impressions;
-        $clicks      = (int) $banner->clicks;
+        $state  = self::effectiveState($banner, $now);
+        $clicks = (int) $banner->clicks;
 
         return [
             'banner'  => $banner,
@@ -363,14 +365,10 @@ class BannerController extends Controller
             'expired' => $state === 'expired',
             // The tray shows the real creative; the gradient placeholder is
             // only for a banner whose file is gone.
-            'imageUrl'    => $this->imageUrl($banner),
-            'window'      => $this->windowLabel($banner),
-            'hasMetrics'  => $impressions > 0 || $clicks > 0,
-            'impressions' => \number_format($impressions, 0, ',', ' '),
-            'clicks'      => \number_format($clicks, 0, ',', ' '),
-            'ctr'         => $impressions > 0
-                ? \number_format($clicks / $impressions * 100, 1, ',', ' ') . ' %'
-                : null,
+            'imageUrl'   => $this->imageUrl($banner),
+            'window'     => $this->windowLabel($banner),
+            'hasClicks'  => $clicks > 0,
+            'clicks'     => \number_format($clicks, 0, ',', ' '),
             'canPublish' => $banner->status === 'draft',
         ];
     }

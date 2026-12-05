@@ -1,27 +1,36 @@
 -- =============================================================
 -- SAT Ica — 02_indexes.sql
--- Production performance indexes for the cPanel MySQL database.
--- The Laravel migrations create the primary keys and the minimal
--- indexes the framework needs; this file adds the compound indexes
--- the public pages actually query on every request (news listing,
--- publication windows, admin listings) so the site stays fast on
--- shared hardware.
+-- Step 2 of 6. Optional performance indexes for the queries the
+-- application actually runs. Every index that a Laravel migration
+-- already declares (unique keys, single-column indexes, the
+-- articles user/category/status/published_at indexes, the org tree
+-- parent+order/path/depth indexes) lives in 01_schema.sql: this file
+-- only adds compound indexes on top.
 --
--- Idempotent: uses IF NOT EXISTS-style checks via procedure guards
--- below, so the bootstrap.sh script can be safely re-run.
+-- Idempotent: the tiny helper procedure below checks
+-- information_schema.statistics first, so importing the file twice
+-- (or after a partially failed import) does not raise
+-- "Duplicate key name". The helper is dropped at the end, no
+-- procedure is left behind.
+--
+-- Skip this file if you prefer to keep the database identical to the
+-- migrations; nothing in the app requires these indexes.
 -- =============================================================
+
+SET NAMES utf8mb4;
 
 DELIMITER //
 
-DROP PROCEDURE IF EXISTS satica_add_index //
-CREATE PROCEDURE satica_add_index(IN p_table VARCHAR(64), IN p_index VARCHAR(64), IN p_cols TEXT)
+DROP PROCEDURE IF EXISTS `satica_add_index` //
+CREATE PROCEDURE `satica_add_index`(IN p_table VARCHAR(64), IN p_index VARCHAR(64), IN p_cols TEXT)
 BEGIN
     DECLARE v_count INT DEFAULT 0;
+
     SELECT COUNT(*) INTO v_count
-        FROM information_schema.statistics
-        WHERE table_schema = DATABASE()
-          AND table_name   = p_table
-          AND index_name   = p_index;
+    FROM information_schema.statistics
+    WHERE table_schema = DATABASE()
+      AND table_name   = p_table
+      AND index_name   = p_index;
 
     IF v_count = 0 THEN
         SET @ddl = CONCAT('ALTER TABLE `', p_table, '` ADD INDEX `', p_index, '` (', p_cols, ')');
@@ -33,23 +42,27 @@ END //
 
 DELIMITER ;
 
--- News: public listing filters status + published_at window, sorts desc.
-CALL satica_add_index('articles', 'idx_articles_publication', '`status`, `published_at` DESC, `id`');
-CALL satica_add_index('articles', 'idx_articles_slug_status', '`slug`, `status`');
--- Admin listing: search title, sort created.
-CALL satica_add_index('articles', 'idx_articles_title', '`title`(80)');
+-- Public news listing: WHERE status = 'published' AND published_at <= NOW()
+-- AND deleted_at IS NULL, ORDER BY published_at DESC, id ASC.
+CALL satica_add_index('articles', 'idx_articles_publication', '`status`, `published_at`, `id`');
 
--- Banners: publication window + zone lookups.
-CALL satica_add_index('banners', 'idx_banners_publication', '`status`, `published_at`');
+-- Banner rotation (BannerRotationService): banners of a zone that are
+-- published now, heaviest first.
+CALL satica_add_index('banners', 'idx_banners_rotation', '`banner_zone_id`, `status`, `weight`');
 
--- Audit log: user lookup, most recent first.
-CALL satica_add_index('audits', 'idx_audits_user_event', '`user_id`, `created_at` DESC');
+-- banners:expire: published/expired banners whose window already closed.
+CALL satica_add_index('banners', 'idx_banners_expiry', '`status`, `ends_at`');
 
--- Spatie permission: role lookups for canAccessPanel().
-CALL satica_add_index('model_has_roles', 'idx_model_has_roles_model', '`model_type`, `model_id`');
+-- Audit panel: the latest events, filtered by user.
+CALL satica_add_index('audits', 'idx_audits_user_created', '`user_id`, `created_at`');
 
--- Cache/session GC helpers (INSERT/DELETE by expiry).
-CALL satica_add_index('cache', 'idx_cache_expiration', '`expiration`');
-CALL satica_add_index('sessions', 'idx_sessions_last_activity', '`last_activity`');
+-- Transparency portal: published items by date.
+CALL satica_add_index('transparency_items', 'idx_transparency_publication', '`published`, `published_at`');
 
-DROP PROCEDURE IF EXISTS satica_add_index //
+-- Legal corpus: published documents by date inside each type (the
+-- (published, document_type) pair already exists in 01_schema.sql).
+CALL satica_add_index('legal_documents', 'idx_legal_publication', '`published`, `published_at`');
+
+DROP PROCEDURE IF EXISTS `satica_add_index` //
+
+DELIMITER ;

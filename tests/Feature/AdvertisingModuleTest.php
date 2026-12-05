@@ -9,14 +9,17 @@ use App\Models\BannerZone;
 use App\Models\User;
 use App\Services\BannerRotationService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
  * Advertising module (S8) with anonymized tracking and strict link sanitizing (S3).
  *
- * Privacy contract: the impression/click columns are plain counters. No row,
- * cookie, log line or session entry links a view or a click to a person.
+ * Privacy contract: the click column is the only counter left (S1: impressions
+ * were dropped, only clicks matter). No row, cookie, log line or session entry
+ * links a click to a person.
  *
  * @internal
  *
@@ -112,19 +115,73 @@ class AdvertisingModuleTest extends TestCase
         ]);
     }
 
-    public function testImpressEndpointCountsExactlyOneImpressionPerRequest(): void
+    public function testTheImpressionPixelNoLongerExists(): void
     {
-        $banner = Banner::factory()->published()->create(['impressions' => 0]);
+        $banner = Banner::factory()->published()->create();
 
-        $response = $this->get('/banners/' . $banner->id . '/img');
+        // The route is gone from the router entirely, not only disabled.
+        $this->assertFalse(Route::has('banners.impress'));
+        $this->assertFalse(\collect(Route::getRoutes()->getRoutes())->contains(
+            static fn ($route): bool => $route->uri() === 'banners/{banner}/img',
+        ));
 
-        $response->assertOk();
-        // Privacy (S8): the tracking pixel never sets a cookie or a session.
-        $this->assertSame([], $response->headers->getCookies());
-        $this->assertSame(1, (int) $banner->fresh()->impressions);
+        // An old pixel embedded in a third-party page now answers a plain 404
+        // instead of counting anything.
+        $this->get('/banners/' . $banner->id . '/img')->assertNotFound();
+    }
 
-        $this->get('/banners/' . $banner->id . '/img')->assertOk();
-        $this->assertSame(2, (int) $banner->fresh()->impressions);
+    public function testTheBannersTableNoLongerStoresImpressions(): void
+    {
+        $this->assertFalse(Schema::hasColumn('banners', 'impressions'));
+
+        // The click counter is the only performance figure that survives.
+        $this->assertTrue(Schema::hasColumn('banners', 'clicks'));
+    }
+
+    public function testBannersAreOnlyForEditorAndAdmin(): void
+    {
+        $banner  = Banner::factory()->create(['title' => 'Campaña institucional']);
+        $editUrl = '/admin/banners/' . $banner->id . '/edit';
+        $putUrl  = '/admin/banners/' . $banner->id;
+
+        $publicidad = User::factory()->create();
+        $publicidad->assignRole('publicidad');
+
+        // The publicity role keeps its permissions but no longer reaches the
+        // banner screens: editorial approval is required (S2).        $this->actingAs($publicidad)->get('/admin/banners')->assertForbidden();
+        $this->actingAs($publicidad)->get('/admin/banners/create')->assertForbidden();
+        $this->actingAs($publicidad)
+            ->post('/admin/banners', ['title' => 'Banner ajeno', 'status' => 'published'])
+            ->assertForbidden();
+        $this->actingAs($publicidad)->get($editUrl)->assertForbidden();
+        $this->actingAs($publicidad)
+            ->put($putUrl, ['title' => 'Título secuestrado', 'status' => 'published'])
+            ->assertForbidden();
+        $this->actingAs($publicidad)
+            ->post('/admin/banners/' . $banner->id . '/publish')
+            ->assertForbidden();
+        $this->actingAs($publicidad)
+            ->delete('/admin/banners/' . $banner->id)
+            ->assertForbidden();
+
+        // Nothing was created, renamed, published or deleted.
+        $this->assertDatabaseCount('banners', 1);
+        $this->assertSame('draft', $banner->fresh()?->status);
+        $this->assertSame('Campaña institucional', $banner->fresh()?->title);
+
+        // Both editorial roles keep the whole module.
+        foreach (['editor', 'admin'] as $roleName) {
+            $user = User::factory()->create();
+            $user->assignRole($roleName);
+
+            $this->actingAs($user)->get('/admin/banners')->assertOk();
+            $this->actingAs($user)->get('/admin/banners/create')->assertOk();
+            $this->actingAs($user)->get($editUrl)->assertOk();
+        }
+
+        // With no module left for it, the panel must not even admit the role:
+        // admitting it only landed the user on a 403.
+        $this->actingAs($publicidad)->get('/admin')->assertForbidden();
     }
 
     public function testClickEndpointCountsClickAndRedirectsToLinkUrl(): void
@@ -173,8 +230,7 @@ class AdvertisingModuleTest extends TestCase
         // The home no longer renders the public banner zone; the rotation
         // contract is service-level, and no banner markup leaks to the home.
         $this->get('/')->assertOk()
-            ->assertDontSee(\route('banners.click', $active), false)
-            ->assertDontSee(\route('banners.impress', $active), false);
+            ->assertDontSee(\route('banners.click', $active), false);
     }
 
     public function testBannerRejectsJavascriptLinkScheme(): void

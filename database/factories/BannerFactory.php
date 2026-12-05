@@ -35,7 +35,6 @@ class BannerFactory extends Factory
             'starts_at'      => null,
             'ends_at'        => null,
             'status'         => 'draft',
-            'impressions'    => 0,
             'clicks'         => 0,
         ];
     }

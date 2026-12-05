@@ -19,9 +19,9 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * Advertising banner / announcement (S8).
  *
  * Lifecycle (draft → published → expired → archived) is audited like every
- * other content record (S2) and guarded by soft deletes. The impression and
- * click columns are anonymized aggregates, updated with a single atomic
- * `increment()` and never linked to a visitor.
+ * other content record (S2) and guarded by soft deletes. The click column is an
+ * anonymized aggregate, bumped with a single atomic `increment()` and never
+ * linked to a visitor (S1: impressions are not measured at all).
  *
  * The properties are declared because the columns are cast inside `casts()`:
  * without them the static analysis reads the schedule window as a string and
@@ -38,7 +38,6 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * @property Carbon|null     $starts_at
  * @property Carbon|null     $ends_at
  * @property string          $status
- * @property int             $impressions
  * @property int             $clicks
  * @property Carbon|null     $created_at
  * @property Carbon|null     $updated_at
@@ -131,7 +130,6 @@ class Banner extends Model implements AuditableContract
         return [
             'is_clickable' => 'boolean',
             'weight'       => 'integer',
-            'impressions'  => 'integer',
             'clicks'       => 'integer',
             'starts_at'    => 'datetime',
             'ends_at'      => 'datetime',

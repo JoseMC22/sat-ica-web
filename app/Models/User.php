@@ -40,12 +40,15 @@ class User extends Authenticatable implements Auditable, FilamentUser
      */
     public function canAccessPanel(Panel $panel): bool
     {
+        // `publicidad` is deliberately absent: since the banners module admits
+        // only editor and admin (S2 of the banners round), holding that role no
+        // longer opens any screen, and admitting it here only landed the user on
+        // a 403. Accounts with it must be reassigned to editor or admin.
         return $this->hasAnyRole([
             'super-admin',
             'admin',
             'editor',
             'author',
-            'publicidad',
         ]);
     }
 
