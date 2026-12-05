@@ -128,7 +128,6 @@
                 <x-card>
                     <p class="text-fluid-lead font-semibold text-ink-900">Todavía no hay noticias publicadas.</p>
                     <p>Las noticias aparecerán aquí en cuanto el equipo institucional las publique.</p>
-                    <x-status-badge variant="info">Módulo de noticias en preparación</x-status-badge>
                 </x-card>
             </div>
         @else

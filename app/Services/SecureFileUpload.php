@@ -260,23 +260,6 @@ class SecureFileUpload
         return $path;
     }
 
-    public function delete(string $path, string $disk = 'public'): bool
-    {
-        if (Storage::disk($disk)->exists($path)) {
-            $deleted = Storage::disk($disk)->delete($path);
-
-            \Log::channel('security')->info('Archivo eliminado', [
-                'path'    => $path,
-                'ip'      => \request()->ip(),
-                'user_id' => \auth()->id(),
-            ]);
-
-            return $deleted;
-        }
-
-        return false;
-    }
-
     /**
      * Check a document signature against its declared MIME type.
      *

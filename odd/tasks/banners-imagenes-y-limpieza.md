@@ -30,6 +30,17 @@ S6. «me informaron sobre archify ... investiga eso ya que quiero mostrar a otra
 funciona mi flujo de trabajo»: informe con qué es, qué produce, qué cuesta y una recomendación
 concreta para la presentación. Sin instalar nada en el proyecto.
 
+S7. «SecureFileUpload::delete() es viable usarlo ? si noes asi eliminalo recuerdo que el borrado debe
+ser un softdelete»: el borrado de banners y noticias es lógico, así que el archivo subido **no** se
+elimina nunca. El método de borrado de archivos se retira.
+
+S8. «badge «Módulo de noticias en preparación» elimina el badge»: el estado vacío del home deja de
+anunciar un módulo que ya está en producción.
+
+S9. «instal el archify para generar le material de la presentancion quiero probarlo siempre y cuando
+si no me convence exista la opcion de eliminarlo»: se instala la skill fuera del repositorio, con una
+vía de desinstalación en un comando, y se comprueba que renderiza.
+
 ## Tasks
 
 | ID | Specs | Ruta | Commit |
@@ -39,6 +50,8 @@ concreta para la presentación. Sin instalar nada en el proyecto.
 | T3 | S3 | Reasignar cuentas del rol `transparencia` a `editor`/`admin` y limpiar filas huérfanas | `chore(rbac): reasignar el rol transparencia` |
 | T4 | S4 | Eliminar código muerto verificado | `chore(repo): quitar código sin uso` |
 | T5 | S5-S6 | Informe de impresiones y de Archify (sin código) | — |
+| T6 | S7-S8 | Retirar `SecureFileUpload::delete()` y el badge «Módulo de noticias en preparación» | `chore(admin): borrar solo es logico y el modulo ya esta` |
+| T7 | S9 | Instalar la skill Archify fuera del repo y probar un render | — |
 
 ## Log
 
@@ -87,3 +100,24 @@ y `OrgUnit::parent()`. Se conservó a propósito:
 - `SecureFileUpload::delete()`: sin llamadas. No es un resto del módulo institucional sino una
   capacidad que hoy nadie invoca: al borrar un banner o una noticia su archivo queda huérfano en
   disco. Se deja anotado como defecto, no se borra.
+
+L7 (usuario, verbatim): «has push, pr y merge, SecureFileUpload::delete() es viable usarlo ? si noes
+asi eliminalo recuerdo que el borrado debe ser un softdelete, badge «Módulo de noticias en preparación»
+elimina el badge.»
+
+L8 (S7, decidido — el defecto de L6 no era un defecto): el borrado de banners y noticias es **soft
+delete**, así que el archivo debe quedarse para que el registro se pueda restaurar. `delete()` no sólo
+no tenía llamadas: no debía tenerlas. Se eliminó el método y el log de seguridad que arrastraba; sin
+soft delete real (purgado definitivo) no hay nada que borrar hoy. El "archivo huérfano" deja de ser
+deuda y pasa a ser la garantía de restauración.
+
+L9 (S8, decidido): el badge vivía en el estado vacío del home, no en la sección pública de noticias.
+Se quitó la línea y el estado vacío quedó con las dos frases que explican el momento. Test
+`testTheEmptyHomeNoLongerClaimsTheNewsModuleIsInPreparation` (rojo antes, verde después).
+
+L10 (S9, hecho): skill instalada con `npx skills add https://archify.si --skill archify --agent
+opencode --global --copy --yes` en `~/.agents/skills/archify` (448 archivos copiados, sin symlinks).
+Render de prueba: `node ~/.agents/skills/archify/bin/archify.mjs render workflow
+examples/release-delivery.workflow.json /tmp/archify-smoke.html` → HTML autocontenido de 924 KB.
+Desinstalación en un comando: `npx skills remove archify --agent opencode --global --yes` (o borrar la
+carpeta). Nada quedó dentro del repositorio.
