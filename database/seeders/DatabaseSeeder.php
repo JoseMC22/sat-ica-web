@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -14,20 +13,23 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
+     *
+     * Production-safe on purpose: it only creates the advertising zone the site
+     * renders and the canonical institutional pages. Demo news, banners and org
+     * units live in DemoContentSeeder and are loaded explicitly, so a deploy never
+     * ends up with test content:
+     *
+     *     php artisan db:seed --class=DemoContentSeeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name'  => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Roles and permissions (RBAC): the panel needs them on a fresh install.
+        $this->call(RolesAndPermissionsSeeder::class);
 
         // Canonical "Quiénes Somos" pages (S10): created once, never overwritten.
         $this->call(AboutPagesSeeder::class);
 
-        // Advertising zones of the portal (S8): the four spaces the site renders.
+        // Advertising zone of the portal (S8): the only space the site renders.
         $this->call(BannerZonesSeeder::class);
     }
 }

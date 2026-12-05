@@ -129,6 +129,39 @@ Formatos aceptados: JPG, PNG y WebP. Para fotos, JPG o WebP; para logos con tran
 - Modo desarrollo con recarga en vivo: `npm run dev` (Vite dev server) en una terminal y `php artisan serve` en otra.
 - Los banners/zonas no existen por defecto: créalos desde el panel (módulo Publicidad) para ver la rotación en la home.
 - Expiración de banners: `php artisan banners:expire` (también corre diario vía scheduler).
+- Semillas: `php artisan db:seed` es **seguro para producción** — crea roles y permisos, la zona del hero y las páginas institucionales, nada más. El contenido de ejemplo (noticias, banners y organigrama) se carga sólo a pedido: `php artisan db:seed --class=DemoContentSeeder`.
+
+### Base de datos local con MariaDB
+
+El desarrollo corre sobre MariaDB 11.4 portable, **fuera del repositorio**, para probar el mismo motor que hay en cPanel:
+
+| Qué | Dónde |
+|---|---|
+| Servidor | `C:\Users\mcjos\tools\mariadb` |
+| Datos | `C:\Users\mcjos\tools\mariadb-data` |
+| Puerto | `3307` (no choca con el 3306 de una instalación del sistema) |
+| Base de desarrollo | `sat_ica`, importada con `database/mysql/00` → `05` |
+| Base de la suite | `sat_ica_test`, la crea y migra sola cada corrida |
+| Usuario de la app | `satica` |
+
+Arrancar el servidor (dejarlo en su propia consola):
+
+```bash
+cd /c/Users/mcjos/tools
+./mariadb/bin/mysqld.exe --datadir=C:/Users/mcjos/tools/mariadb-data \
+  --port=3307 --bind-address=127.0.0.1 --console
+```
+
+Apagarlo: `./mariadb/bin/mariadb-admin.exe -u root -proot -P 3307 shutdown`.
+
+Si el servidor está apagado la app falla con «SQLSTATE[HY000] [2002]»: no es un problema de la aplicación, es que falta levantar MariaDB. Para volver a SQLite, en el `.env`: `DB_CONNECTION=sqlite` y `DB_DATABASE` con la ruta absoluta de `database/database.sqlite`.
+
+Comprobar que el SQL de deploy quedó bien aplicado:
+
+```bash
+/c/Users/mcjos/tools/mariadb/bin/mariadb.exe -u satica -psatica -P 3307 -h 127.0.0.1 sat_ica -e 'SHOW TABLES'
+php artisan migrate:status    # todo «Ran», nada pendiente
+```
 - Contenido de Quiénes Somos: el seeder crea 5 páginas **sin publicar**. El módulo del panel que las editaba (páginas institucionales, normativa y transparencia) se retiró: ese contenido hoy solo se carga por datos (seeder o base de datos), no desde el panel.
 ## 🎯 Objetivo
 
