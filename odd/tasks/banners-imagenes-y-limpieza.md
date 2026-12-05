@@ -1,0 +1,66 @@
+# Banners solo imagen, medidas de subida y limpieza de restos
+
+Quinta vuelta del área de prensa: los banners quedan como imagen pura (sin botón propio), los
+formularios de subida declaran medidas y formato, se reasignan las cuentas del rol eliminado
+`transparencia` y se borra el código que quedó sin uso. Cierra con un informe sobre Archify.
+
+## Specs
+
+S1. «los banner son solo imagenes no llevaran boton, queda el ver mas...»: el banner no tiene texto
+de enlace propio. Se elimina el campo `cta_label` del formulario y de la base, y el carrusel
+mantiene el enlace fijo «Ver más…» sobre la creatividad cuando hay `link_url`.
+
+S2. «dejame el ancho y alto de las fotos de avatar, noticias, y banners para que se vean bien no
+quiero que se pixelen a la hora de subir y el formato recomendado»: cada formulario de subida declara
+ancho × alto recomendado y mínimo, formato y límite de peso; los valores declarados coinciden con el
+tamaño real con el que el sitio público renderiza cada imagen.
+
+S3. «reasignalos a editor y admin»: ninguna cuenta queda con el rol `transparencia`; las que lo
+tenían pasan a `editor` (o `admin`).
+
+S4. «elimina los resto de codigo que no se usen actualmente»: se borra sólo código sin uso
+verificable. No se toca lo que las páginas públicas institucionales siguen leyendo (modelos
+`AboutPage`, `LegalDocument`, `TransparencyItem` alimentan `/quienes-somos`, `/normativa` y
+`/transparencia`).
+
+S5. «a que te refieres con impresiones ?»: se explica la diferencia impresión/clic y se deja anotado
+si conviene medirlas. Contar impresiones no entra en esta tanda sin pedido explícito.
+
+S6. «me informaron sobre archify ... investiga eso ya que quiero mostrar a otras personas como
+funciona mi flujo de trabajo»: informe con qué es, qué produce, qué cuesta y una recomendación
+concreta para la presentación. Sin instalar nada en el proyecto.
+
+## Tasks
+
+| ID | Specs | Ruta | Commit |
+| --- | --- | --- | --- |
+| T1 | S1 | Quitar `cta_label` del banner (formulario, request, modelo, migración `dropColumn`, tests) | `feat(banners): los banners quedan sólo como imagen` |
+| T2 | S2 | Medidas y formato en los formularios de banner, noticia y avatar + validación de dimensiones | `feat(admin): medidas y formato recomendados en las subidas` |
+| T3 | S3 | Reasignar cuentas del rol `transparencia` a `editor`/`admin` y limpiar filas huérfanas | `chore(rbac): reasignar el rol transparencia` |
+| T4 | S4 | Eliminar código muerto verificado | `chore(repo): quitar código sin uso` |
+| T5 | S5-S6 | Informe de impresiones y de Archify (sin código) | — |
+
+## Log
+
+L1 (usuario, verbatim): «1- los banner son solo imagenes no llevaran boton, queda el ver mas...
+2- a que te refieres con impresiones ?
+3- esas fotos los ire agregando yo buscara unas de ejemplo dejame el ancho y alto de las fotos de
+avatar, noticias, y banners para que  se vean bien no quiero que se pixelen a la hora de subir y el
+formato recomendado.
+4- reasignalos a editor y admin
+5- elimina los resto de codigo que no se usen actualmente.
+otra cosa me informaron sobre archify para diagramar el flujo de mi sistema podrias crees que debemos
+usarlo ? investiga eso ya que quiero mostrar a otras personas como funciona mi flujo de trabajo
+cuando lo presente terminado.»
+
+L2 (respuesta a S5): una **impresión** es cada vez que el carrusel muestra un banner a un visitante;
+un **clic** es cuando alguien sigue su enlace. Hoy sólo se cuenta el clic, así que el panel no puede
+mostrar CTR (clics ÷ vistas). Medir impresiones necesita un contador por render del slide sin sesión ni
+identificador de visitante; no entra en esta tanda.
+
+L3 (S3, estado local): la base de desarrollo (`database/database.sqlite`) no tenía ninguna cuenta con
+el rol `transparencia`, así que el reasignado fue un no-op verificado. Se borraron las filas huérfanas
+que quedaban: el rol `transparencia` y los permisos `pages.view`/`pages.edit`. La base quedó con
+`admin, author, editor, publicidad, super-admin` y `editor` con 15 permisos. Para una base ya
+existente en producción el reasignado es un paso previo al despliegue y quedó documentado con SQL en
+`README.md` (borrar el rol con cuentas dentro las dejaría sin acceso al panel).
