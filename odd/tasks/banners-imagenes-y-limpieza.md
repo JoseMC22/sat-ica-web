@@ -64,3 +64,26 @@ que quedaban: el rol `transparencia` y los permisos `pages.view`/`pages.edit`. L
 `admin, author, editor, publicidad, super-admin` y `editor` con 15 permisos. Para una base ya
 existente en producción el reasignado es un paso previo al despliegue y quedó documentado con SQL en
 `README.md` (borrar el rol con cuentas dentro las dejaría sin acceso al panel).
+
+L4 (S1, decidido): el banner queda como imagen pura. Se borró `cta_label` del formulario, de
+`BannerRequest`, del modelo (con la columna, vía migración `2026_12_06_000000`) y `linkLabel()`
+devuelve el texto fijo «Ver más…». El carrusel sigue mostrando el enlace sólo cuando el banner tiene
+`link_url` e `is_clickable`.
+
+L5 (S2, decidido): las medidas van como texto de ayuda en el formulario y como tabla en el README, no
+como validación dura. Rechazar una foto real de 300 × 300 px por tamaño obliga a reeditarla sin
+ganar nitidez; el sistema ya declara su propio límite (2500 px de lado, 5 MB) y convierte a WebP.
+Los números declarados salen del render real: hero 1280 × 320 (4:1), tarjeta/nota 16:9, retrato en
+círculo 1:1.
+
+L6 (S4, auditoría): se borró sólo lo verificado sin referencias — `partials/zone-banner.blade.php`,
+`components/section-heading.blade.php`, las reglas CSS `.logo-img`, `.grid3`, `.pill-card`,
+`.satica-admin .b-exp` (y su entrada en el colapso de 900 px) y las relaciones `BannerZone::banners()`
+y `OrgUnit::parent()`. Se conservó a propósito:
+- `AboutPage`, `LegalDocument`, `TransparencyItem` con factories y seeder: siguen alimentando
+  `/quienes-somos`, `/normativa` y `/transparencia` desde `routes/web.php`.
+- `BannerRotationService::selectForZone()`: ninguna ruta lo usa (el hero va por `carouselForZone()`),
+  pero es el contrato de rotación ponderada con sus propios tests; borrarlo eliminaría cobertura.
+- `SecureFileUpload::delete()`: sin llamadas. No es un resto del módulo institucional sino una
+  capacidad que hoy nadie invoca: al borrar un banner o una noticia su archivo queda huérfano en
+  disco. Se deja anotado como defecto, no se borra.
