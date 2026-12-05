@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
@@ -75,16 +74,6 @@ class OrgUnit extends Model implements AuditableContract
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id')->orderBy('order')->orderBy('id');
-    }
-
-    /**
-     * Parent unit (null for roots and for units whose parent was deleted).
-     *
-     * @return BelongsTo<OrgUnit, $this>
-     */
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(self::class, 'parent_id');
     }
 
     /**

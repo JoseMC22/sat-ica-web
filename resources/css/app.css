@@ -174,13 +174,6 @@
         text-decoration: none;
     }
 
-    .logo-img {
-        display: block;
-        width: 40px;
-        height: 40px;
-        object-fit: contain;
-    }
-
     /* Artboard logo-mark slot: repurposed as the logo image slot (the artboard
        paints a 40px blue tile here). */
     .logo-mark {
@@ -837,32 +830,6 @@
         margin-bottom: 12px;
     }
 
-    .grid3 {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-        margin-top: 16px;
-    }
-
-    .pill-card {
-        border: 1px solid var(--color-ink-200);
-        border-radius: 12px;
-        padding: 20px;
-        background: #fff;
-        box-shadow: 0 1px 2px rgb(35 38 41 / 0.06);
-    }
-
-    .pill-card h3 {
-        font-size: 18px;
-        color: var(--color-brand-800);
-        margin-bottom: 6px;
-    }
-
-    .pill-card p {
-        font-size: 15px;
-        color: var(--color-ink-700);
-    }
-
     .team {
         background: var(--color-ink-50);
         border-top: 1px solid var(--color-ink-200);
@@ -1330,7 +1297,6 @@
         .relcols,
         .doc-cols,
         .toc ol,
-        .grid3,
         .team-grid {
             grid-template-columns: 1fr;
         }
@@ -2037,9 +2003,6 @@
     }
     .satica-admin .metrics b { font-variant-numeric: tabular-nums; color: var(--color-ink-900); }
     .satica-admin .metrics .ctr { margin-left: auto; color: #1f5c33; font-weight: 700; }
-
-    .satica-admin .b-exp { background: #eef0f3; color: #4b5057; border-color: var(--color-ink-300); }
-    .satica-admin .b-exp .dot { background: #7b8189; }
 
     .satica-admin .zactions { display: flex; gap: 6px; flex-wrap: wrap; }
     .satica-admin .zactions > * { flex: 1 1 auto; }
