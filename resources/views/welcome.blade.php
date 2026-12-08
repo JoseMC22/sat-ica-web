@@ -32,13 +32,16 @@
     @endphp
 
     {{-- Hero: the page's only <h1>; .hero carries the 160deg brand gradient over
-         the carousel. Slide 1 is always the frontis photograph: the banners of
-         the `home-hero` zone follow it, in display order, with an editable
-         "ver más" link that may point outside the site. --}}
+         the carousel. Slide 1 is the main banner: its photograph, the title, the
+         lead and the two calls to action come from the editable hero row
+         (`admin/banner-principal`), and the frontis photograph is only the
+         fallback while nobody uploaded one. The banners of the `home-hero` zone
+         follow it, in display order, with an editable "ver más" link that may
+         point outside the site. --}}
     <section class="hero" aria-labelledby="hero" data-hero-carousel data-hero-interval="7000">
         <div class="hero-media">
             <img class="hero-shot is-active"
-                 src="{{ asset('frontis.jpeg') }}"
+                 src="{{ $hero->imageUrl() ?? asset(\App\Models\HeroSection::FALLBACK_IMAGE) }}"
                  alt=""
                  fetchpriority="high"
                  decoding="async"
@@ -58,15 +61,14 @@
             <div>
                 <p class="eyebrow">{{ $siteLegalName }}</p>
                 <h1 id="hero" class="mb-4 text-[clamp(34px,4vw,52px)] font-bold leading-[1.08] tracking-[-.02em] text-balance">
-                    Administración tributaria transparente al servicio de Ica
+                    {{ $hero->title }}
                 </h1>
                 <p class="lead">
-                    Información institucional, normativa, noticias y servicios del SAT Ica en un solo lugar,
-                    con contenido accesible para todas las personas.
+                    {{ $hero->lead }}
                 </p>
                 <div class="cta-row">
-                    <a class="btn btn-secondary" href="{{ route('about.public') }}">Conoce la institución</a>
-                    <a class="btn btn-onDark" href="#noticias">Últimas noticias</a>
+                    <a class="btn btn-secondary" href="{{ $hero->primary_cta_url }}">{{ $hero->primary_cta_label }}</a>
+                    <a class="btn btn-onDark" href="{{ $hero->secondary_cta_url }}">{{ $hero->secondary_cta_label }}</a>
                 </div>
             </div>
 

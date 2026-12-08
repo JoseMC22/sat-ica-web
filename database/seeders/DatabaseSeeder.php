@@ -31,5 +31,8 @@ class DatabaseSeeder extends Seeder
 
         // Advertising zone of the portal (S8): the only space the site renders.
         $this->call(BannerZonesSeeder::class);
+
+        // Editable hero of the home page (S1): created once, never overwritten.
+        $this->call(HeroSectionSeeder::class);
     }
 }

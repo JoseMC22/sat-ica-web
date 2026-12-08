@@ -11,7 +11,12 @@
 --   3. role_has_permissions — the exact matrix of that seeder
 --   4. banner_zones — the single `home-hero` zone (1280x320) of
 --                     database/seeders/BannerZonesSeeder.php
---   5. users        — ONE placeholder super-admin
+--   5. hero_sections — the editable hero of the home page, one row,
+--                     of database/seeders/HeroSectionSeeder.php
+--   6. categories   — the six editorial categories of the news module.
+--                     The article form files each piece under one of them,
+--                     and the select is empty without them.
+--   7. users        — ONE placeholder super-admin
 --                     >>> CHANGE THE PASSWORD ON FIRST LOGIN <<<
 --
 -- All guard_name values are 'web' (the only guard of the app).
@@ -145,7 +150,28 @@ INSERT IGNORE INTO `banner_zones` (`name`, `key`, `width`, `height`, `created_at
     ('Home · hero', 'home-hero', 1280, 320, NOW(), NOW());
 
 -- ------------------------------------------------------------
--- 5. placeholder super-admin
+-- 5. hero_sections — the editable home hero (a single row)
+--
+--    Same copy database/seeders/HeroSectionSeeder.php creates on a
+--    fresh install. `INSERT ... WHERE NOT EXISTS` instead of
+--    INSERT IGNORE because the row has no unique key: re-running the
+--    file must never duplicate the hero, and must never overwrite
+--    the texts the editorial team already wrote.
+-- ------------------------------------------------------------
+INSERT INTO `hero_sections`
+    (`title`, `lead`, `primary_cta_label`, `primary_cta_url`,
+     `secondary_cta_label`, `secondary_cta_url`, `background_image_path`,
+     `created_at`, `updated_at`)
+SELECT 'Administración tributaria transparente al servicio de Ica',
+       'Información institucional, normativa, noticias y servicios del SAT Ica en un solo lugar, con contenido accesible para todas las personas.',
+       'Conoce la institución', '/quienes-somos',
+       'Últimas noticias', '#noticias', NULL,
+       NOW(), NOW()
+FROM (SELECT 1) AS `seed`
+WHERE NOT EXISTS (SELECT 1 FROM `hero_sections`);
+
+-- ------------------------------------------------------------
+-- 6. placeholder super-admin
 --
 --   email:    admin@example.com
 --   password: CambiarEstaClave123!   <<< CHANGE ME
@@ -156,6 +182,14 @@ INSERT IGNORE INTO `banner_zones` (`name`, `key`, `width`, `height`, `created_at
 -- the README; it is not a secret and it is the whole reason that
 -- password must be changed.
 -- ------------------------------------------------------------
+INSERT IGNORE INTO `categories` (`name`, `slug`, `description`, `created_at`, `updated_at`) VALUES
+    ('Noticias',      'noticias',      'Novedades y noticias institucionales del SAT Ica.',        NOW(), NOW()),
+    ('Comunicados',   'comunicados',   'Comunicados oficiales y avisos a la ciudadanía.',           NOW(), NOW()),
+    ('Normativa',     'normativa',     'Normas, resoluciones y disposiciones tributarias.',         NOW(), NOW()),
+    ('Transparencia', 'transparencia', 'Información pública y rendición de cuentas.',               NOW(), NOW()),
+    ('Eventos',       'eventos',       'Actividades, campañas y jornadas de la institución.',       NOW(), NOW()),
+    ('Institucional', 'institucional', 'Información sobre la institución y su organización.',       NOW(), NOW());
+
 INSERT IGNORE INTO `users`
     (`name`, `email`, `email_verified_at`, `password`, `created_at`, `updated_at`) VALUES
     ('Administrador SAT Ica', 'admin@example.com', NOW(),

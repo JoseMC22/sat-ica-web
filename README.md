@@ -125,6 +125,14 @@ Formatos aceptados: JPG, PNG y WebP. Para fotos, JPG o WebP; para logos con tran
 
 ### Notas de operacion
 
+- **Subida de imágenes y `php artisan serve`**: el comando limpia el entorno del proceso PHP hijo
+  (`ServeCommand::$passthroughVariables`: sólo pasan `APP_ENV`, `PATH`, `SYSTEMROOT`…). Sin `TMP` ni
+  `TEMP`, PHP en Windows usa `C:\Windows` como directorio temporal, que no es escribible, y **toda**
+  subida llega como `UPLOAD_ERR_NO_TMP_DIR` (error 6): el formulario responde «la imagen no se pudo
+  subir» aunque pese 384 KB. Arrancá el servidor con `php artisan serve --no-reload` (deja pasar el
+  entorno) o con el `php -S … -d upload_tmp_dir=…` de más arriba. El aviso de peso y formato ahora
+  aparece al elegir el archivo, antes de enviar el formulario.
+
 - El layout requiere `public/build/manifest.json`: si dejas sin `npm run build`, **todas las páginas van a 500** con `ViteManifestNotFoundException`.
 - Modo desarrollo con recarga en vivo: `npm run dev` (Vite dev server) en una terminal y `php artisan serve` en otra.
 - Los banners/zonas no existen por defecto: créalos desde el panel (módulo Publicidad) para ver la rotación en la home.

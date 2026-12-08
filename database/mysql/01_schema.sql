@@ -294,6 +294,23 @@ CREATE TABLE IF NOT EXISTS `banners` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
+-- hero_sections (editable home hero, single row)
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `hero_sections` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `title` VARCHAR(200) NOT NULL,
+    `lead` VARCHAR(500) NOT NULL,
+    `primary_cta_label` VARCHAR(60) NOT NULL,
+    `primary_cta_url` VARCHAR(2048) NOT NULL,
+    `secondary_cta_label` VARCHAR(60) NOT NULL,
+    `secondary_cta_url` VARCHAR(2048) NOT NULL,
+    `background_image_path` VARCHAR(255) NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
 -- org_units (organizational chart, materialized path)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `org_units` (

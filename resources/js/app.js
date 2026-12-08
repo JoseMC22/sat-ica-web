@@ -320,6 +320,104 @@ function initHeroCarousel() {
     });
 }
 
+// --- Admin file inputs ------------------------------------------------------
+
+/*
+ * Weight and format check of an admin image, on selection.
+ *
+ * Opt-in with `data-file-max-bytes`: the browser knows the size of the chosen
+ * file, the server only finds out after the transfer, so a 6 MB photograph used
+ * to come back as an error once the form was already sent. The verdict goes to
+ * the live regions named by `data-file-status` and `data-file-problem` — no
+ * inline handlers, as the CSP requires — and a file that would be refused is
+ * cleared so the form is not sent with it.
+ */
+
+const FILE_INPUT_SELECTOR = '[data-file-max-bytes]';
+
+/**
+ * Weight of a file as the editor reads it (KB under one megabyte).
+ *
+ * @param {number} bytes
+ * @returns {string}
+ */
+function fileWeight(bytes) {
+    if (bytes < 1024 * 1024) {
+        return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
+
+    return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+}
+
+/**
+ * Announce the weight and the format of every chosen file before it is sent.
+ */
+function initFileSizeHints() {
+    document.querySelectorAll(FILE_INPUT_SELECTOR).forEach((input) => {
+        if (!(input instanceof HTMLInputElement)) {
+            return;
+        }
+
+        const status = document.getElementById(input.dataset.fileStatus ?? '');
+        const problem = document.getElementById(input.dataset.fileProblem ?? '');
+        const limit = Number.parseInt(input.dataset.fileMaxBytes ?? '', 10);
+        const accepted = (input.getAttribute('accept') ?? '')
+            .split(',')
+            .map((type) => type.trim())
+            .filter((type) => type !== '');
+
+        const clear = () => {
+            [status, problem].forEach((node) => {
+                if (node !== null) {
+                    node.textContent = '';
+                    node.hidden = true;
+                }
+            });
+        };
+
+        input.addEventListener('change', () => {
+            clear();
+
+            const file = input.files?.[0];
+
+            if (file === undefined) {
+                input.removeAttribute('aria-invalid');
+
+                return;
+            }
+
+            const issues = [];
+
+            if (Number.isFinite(limit) && limit > 0 && file.size > limit) {
+                issues.push(`La imagen pesa ${fileWeight(file.size)} y el máximo es ${fileWeight(limit)}.`);
+            }
+
+            if (accepted.length > 0 && !accepted.includes(file.type)) {
+                issues.push('El archivo tiene que ser una imagen JPG, PNG o WebP.');
+            }
+
+            if (issues.length > 0) {
+                input.value = '';
+                input.setAttribute('aria-invalid', 'true');
+
+                if (problem !== null) {
+                    problem.textContent = `${issues.join(' ')} Elegí otra imagen.`;
+                    problem.hidden = false;
+                }
+
+                return;
+            }
+
+            input.removeAttribute('aria-invalid');
+
+            if (status !== null) {
+                status.textContent = `${file.name} · ${fileWeight(file.size)}: se guarda al enviar el formulario.`;
+                status.hidden = false;
+            }
+        });
+    });
+}
+
 // --- Alpine -----------------------------------------------------------------
 
 // Optional console handle, mirroring the upstream Alpine docs.
@@ -328,6 +426,7 @@ window.Alpine = Alpine;
 const startAlpine = () => {
     initOrgChartSorting();
     initHeroCarousel();
+    initFileSizeHints();
     Alpine.start();
 };
 

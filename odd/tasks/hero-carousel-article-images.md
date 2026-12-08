@@ -156,3 +156,9 @@ L18 (resuelto): dos cambios.
   el bloque de texto se oculta (sin colapsar el alto, así no salta el layout) y la creatividad se
   muestra **completa** (`object-fit: contain` sobre azul institucional) con el velo de marca reducido,
   en vez de recortarse con `cover` bajo un degradado al 88 %. El frontis conserva su recorte y su velo.
+
+L19 (spec superada): S2 («el banner principal será siempre el mismo que está ahora») queda sin efecto
+por `odd/tasks/hero-principal-editable.md`: el primer slide sigue siendo el principal, pero su
+fotografía, el título, la bajada y los dos botones ahora se editan en `admin/banner-principal`. La
+rutina del carrusel (banners de `home-hero` detrás del primer slide, texto oculto cuando el slide es un
+banner) no cambió.

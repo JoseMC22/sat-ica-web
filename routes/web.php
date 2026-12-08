@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\HeroSectionController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OrgUnitController;
 use App\Http\Controllers\BannerTrackingController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use App\Http\Middleware\AdvancedRateLimit;
 use App\Models\AboutPage;
 use App\Models\Article;
+use App\Models\HeroSection;
 use App\Models\LegalDocument;
 use App\Models\TransparencyItem;
 use App\Services\BannerRotationService;
@@ -34,8 +36,10 @@ Route::get('/', static fn () => view('welcome', [
         ->limit(3)
         ->with('category')
         ->get(),
-    // Hero carousel: the frontis photograph is slide 1 in the view and these
-    // banners follow it, in display order (highest weight first).
+    // Hero carousel: the editable hero (its photograph is slide 1) and, behind
+    // it, the banners of the `home-hero` zone in display order (highest weight
+    // first).
+    'hero'        => HeroSection::current(),
     'heroBanners' => app(BannerRotationService::class)->carouselForZone('home-hero', 4),
 ]))->name('home');
 
@@ -239,6 +243,24 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
         Route::put('/banners/{banner}', [BannerController::class, 'update'])->name('banners.update');
         Route::post('/banners/{banner}/publish', [BannerController::class, 'publish'])->name('banners.publish');
         Route::delete('/banners/{banner}', [BannerController::class, 'destroy'])->name('banners.destroy');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Admin panel - home hero / "banner principal" (S1)
+|--------------------------------------------------------------------------
+|
+| Same guard as the rest of the press area. One screen instead of a CRUD: the
+| hero is a single row and a single editorial decision, so there is no index,
+| no creation and no deletion to expose.
+|
+*/
+Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin'])])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(static function (): void {
+        Route::get('/banner-principal', [HeroSectionController::class, 'edit'])->name('hero.edit');
+        Route::put('/banner-principal', [HeroSectionController::class, 'update'])->name('hero.update');
     });
 
 /*
