@@ -20,13 +20,6 @@
             \Illuminate\Support\Facades\Vite::useCspNonce($cspNonce);
         }
 
-        // Module bar of the press area: every entry is a real route.
-        $modules = [
-            ['label' => 'Noticias',    'route' => 'admin.articles.index'],
-            ['label' => 'Banners',     'route' => 'admin.banners.index'],
-            ['label' => 'Organigrama', 'route' => 'admin.org-units.index'],
-        ];
-
         $current = 'admin.org-units.index';
     @endphp
 
@@ -41,11 +34,7 @@
             <div class="brandsub">Administración de contenido</div>
         </div>
 
-        <nav class="topnav" aria-label="Módulos del área de prensa">
-            @foreach ($modules as $module)
-                <a href="{{ route($module['route']) }}" @if ($module['route'] === $current) aria-current="page" @endif>{{ $module['label'] }}</a>
-            @endforeach
-        </nav>
+        @include('admin._nav', ['current' => $current])
 
         <div class="topright">
             <span class="user">

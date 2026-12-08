@@ -20,13 +20,6 @@
             \Illuminate\Support\Facades\Vite::useCspNonce($cspNonce);
         }
 
-        // Module bar of the press area: every entry is a real route.
-        $modules = [
-            ['label' => 'Noticias',    'route' => 'admin.articles.index'],
-            ['label' => 'Banners',     'route' => 'admin.banners.index'],
-            ['label' => 'Organigrama', 'route' => 'admin.org-units.index'],
-        ];
-
         $current = 'admin.banners.index';
     @endphp
 
@@ -41,11 +34,7 @@
             <div class="brandsub">Administración de contenido</div>
         </div>
 
-        <nav class="topnav" aria-label="Módulos del área de prensa">
-            @foreach ($modules as $module)
-                <a href="{{ route($module['route']) }}" @if ($module['route'] === $current) aria-current="page" @endif>{{ $module['label'] }}</a>
-            @endforeach
-        </nav>
+        @include('admin._nav', ['current' => $current])
 
         <div class="topright">
             <span class="user">
@@ -80,6 +69,51 @@
 
     @if (session('error'))
         <p class="alert" role="alert">{{ session('error') }}</p>
+    @endif
+
+    {{-- The home hero is the first slide of the same carousel as the banners of
+         the `home-hero` zone, so it lives in this module instead of a menu entry
+         of its own. It is singled out from the filters: a search is about
+         banners, and the hero is a single editable row. --}}
+    @if ($search === '')
+        <section class="zone" aria-labelledby="home-hero-principal">
+            <div class="zone-head">
+                <h2 id="home-hero-principal">Banner principal</h2>
+                <span class="size">Portada</span>
+                <span class="meta">Primer slide del carrusel &middot; texto, botones y fotografía</span>
+            </div>
+
+            <div class="bgrid">
+                <article class="bcard">
+                    <div class="preview{{ $hero->imageUrl() !== null ? ' has-image' : '' }}" aria-hidden="true">
+                        @if ($hero->imageUrl() !== null)
+                            <img src="{{ $hero->imageUrl() }}" alt="" loading="lazy" decoding="async">
+                        @else
+                            <span>{{ $hero->title }}</span>
+                            <span>SAT ICA</span>
+                        @endif
+                    </div>
+
+                    <h3>{{ $hero->title }}</h3>
+
+                    <div class="meta-row">
+                        <span class="badge b-pub">
+                            <span class="dot"></span>Fijo
+                        </span>
+                        <span>No rota: abre el carrusel</span>
+                    </div>
+
+                    <div class="metrics">
+                        <span>{{ $hero->lead }}</span>
+                    </div>
+
+                    <div class="zactions">
+                        <a class="btn btn-sm" href="{{ route('admin.hero.edit') }}">Editar banner principal</a>
+                        <a class="btn btn-sm" href="{{ route('home') }}" target="_blank" rel="noopener">Ver la portada</a>
+                    </div>
+                </article>
+            </div>
+        </section>
     @endif
 
     {{-- Only the search term is bound here; everything else is derived. --}}

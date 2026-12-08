@@ -7,7 +7,7 @@
     is the page body, which starts with a `.page-head`.
 
     The module bar lives here so every screen of the area lists exactly the same
-    modules: Noticias, Banners y Organigrama.
+    modules: Noticias, Banners, Banner principal y Organigrama.
 --}}
 @props([
     'title',
@@ -21,12 +21,8 @@
         \Illuminate\Support\Facades\Vite::useCspNonce($cspNonce);
     }
 
-    // Module bar of the press area: every entry is a real route.
-    $modules = [
-        ['label' => 'Noticias',    'route' => 'admin.articles.index'],
-        ['label' => 'Banners',     'route' => 'admin.banners.index'],
-        ['label' => 'Organigrama', 'route' => 'admin.org-units.index'],
-    ];
+    // Route of the module in use; the bar itself lives in admin/_nav.blade.php
+    // so every screen of the area lists the same modules.
 @endphp
 <!DOCTYPE html>
 <html lang="es">
@@ -36,7 +32,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} &middot; Administración SAT Ica</title>
 
-    @vite(['resources/css/app.css'])
+    {{-- The stylesheet of the panel and the entry point that reviews the chosen
+         photograph before the form is sent (resources/js/app.js). --}}
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="satica-admin">
 <header class="topbar">
@@ -47,11 +45,7 @@
             <div class="brandsub">Administración de contenido</div>
         </div>
 
-        <nav class="topnav" aria-label="Módulos del área de prensa">
-            @foreach ($modules as $module)
-                <a href="{{ route($module['route']) }}" @if ($module['route'] === $current) aria-current="page" @endif>{{ $module['label'] }}</a>
-            @endforeach
-        </nav>
+        @include('admin._nav', ['current' => $current])
 
         <div class="topright">
             <span class="user">

@@ -9,6 +9,7 @@ use App\Http\Requests\StoreBannerRequest;
 use App\Http\Requests\UpdateBannerRequest;
 use App\Models\Banner;
 use App\Models\BannerZone;
+use App\Models\HeroSection;
 use App\Services\SecureFileUpload;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
@@ -136,6 +137,9 @@ class BannerController extends Controller
             'zonesTotal' => $zones->count(),
             'counts'     => $this->stateCounts($banners, $now),
             'search'     => $search,
+            // The hero is the first slide of the portada carousel: same module,
+            // one screen less to find it (S3 of the hero round).
+            'hero' => HeroSection::current(),
         ]);
     }
 
