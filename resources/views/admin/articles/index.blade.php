@@ -140,10 +140,25 @@
                 @forelse ($articles as $article)
                     <tr>
                         <td class="t-title">
-                            {{ $article->title }}
-                            @if ($article->excerpt)
-                                <small>{{ \Illuminate\Support\Str::limit($article->excerpt, 70) }}</small>
-                            @endif
+                            <div class="t-main">
+                                @if (filled($thumbnail = $article->imageUrl()))
+                                    <img
+                                        src="{{ $thumbnail }}"
+                                        alt=""
+                                        width="72"
+                                        height="40"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="thumb"
+                                    >
+                                @endif
+                                <div class="t-copy">
+                                    {{ $article->title }}
+                                    @if ($article->excerpt)
+                                        <small>{{ \Illuminate\Support\Str::limit($article->excerpt, 70) }}</small>
+                                    @endif
+                                </div>
+                            </div>
                         </td>
                         <td><span class="slug">{{ $article->slug }}</span></td>
                         <td>
