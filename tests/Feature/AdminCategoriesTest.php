@@ -217,6 +217,12 @@ class AdminCategoriesTest extends TestCase
             ->assertSee('value="prensa"', false)
             ->assertSee('Cobertura diaria.')
             ->assertSee(\route('admin.categories.update', $category), false);
+
+        // S5/PRESERVE: sin noticias asignadas el slug se sigue pudiendo editar.
+        $this->assertDoesNotMatchRegularExpression(
+            '/id="field-slug"[^>]*disabled/',
+            (string) $response->getContent(),
+        );
     }
 
     /**
@@ -270,6 +276,122 @@ class AdminCategoriesTest extends TestCase
             'id'   => $category->id,
             'slug' => 'prensa-regional',
         ]);
+    }
+
+    /**
+     * S5: el slug de una categoría con noticias no se cambia. La pantalla lo
+     * muestra deshabilitado —como hace el editor de noticias con el slug de una
+     * noticia publicada— y el servidor rechaza el cambio con un mensaje en
+     * español en vez de aceptarlo en silencio.
+     */
+    public function testUpdateRefusesToChangeTheSlugOfACategoryWithArticles(): void
+    {
+        $editor   = $this->editor();
+        $category = Category::factory()->create(['name' => 'Prensa', 'slug' => 'prensa-regional']);
+
+        Article::factory()->create(['user_id' => $editor->id, 'category_id' => $category->id]);
+
+        $html = (string) $this->actingAs($editor)
+            ->get('/admin/categorias/' . $category->id . '/edit')
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/id="field-slug"[^>]*disabled/',
+            $html,
+            'el slug de una categoría con noticias debe mostrarse deshabilitado',
+        );
+
+        $response = $this->actingAs($editor)
+            ->from('/admin/categorias/' . $category->id . '/edit')
+            ->put(\route('admin.categories.update', $category), [
+                'name' => 'Prensa',
+                'slug' => 'prensa-nueva',
+            ]);
+
+        $response->assertRedirect('/admin/categorias/' . $category->id . '/edit')
+            ->assertSessionHasErrors('slug');
+
+        $this->assertSame(
+            'El slug no se puede cambiar: hay noticias que usan el enlace actual.',
+            \session('errors')->first('slug'),
+        );
+
+        $this->assertDatabaseHas('categories', ['id' => $category->id, 'slug' => 'prensa-regional']);
+        $this->assertDatabaseMissing('categories', ['slug' => 'prensa-nueva']);
+    }
+
+    /**
+     * S5: un envío sin slug de una categoría con noticias conserva el guardado
+     * en vez de derivar uno nuevo desde el nombre.
+     */
+    public function testUpdateKeepsTheStoredSlugWhenTheLockedFieldArrivesEmpty(): void
+    {
+        $editor   = $this->editor();
+        $category = Category::factory()->create(['name' => 'Prensa', 'slug' => 'prensa']);
+
+        Article::factory()->create(['user_id' => $editor->id, 'category_id' => $category->id]);
+
+        // Si el request derivara el slug del nombre, aquí quedaría
+        // `prensa-regional`; el guardado tiene que sobrevivir al envío vacío.
+        $this->actingAs($editor)
+            ->put(\route('admin.categories.update', $category), [
+                'name' => 'Prensa regional',
+                'slug' => '',
+            ])
+            ->assertRedirect(\route('admin.categories.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('categories', [
+            'id'   => $category->id,
+            'name' => 'Prensa regional',
+            'slug' => 'prensa',
+        ]);
+        $this->assertDatabaseMissing('categories', ['slug' => 'prensa-regional']);
+    }
+
+    /**
+     * S5: las cinco rutas de la pantalla exigen `categories.manage`, no sólo el
+     * rol del área: un `author` y un `publicidad` reciben 403 en todas y no
+     * crean, cambian ni borran ninguna fila.
+     */
+    public function testEveryCategoriesRouteRefusesARoleWithoutThePermission(): void
+    {
+        $category = Category::factory()->create(['name' => 'Prensa', 'slug' => 'prensa']);
+
+        foreach (['author', 'publicidad'] as $role) {
+            $user = User::factory()->create();
+            $user->assignRole($role);
+
+            $this->actingAs($user)->get('/admin/categorias')->assertForbidden();
+
+            $this->actingAs($user)
+                ->post('/admin/categorias', [
+                    'name' => 'Categoría nueva',
+                    'slug' => 'categoria-nueva',
+                ])
+                ->assertForbidden();
+
+            $this->actingAs($user)
+                ->get('/admin/categorias/' . $category->id . '/edit')
+                ->assertForbidden();
+
+            $this->actingAs($user)
+                ->put('/admin/categorias/' . $category->id, [
+                    'name' => 'Prensa cambiada',
+                    'slug' => 'prensa-cambiada',
+                ])
+                ->assertForbidden();
+
+            $this->actingAs($user)
+                ->delete('/admin/categorias/' . $category->id)
+                ->assertForbidden();
+
+            $this->assertDatabaseCount('categories', 1);
+            $this->assertDatabaseHas('categories', ['id' => $category->id, 'slug' => 'prensa']);
+            $this->assertDatabaseMissing('categories', ['slug' => 'categoria-nueva']);
+            $this->assertDatabaseMissing('categories', ['slug' => 'prensa-cambiada']);
+        }
     }
 
     /**

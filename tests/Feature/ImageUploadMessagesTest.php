@@ -162,6 +162,27 @@ class ImageUploadMessagesTest extends TestCase
     }
 
     /**
+     * S1/S5: la obligatoriedad de la imagen la sostiene `prepareForValidation()`
+     * de cada request, no un `required` sobre el archivo (que reemplazaría la
+     * frase propia por el mensaje genérico de Laravel). Se fija por JSON, sobre
+     * los dos endpoints que comparten la regla de subida.
+     */
+    public function testTheMissingImageIsRefusedWithItsOwnSentenceOnBothEndpoints(): void
+    {
+        $this->actingAs($this->editor())
+            ->postJson('/admin/banners', ['title' => 'Sin imagen', 'status' => 'draft'])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.image', ['La imagen del banner es obligatoria.']);
+
+        $this->actingAs($this->editor())
+            ->postJson('/admin/media', [])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.file', ['Debe seleccionar un archivo.']);
+
+        $this->assertDatabaseMissing('banners', ['title' => 'Sin imagen']);
+    }
+
+    /**
      * PRESERVE: a media upload without a file keeps its own refusal.
      */
     public function testAMediaUploadWithoutAFileIsStillRefused(): void

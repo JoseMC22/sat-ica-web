@@ -27,6 +27,11 @@ use Illuminate\Http\Request;
  * and the refusal is explained in Spanish. The categories table has no foreign
  * key from `articles`, so blocking it here is the only thing that keeps a
  * deletion from orphaning published news.
+ *
+ * For the same reason the slug freezes as soon as an article files under the
+ * category (S5): the stored slug is the link the news already circulate with.
+ * self::slugIsLocked() is the single answer both the edit form and
+ * CategoryRequest rely on.
  */
 class CategoryController extends Controller
 {
@@ -69,7 +74,8 @@ class CategoryController extends Controller
         $this->ensureCanManageCategories($request);
 
         return \view('admin.categories.edit', [
-            'category' => $category,
+            'category'   => $category,
+            'slugLocked' => self::slugIsLocked($category),
         ]);
     }
 
@@ -78,7 +84,13 @@ class CategoryController extends Controller
      */
     public function update(CategoryRequest $request, Category $category): RedirectResponse
     {
-        $category->update($request->validated());
+        $data = $request->validated();
+
+        if (self::slugIsLocked($category)) {
+            unset($data['slug']);
+        }
+
+        $category->update($data);
 
         return \redirect()
             ->route('admin.categories.index')
@@ -114,6 +126,18 @@ class CategoryController extends Controller
         return \redirect()
             ->route('admin.categories.index')
             ->with('status', "Categoría «{$name}» eliminada correctamente.");
+    }
+
+    /**
+     * Slug of a category that is already the link of a news story.
+     *
+     * Same rule as the article editor (ArticleController::slugIsLocked), one
+     * level up: the slug of a category is the URL its news are reached through,
+     * so it stops being editable the moment the first article depends on it.
+     */
+    public static function slugIsLocked(Category $category): bool
+    {
+        return $category->articles()->exists();
     }
 
     /**

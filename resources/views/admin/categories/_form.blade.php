@@ -10,9 +10,15 @@
      | The slug is optional on creation: the server generates it from the name
      | with Str::slug and checks its uniqueness, so a generated slug that is
      | already taken comes back as a field error instead of a database error.
+     |
+     | `$slugLocked` (S5) comes from CategoryController::slugIsLocked(): while an
+     | article links to the category the field is disabled, exactly like the
+     | slug of a published article in the news editor, and the server keeps the
+     | stored value instead of deriving a new one.
      */
     $category = $category ?? null;
     $isEdit = $category instanceof \App\Models\Category;
+    $slugLocked = $slugLocked ?? false;
 @endphp
 
 <form method="POST" action="{{ $action }}">
@@ -36,7 +42,10 @@
             :value="$category?->slug"
             placeholder="comunicados-oficiales"
             autocomplete="off"
-            help="Solo minúsculas, números y guiones. Si se deja vacío se genera a partir del nombre. Cambialo sólo mientras ninguna noticia lo use como enlace."
+            :disabled="$slugLocked"
+            :help="$slugLocked
+                ? 'El slug queda fijo porque hay noticias que lo usan como enlace: cambiarlo rompería esos enlaces. Se puede editar mientras ninguna noticia use la categoría.'
+                : 'Solo minúsculas, números y guiones. Si se deja vacío se genera a partir del nombre. Cambialo sólo mientras ninguna noticia lo use como enlace.'"
         />
 
         <div class="flex flex-col gap-3">

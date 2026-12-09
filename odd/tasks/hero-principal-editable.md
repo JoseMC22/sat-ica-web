@@ -34,8 +34,8 @@ slide, y el bloque de texto se sigue ocultando cuando el slide mostrado es un ba
 | ID | Specs | Ruta | Commit |
 | --- | --- | --- | --- |
 | T1 | S3 | Migración `hero_sections`, modelo `HeroSection`, seeder y SQL de despliegue | `c58016b` |
-| T2 | S2, S4 | `HeroSectionRequest`, `Admin\HeroSectionController`, rutas, vistas y entrada en la barra | `c58016b` (request y rutas) + `8b6597b` (vistas) |
-| T3 | S1 | `welcome.blade.php` y la ruta `/` consumen la fila editable | `8b6597b` |
+| T2 | S2, S4 | `HeroSectionRequest`, `Admin\HeroSectionController`, rutas, vistas y entrada en la barra | `c58016b` (request y rutas) + `8b6597b` (vistas) + `0bc0f00` (barra) |
+| T3 | S1 | `welcome.blade.php` y la ruta `/` consumen la fila editable | `c58016b` (datos de la ruta) + `8b6597b` (portada) |
 | T4 | S5 | Tests de la pantalla y la portada; suite, Pint y PHPStan | `8b6597b` (`AdminHeroSectionTest`) + `0bc0f00` (`AdminNavModulesTest`) |
 
 Entregado en el PR #12 (merge `889cee3`). La entrada de la barra de módulos de S2 terminó siendo

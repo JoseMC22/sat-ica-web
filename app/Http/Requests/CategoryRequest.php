@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Models\Category;
 use App\Models\User;
 use App\Rules\SafeInput;
@@ -22,6 +23,12 @@ use Illuminate\Validation\Rule;
  * `prensa` collides with a stored `prensa` and comes back as a field error
  * instead of a database error. On edit the row being edited is ignored by the
  * unique rule, so saving without touching the slug never conflicts with itself.
+ *
+ * The slug is frozen as soon as a news article links to it (S5): the field is
+ * rendered disabled, a browser sends nothing for it, and the stored value is
+ * kept instead of regenerating a new one from the name. A submission that
+ * carries a different value is refused with a message in Spanish and filed
+ * under the `slug` field, never accepted in silence.
  */
 class CategoryRequest extends AdminPageRequest
 {
@@ -48,14 +55,8 @@ class CategoryRequest extends AdminPageRequest
         $ignore   = $category instanceof Category ? (int) $category->getKey() : null;
 
         return [
-            'name' => ['required', 'string', 'min:3', 'max:100', new SafeInput],
-            'slug' => [
-                'required',
-                'string',
-                'max:100',
-                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-                Rule::unique('categories', 'slug')->ignore($ignore),
-            ],
+            'name'        => ['required', 'string', 'min:3', 'max:100', new SafeInput],
+            'slug'        => $this->slugRules($category, $ignore),
             'description' => ['nullable', 'string', 'max:500', new SafeInput],
         ];
     }
@@ -81,6 +82,11 @@ class CategoryRequest extends AdminPageRequest
 
     /**
      * Derive the slug from the name when it was left empty.
+     *
+     * A category with articles keeps the slug it already has: the disabled
+     * field submits nothing, and deriving a new slug from the name would break
+     * the links that are already in circulation without saying so. A submission
+     * that does carry a different value is refused by the slug rules.
      */
     protected function prepareForValidation(): void
     {
@@ -90,8 +96,44 @@ class CategoryRequest extends AdminPageRequest
             return;
         }
 
+        $category = $this->route('category');
+
+        if ($category instanceof Category && CategoryController::slugIsLocked($category)) {
+            $this->merge(['slug' => $category->slug]);
+
+            return;
+        }
+
         $name = $this->input('name');
 
         $this->merge(['slug' => \is_string($name) ? Str::slug($name) : '']);
+    }
+
+    /**
+     * Rules for the slug.
+     *
+     * While no article links to it the slug is free (unique, never empty); once
+     * an article uses it, the only accepted value is the stored one. The lock
+     * lives in CategoryController::slugIsLocked(), the same value the form uses
+     * to disable the field, so the screen and the server cannot disagree.
+     *
+     * @return array<int, mixed>
+     */
+    private function slugRules(mixed $category, ?int $ignore): array
+    {
+        $shape = ['string', 'max:100', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'];
+
+        if (! $category instanceof Category || ! CategoryController::slugIsLocked($category)) {
+            return ['required', ...$shape, Rule::unique('categories', 'slug')->ignore($ignore)];
+        }
+
+        return [
+            ...$shape,
+            static function (string $attribute, mixed $value, \Closure $fail) use ($category): void {
+                if ($value !== $category->slug) {
+                    $fail('El slug no se puede cambiar: hay noticias que usan el enlace actual.');
+                }
+            },
+        ];
     }
 }
