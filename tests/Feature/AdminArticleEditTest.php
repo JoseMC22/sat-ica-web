@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use OwenIt\Auditing\Models\Audit;
 use Tests\TestCase;
 
@@ -88,6 +89,45 @@ class AdminArticleEditTest extends TestCase
             ->assertSee('type="file"', false)
             ->assertSee('accept="image/jpeg,image/png,image/webp"', false)
             ->assertSee('enctype="multipart/form-data"', false);
+    }
+
+    /**
+     * The editor shows the stored photograph, not only its path: whoever is about
+     * to replace the featured image has to recognise the one the news item carries
+     * today. Without a photograph there is nothing to preview.
+     */
+    public function testEditScreenPreviewsTheStoredImageOnlyWhenThereIsOne(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('articles/vigente.webp', 'contenido');
+
+        $editor = $this->editor();
+
+        $withImage = Article::factory()->published()->create([
+            'user_id'    => $editor->id,
+            'image_path' => 'articles/vigente.webp',
+        ]);
+
+        $withoutImage = Article::factory()->published()->create([
+            'user_id'    => $editor->id,
+            'image_path' => null,
+        ]);
+
+        $url = Storage::disk('public')->url('articles/vigente.webp');
+
+        $this->actingAs($editor)
+            ->get(\route('admin.articles.edit', $withImage))
+            ->assertOk()
+            ->assertSee('<img', false)
+            ->assertSee('src="' . $url . '"', false)
+            ->assertSee('id="image-preview"', false)
+            ->assertSee('Imagen actual: articles/vigente.webp');
+
+        $this->actingAs($editor)
+            ->get(\route('admin.articles.edit', $withoutImage))
+            ->assertOk()
+            ->assertDontSee($url, false)
+            ->assertDontSee('id="image-preview"', false);
     }
 
     public function testPermissionsCardDescribesTheCurrentRole(): void
