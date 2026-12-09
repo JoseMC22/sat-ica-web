@@ -6,7 +6,6 @@ namespace Tests\Feature;
 
 use App\Models\HeroSection;
 use App\Models\User;
-use Database\Seeders\HeroSectionSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -173,26 +172,23 @@ class AdminHeroSectionTest extends TestCase
     }
 
     /**
-     * S3: the seeder creates the single row once and never overwrites what the
-     * editorial team already wrote.
+     * S3: the model creates the single row once, on first read, and never
+     * overwrites what the editorial team already wrote.
      */
-    public function testTheSeederCreatesOneRowAndNeverOverwritesIt(): void
+    public function testCurrentCreatesOneRowAndNeverOverwritesIt(): void
     {
-        $this->seed(HeroSectionSeeder::class);
-        $this->seed(HeroSectionSeeder::class);
+        HeroSection::current();
+        HeroSection::current();
 
         $this->assertDatabaseCount('hero_sections', 1);
 
         $hero = HeroSection::current();
         $hero->update(['title' => 'Título escrito por prensa']);
 
-        $this->seed(HeroSectionSeeder::class);
-
         $this->assertDatabaseCount('hero_sections', 1);
         $this->assertSame('Título escrito por prensa', HeroSection::current()?->title);
     }
 
-    /**
     /**
      * S2: a transfer PHP could not complete is reported by its own cause.
      *
@@ -203,7 +199,7 @@ class AdminHeroSectionTest extends TestCase
      */
     public function testAFailedTransferIsExplainedByItsCauseAndNotByTheSize(): void
     {
-        $this->seed(HeroSectionSeeder::class);
+        HeroSection::current();
 
         $path = (string) \tempnam(\sys_get_temp_dir(), 'hero');
         \file_put_contents($path, 'RIFF-webp-placeholder');
@@ -225,7 +221,7 @@ class AdminHeroSectionTest extends TestCase
      */
     public function testAnOversizedImageIsRefusedWithItsRealWeight(): void
     {
-        $this->seed(HeroSectionSeeder::class);
+        HeroSection::current();
 
         $this->actingAs($this->editor())
             ->put(\route('admin.hero.update'), $this->copy([

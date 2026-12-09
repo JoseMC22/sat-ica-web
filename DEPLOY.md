@@ -159,9 +159,9 @@ php artisan migrate --force
 #   database/mysql/02_indexes.sql           opcional
 #   database/mysql/03_views.sql             opcional
 #   database/mysql/04_procedures.sql        opcional
-#   database/mysql/05_seed.sql              roles, zona home-hero, admin
-# Tras el import, `php artisan migrate --force` debe decir "Nothing to migrate"
-# y hay que cambiar la contraseña del admin de arranque (admin@example.com).
+# Después del import, `php artisan migrate --force` crea la matriz de roles y
+# permisos (el proyecto no trae seeders ni datos de ejemplo) y la cuenta
+# administrativa se crea con `php artisan admin:create`.
 
 # Optimizar
 php artisan config:cache

@@ -15,10 +15,11 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
  * Editable content of the home hero ("banner principal", S1).
  *
  * A singleton row: `current()` creates it from the copy the home renders today
- * the first time anything asks for it, and `HeroSectionSeeder` guarantees the
- * same row on a fresh install (S3). Every write is audited like the rest of the
- * institutional content (S2) and nothing here is ever deleted: the hero is the
- * frame of the home page, not a record with a lifecycle.
+ * the first time anything asks for it, so a fresh install — the project ships no
+ * seed data — still renders a hero instead of an empty frame (S3). Every write is
+ * audited like the rest of the institutional content (S2) and nothing here is
+ * ever deleted: the hero is the frame of the home page, not a record with a
+ * lifecycle.
  *
  * @property int         $id
  * @property string      $title

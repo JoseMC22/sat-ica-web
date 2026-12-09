@@ -9,9 +9,12 @@ use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
- * Role matrix of Database\Seeders\RolesAndPermissionsSeeder, as documented in
- * SECURITY.md.
+ * Role matrix created by the `insert_roles_and_permissions` migration, as
+ * documented in SECURITY.md.
  *
+ * The matrix is not seed data: the project ships none, and the migration is what
+ * makes `php artisan migrate` leave a fresh install with the authorization
+ * contract the policies read.
  * The press role (`editor`) is the single newsroom of the SAT ICA: it writes
  * the news, the advertising and the org chart. The institutional pages module
  * and the `transparencia` role that existed only to reach it were retired in

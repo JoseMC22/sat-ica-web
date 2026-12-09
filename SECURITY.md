@@ -391,7 +391,11 @@ class RequireTwoFactor
 
 ## 5. RBAC (Control de Acceso Basado en Roles)
 
-### Roles y Permisos (`database/seeders/RolesAndPermissionsSeeder.php`)
+### Roles y Permisos (migración `database/migrations/2026_12_09_000000_insert_roles_and_permissions.php`)
+
+La matriz es contrato de la aplicación, no dato de ejemplo: la crea la migración
+(`INSERT IGNORE`, idempotente), así que `php artisan migrate` deja una
+instalación nueva con los permisos y roles listos. El proyecto no trae seeders.
 ```php
 <?php
 

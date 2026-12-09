@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests;
 
-use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Contracts\Support\MessageBag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -26,8 +25,9 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        // RBAC roles must exist for authorization tests.
-        $this->seed(RolesAndPermissionsSeeder::class);
+        // Roles and permissions are not seed data: the
+        // `insert_roles_and_permissions` migration establishes them on every
+        // fresh schema, so the RBAC assertions run against the real matrix.
     }
 
     /**

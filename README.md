@@ -31,7 +31,7 @@ php artisan key:generate
 # 4. Base de datos local (SQLite por defecto en desarrollo)
 #    - crear el archivo vacío si es la primera vez
 type nul > database\database.sqlite   # Linux/mac: touch database/database.sqlite
-php artisan migrate --seed
+php artisan migrate
 
 # 5. Enlace public/storage (una sola vez)
 php artisan storage:link
@@ -86,7 +86,7 @@ Además, las respuestas llevan los headers de seguridad:
 
 - URL: `http://127.0.0.1:8000/admin`
 - Login con usuario + contraseña + **2FA obligatorio** para roles `super-admin`/`admin`.
-- Los 5 roles de panel (`super-admin, admin, editor, author, publicidad`) se crean con `php artisan migrate --seed` (RolesAndPermissionsSeeder). El rol `transparencia` ya no existe: se retiró junto con el módulo institucional del panel.
+- Los 5 roles de panel (`super-admin, admin, editor, author, publicidad`) y sus 27 permisos los crea la migración `2026_12_09_000000_insert_roles_and_permissions`: `php artisan migrate` es todo lo que hace falta. El rol `transparencia` ya no existe: se retiró junto con el módulo institucional del panel.
 - El módulo de banners admite **sólo `editor` y `admin`**. El rol `publicidad` conserva sus permisos pero ya no abre ninguna pantalla, así que tampoco entra al panel (`User::canAccessPanel`): una cuenta con ese rol debe reasignarse a `editor` o `admin` antes de desplegar.
 - Al desplegar sobre una base que **ya existía**, el rol `transparencia` y los permisos `pages.view`/`pages.edit` quedan como filas huérfanas que no otorgan nada. Reasignar antes del despliegue las cuentas que los tuvieran (quedan sin acceso al panel si no) y borrar las filas:
 
@@ -137,7 +137,7 @@ Formatos aceptados: JPG, PNG y WebP. Para fotos, JPG o WebP; para logos con tran
 - Modo desarrollo con recarga en vivo: `npm run dev` (Vite dev server) en una terminal y `php artisan serve` en otra.
 - Los banners/zonas no existen por defecto: créalos desde el panel (módulo Publicidad) para ver la rotación en la home.
 - Expiración de banners: `php artisan banners:expire` (también corre diario vía scheduler).
-- Semillas: `php artisan db:seed` es **seguro para producción** — crea roles y permisos, la zona del hero y las páginas institucionales, nada más. El contenido de ejemplo (noticias, banners y organigrama) se carga sólo a pedido: `php artisan db:seed --class=DemoContentSeeder`.
+- Sin datos de ejemplo: el proyecto **no trae seeders**. `php artisan db:seed` no escribe nada y la base queda como una instalación nueva — sin páginas institucionales, sin zona publicitaria, sin categorías y sin hero cargado. Ese contenido se crea desde el panel. La cuenta administrativa se crea a mano con `php artisan admin:create --email=... --password=...` (mínimo 12 caracteres).
 
 ### Base de datos local con MariaDB
 
@@ -256,8 +256,8 @@ php artisan key:generate
 
 # 5. Configurar .env (ver sección Configuración)
 
-# 6. Migraciones y seeders
-php artisan migrate --seed
+# 6. Migraciones (esquema y matriz de roles/permisos; sin seeders)
+php artisan migrate
 
 # 7. Storage link
 php artisan storage:link

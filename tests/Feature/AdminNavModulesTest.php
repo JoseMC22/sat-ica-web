@@ -8,7 +8,6 @@ use App\Models\Banner;
 use App\Models\HeroSection;
 use App\Models\OrgUnit;
 use App\Models\User;
-use Database\Seeders\HeroSectionSeeder;
 use Tests\TestCase;
 
 /**
@@ -126,8 +125,6 @@ class AdminNavModulesTest extends TestCase
     private function seedHero(): HeroSection
     {
         HeroSection::query()->delete();
-
-        $this->seed(HeroSectionSeeder::class);
 
         $hero = HeroSection::current();
         $hero->update(['title' => 'Hero institucional de prueba']);

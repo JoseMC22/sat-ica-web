@@ -20,7 +20,11 @@ administrador de arranque.
 | 2 | `02_indexes.sql` | Opcional (rendimiento) |
 | 3 | `03_views.sql` | Opcional (reportes) |
 | 4 | `04_procedures.sql` | Opcional (mantenimiento) |
-| 5 | `05_seed.sql` | Sí |
+
+Los pasos 0 a 4 crean **sólo estructura**: el proyecto no trae seeders ni datos
+de ejemplo. La matriz de roles y permisos la crea después
+`php artisan migrate --force` y la primera cuenta administrativa, `php artisan
+admin:create`.
 
 ### Paso 0 — la base de datos y el prefijo `cpuser_`
 
@@ -59,8 +63,7 @@ php scripts/deploy/sql/run.php \
     database/mysql/01_schema.sql \
     database/mysql/02_indexes.sql \
     database/mysql/03_views.sql \
-    database/mysql/04_procedures.sql \
-    database/mysql/05_seed.sql
+    database/mysql/04_procedures.sql
 ```
 
 `run.php` usa las credenciales del `.env`, entiende bloques `DELIMITER`
@@ -68,9 +71,10 @@ php scripts/deploy/sql/run.php \
 
 Si en cambio tienes artisan, el camino normal es
 `./scripts/deploy/mysql/bootstrap.sh`: ese script usa `php artisan migrate
---force` para el esquema y los seeders para roles/admin, por lo que **no** debe
-combinarse con `01_schema.sql` ni con `05_seed.sql` (el admin de `05_seed.sql`
-es un marcador de posición con contraseña conocida).
+--force` para el esquema **y la matriz de roles y permisos**, y `php artisan
+admin:create` para la primera cuenta. Por eso **no** debe combinarse con
+`01_schema.sql` (crearía las tablas dos veces) ni se necesita ningún archivo de
+datos: no hay seeders ni base de ejemplo que importar.
 
 ## Qué hace cada archivo
 
@@ -145,20 +149,28 @@ o simplemente `CALL sp_auth_touch();` en la pestaña SQL de phpMyAdmin.
   artículos y el esquema no tiene tabla para ello (los antiguos
   `article_view_counters` / `sp_article_views` se eliminaron por eso).
 
-### `05_seed.sql`
-Los datos mínimos para que la aplicación arranque, y nada más:
+### Roles, permisos y la primera cuenta
 
-- 27 permisos y 5 roles (`super-admin`, `admin`, `editor`, `author`,
-  `publicidad`) con la matriz exacta de
-  `database/seeders/RolesAndPermissionsSeeder.php` (S2: banners para `editor`,
-  `admin` y `publicidad`; `banners.track` incluido). `guard_name = 'web'`.
-- La única zona publicitaria: `home-hero`, «Home · hero», 1280 × 320.
-- Un administrador de arranque: **`admin@example.com` / `CambiarEstaClave123!`**
-  (bcrypt coste 12), rol `super-admin`.
+El proyecto no trae seeders ni datos de ejemplo. Lo único que la aplicación
+necesita para autorizar lo crea la migración
+`2026_12_09_000000_insert_roles_and_permissions`: 27 permisos y 5 roles
+(`super-admin`, `admin`, `editor`, `author`, `publicidad`) con la matriz de
+`SECURITY.md` (S2: banners para `editor`, `admin` y `publicidad`;
+`banners.track` incluido), `guard_name = 'web'`. `php artisan migrate --force`
+la deja aplicada y es idempotente.
 
-No crea noticias, banners, unidades orgánicas ni contenido institucional
-(esas páginas se editan en el panel). Es re-ejecutable: no duplica roles,
-permisos ni el usuario.
+La cuenta administrativa no se siembra: se crea a mano una sola vez
+
+```bash
+php artisan admin:create --email=tu.correo@sat-ica.gob.pe \
+    --password='UnaClaveLarga12+' --role=admin
+```
+
+La clave se guarda sólo como hash bcrypt. Re-ejecutarlo actualiza la clave y
+añade el rol, sin quitar nada.
+
+Y nada de contenido: ni la zona `home-hero`, ni el hero cargado, ni categorías,
+ni páginas institucionales. Todo eso se crea desde el panel.
 
 ## Después del import (obligatorio)
 
