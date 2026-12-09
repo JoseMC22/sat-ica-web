@@ -186,18 +186,27 @@
 
         <div class="contact-grid">
             <section class="contact-card">
-                <h3>Sede institucional</h3>
+                <h3>Sede Central</h3>
                 <address>
                     <strong>{{ $siteLegalName }}</strong><br>
-                    Ica, Perú
+                    AV JOSE MATIAS MANZANILLA NRO 421 - URB SAN MIGUEL - Ica - Ica - Ica - Perú
                 </address>
-                <p>Los datos de contacto oficiales se publicarán con el módulo de Quiénes Somos.</p>
+                <p>
+                    <a href="{{ route('contact.map') }}">Ver mapa <span aria-hidden="true">↗</span></a>
+                </p>
+                <p>
+                    <strong>Correo de la Secretaría General</strong><br>
+                    <a href="mailto:sgerencia@satica.gob.pe">sgerencia@satica.gob.pe</a>
+                </p>
             </section>
 
             <section class="contact-card">
                 <h3>Horario de atención</h3>
-                <p>El horario de atención al público se publicará junto con la información institucional.</p>
-                <span class="tag"><i aria-hidden="true"></i>En preparación</span>
+                <p>De lunes a viernes de 8:00 a. m. a 4:30 p. m.</p>
+                <p>
+                    <strong>Horario de atención de mesa de partes</strong><br>
+                    De lunes a viernes de 8:00 a. m. a 4:30 p. m.
+                </p>
             </section>
         </div>
     </section>

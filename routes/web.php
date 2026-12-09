@@ -46,6 +46,21 @@ Route::get('/', static fn () => view('welcome', [
 
 /*
 |--------------------------------------------------------------------------
+| Contact band: "Ver mapa"
+|--------------------------------------------------------------------------
+|
+| The public <main> may not link outside the site and nothing on the home opens
+| a new tab (PublicArtboardParityTest, PublicHeroCarouselTest), so the outbound
+| jump to the map lives in a same-tab redirect with an internal href.
+|
+*/
+Route::get('/contacto/mapa', static fn () => redirect()->away(
+    'https://www.google.com/maps/search/?api=1&query='
+        . rawurlencode('AV JOSE MATIAS MANZANILLA NRO 421 URB SAN MIGUEL Ica Ica Peru'),
+))->name('contact.map');
+
+/*
+|--------------------------------------------------------------------------
 | Public news listing and detail (articles module read side)
 |--------------------------------------------------------------------------
 |
