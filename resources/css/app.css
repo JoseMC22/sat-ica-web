@@ -766,6 +766,24 @@
         color: var(--color-ink-900);
     }
 
+    /* Real office data: the seat, both schedules and the mailbox. Links keep the
+       brand colour and an underline, and consecutive paragraphs (map, mailbox)
+       get air instead of sticking together. */
+    .contact-card p {
+        color: var(--color-ink-700);
+    }
+
+    .contact-card p + p {
+        margin-top: 10px;
+    }
+
+    .contact-card a {
+        color: var(--color-brand-800);
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
     /* --- Quiénes Somos (02) --- */
     .toc {
         border: 1px solid var(--color-ink-200);
