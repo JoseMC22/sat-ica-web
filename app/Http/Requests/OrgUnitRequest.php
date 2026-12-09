@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Rules\SafeInput;
+use App\Rules\UploadedImage;
 use Illuminate\Validation\Rule;
 
 /**
@@ -70,8 +71,6 @@ abstract class OrgUnitRequest extends AdminPageRequest
             'qualified_id.max'  => 'El identificador institucional no puede exceder 100 caracteres.',
             'head_title.max'    => 'El cargo no puede exceder 150 caracteres.',
             'head_name.max'     => 'El nombre del responsable no puede exceder 150 caracteres.',
-            'photo.file'        => 'La fotografía no es un archivo válido.',
-            'photo.max'         => 'La fotografía es demasiado grande.',
             'email.email'       => 'El correo electrónico no es válido.',
             'email.max'         => 'El correo electrónico no puede exceder 254 caracteres.',
             'phone.regex'       => 'El teléfono solo puede contener números, espacios y los signos + ( ) - .',
@@ -84,12 +83,14 @@ abstract class OrgUnitRequest extends AdminPageRequest
      * Rules for the optional photo.
      *
      * The file is re-encoded through App\Services\SecureFileUpload, so the
-     * stored extension is always `.webp`.
+     * stored extension is always `.webp`. App\Rules\UploadedImage owns the
+     * transfer and the weight: a failed upload names its cause instead of
+     * blaming the size.
      *
      * @return array<int, mixed>
      */
     protected function photoRules(): array
     {
-        return ['nullable', 'file', 'max:' . (int) \config('image.max_size', 5120)];
+        return ['nullable', new UploadedImage];
     }
 }

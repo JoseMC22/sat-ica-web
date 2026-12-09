@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Rules\SafeInput;
+use App\Rules\UploadedImage;
 use Illuminate\Validation\Rule;
 
 /**
@@ -61,18 +62,20 @@ abstract class BannerRequest extends AdminPageRequest
             'status.in'             => 'El estado debe ser borrador, publicado, expirado o archivado.',
             'banner_zone_id.exists' => 'La zona seleccionada no existe.',
             'is_clickable.boolean'  => 'El valor de clicable no es válido.',
-            'image.uploaded'        => 'La imagen no se pudo subir. Revisá el tamaño (máximo 5 MB) e intentá de nuevo.',
-            'image.image'           => 'El archivo debe ser una imagen JPG, PNG o WebP.',
         ];
     }
 
     /**
      * Rules for the banner image.
      *
+     * App\Rules\UploadedImage owns the transfer and the weight: a failed upload
+     * names its cause instead of blaming the size, and an oversized file is
+     * reported with its real weight.
+     *
      * @return array<int, mixed>
      */
     protected function imageRules(): array
     {
-        return ['nullable', 'file', 'max:' . (int) \config('image.max_size', 5120)];
+        return ['nullable', new UploadedImage];
     }
 }
