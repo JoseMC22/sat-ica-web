@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\HeroSectionController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OrgUnitController;
@@ -220,6 +221,31 @@ Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin
         Route::put('/articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
 
         Route::post('/media', [MediaController::class, 'store'])->name('media.store');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Admin panel - categories of the news module (S3)
+|--------------------------------------------------------------------------
+|
+| Categories are a tool of the news module, not a module of the press area:
+| there is no entry of their own in the module bar and they are reached from
+| the article tray, exactly like the home hero from the banners listing.
+|
+| The guard is the same as the rest of the area; inside, every action requires
+| the `categories.manage` permission, which is what the role matrix has given
+| the newsroom since the first seed and had no screen using it until now.
+|
+*/
+Route::middleware(['auth', 'admin.rate', RoleMiddleware::using(['editor', 'admin'])])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(static function (): void {
+        Route::get('/categorias', [CategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categorias', [CategoryController::class, 'store'])->name('categories.store');
+        Route::get('/categorias/{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
+        Route::put('/categorias/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categorias/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
     });
 
 /*

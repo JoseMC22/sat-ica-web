@@ -60,6 +60,9 @@
             <b>{{ array_sum($counts) }}</b> en total
         </p>
         <div class="spacer"></div>
+        {{-- Categories are a tool of this module: they are reached from the
+             tray, like the home hero from the banners listing (S3). --}}
+        <a class="btn" href="{{ route('admin.categories.index') }}">Categorías</a>
         <a class="btn" href="{{ route('noticias.index') }}" target="_blank" rel="noopener">Ver sitio público ↗</a>
     </div>
 

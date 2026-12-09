@@ -83,6 +83,11 @@ class RoleMatrixTest extends TestCase
         $admin = $this->permissionNames('admin');
         $this->assertCount(24, $admin);
 
+        // The categories screen of the news module (S3) requires this
+        // permission, so the administrator has to keep it: dropping it from
+        // the matrix would lock the panel's own role out of the screen.
+        $this->assertContains('categories.manage', $admin);
+
         foreach (['users.impersonate', 'settings.manage', 'backup.manage'] as $withheld) {
             $this->assertNotContains($withheld, $admin);
         }
