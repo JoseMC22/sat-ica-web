@@ -33,10 +33,15 @@ slide, y el bloque de texto se sigue ocultando cuando el slide mostrado es un ba
 
 | ID | Specs | Ruta | Commit |
 | --- | --- | --- | --- |
-| T1 | S3 | Migración `hero_sections`, modelo `HeroSection`, seeder y SQL de despliegue | `feat(hero): contenido editable del banner principal` |
-| T2 | S2, S4 | `HeroSectionRequest`, `Admin\HeroSectionController`, rutas, vistas y entrada en la barra | `feat(hero): pantalla del banner principal en el panel` |
-| T3 | S1 | `welcome.blade.php` y la ruta `/` consumen la fila editable | `feat(hero): la portada lee el hero editable` |
-| T4 | S5 | Tests de la pantalla y la portada; suite, Pint y PHPStan | `test(hero): cobertura del banner principal editable` |
+| T1 | S3 | Migración `hero_sections`, modelo `HeroSection`, seeder y SQL de despliegue | `c58016b` |
+| T2 | S2, S4 | `HeroSectionRequest`, `Admin\HeroSectionController`, rutas, vistas y entrada en la barra | `c58016b` (request y rutas) + `8b6597b` (vistas) |
+| T3 | S1 | `welcome.blade.php` y la ruta `/` consumen la fila editable | `8b6597b` |
+| T4 | S5 | Tests de la pantalla y la portada; suite, Pint y PHPStan | `8b6597b` (`AdminHeroSectionTest`) + `0bc0f00` (`AdminNavModulesTest`) |
+
+Entregado en el PR #12 (merge `889cee3`). La entrada de la barra de módulos de S2 terminó siendo
+parte del refactor de la barra única (`0bc0f00`): la pantalla del hero marca el módulo Banners y no
+tiene entrada propia, porque el hero es el primer slide del mismo carrusel que la zona `home-hero`.
+Los commits de la tabla son los que están en `main`.
 
 ## Log
 
