@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -192,6 +193,50 @@ class AdminArticlesListingTest extends TestCase
             ->assertSee('>Última actualización</option>', false)
             ->assertSee('>Título</option>', false)
             ->assertDontSee('>created_at</option>', false);
+    }
+
+    /**
+     * The tray shows the photograph each news item carries, so a row is
+     * recognised without opening the editor.
+     */
+    public function testListingShowsTheThumbnailOfTheArticlesThatHaveAnImage(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('articles/bandeja.webp', 'contenido');
+
+        $editor = $this->editor();
+
+        Article::factory()->create([
+            'user_id'    => $editor->id,
+            'image_path' => 'articles/bandeja.webp',
+        ]);
+
+        $url = Storage::disk('public')->url('articles/bandeja.webp');
+
+        $this->actingAs($editor)
+            ->get(\route('admin.articles.index'))
+            ->assertOk()
+            ->assertSee('class="thumb"', false)
+            ->assertSee('src="' . $url . '"', false);
+    }
+
+    /**
+     * Without a photograph there is nothing to draw: the row keeps the same
+     * shape instead of showing a broken-image placeholder.
+     */
+    public function testListingDrawsNoThumbnailWhenNoArticleHasAnImage(): void
+    {
+        $editor = $this->editor();
+
+        Article::factory()->create([
+            'user_id'    => $editor->id,
+            'image_path' => null,
+        ]);
+
+        $this->actingAs($editor)
+            ->get(\route('admin.articles.index'))
+            ->assertOk()
+            ->assertDontSee('class="thumb"', false);
     }
 
     private function editor(): User
