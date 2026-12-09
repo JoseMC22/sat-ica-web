@@ -28,7 +28,7 @@ tanda entregada en el PR #12.
 
 | ID | Specs | Ruta | Commit |
 | --- | --- | --- | --- |
-| T1 | S1 | Regla compartida `App\Rules\UploadedImage` + los siete form requests que suben imágenes | `fdeda94` |
+| T1 | S1 | Regla compartida `App\Rules\UploadedImage` + los siete form requests que suben imágenes | `fdeda94` (regla y requests) + este commit (tests) |
 | T2 | S2 | `app.js` en las cuatro vistas con chrome propio | `e513aa0` |
 | T3 | S3 | `CategoryController`, `CategoryRequest`, rutas, vistas, enlace desde Noticias y tests | `2dac9ef` |
 | T4 | S4 | `odd/tasks/hero-principal-editable.md` | este commit |
