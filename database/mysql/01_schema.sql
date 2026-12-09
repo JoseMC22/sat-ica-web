@@ -10,7 +10,10 @@
 -- migrate" instead of trying to recreate the tables.
 --
 -- No demo, test or institutional sample rows live here (only the
--- deploy bookkeeping at the end). Data comes from 05_seed.sql.
+-- deploy bookkeeping at the end). There is no data file to import
+-- after it: the roles/permissions matrix comes from the migration
+-- `insert_roles_and_permissions` and the first admin from
+-- `php artisan admin:create`.
 --
 -- Engine InnoDB, utf8mb4 / utf8mb4_unicode_ci, foreign keys with the
 -- exact names Laravel generates, so a later migration can drop them

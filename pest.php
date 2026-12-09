@@ -116,8 +116,8 @@ beforeEach(static function (): void {
     // Ensure migrations are run
     Artisan::call('migrate:fresh', ['--force' => true]);
 
-    // Seed roles and permissions
-    Artisan::call('db:seed', ['--class' => 'RolesAndPermissionsSeeder', '--force' => true]);
+    // Roles and permissions come from the `insert_roles_and_permissions`
+    // migration: the project ships no seed data.
 });
 
 afterEach(static function (): void {

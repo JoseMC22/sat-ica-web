@@ -6,7 +6,6 @@ namespace Tests\Feature;
 
 use App\Models\Banner;
 use App\Models\BannerZone;
-use Database\Seeders\BannerZonesSeeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -27,18 +26,13 @@ use Tests\TestCase;
 class PublicHeroCarouselTest extends TestCase
 {
     /**
-     * The hero carousel is the only public advertising surface, so the seeder
-     * declares a single zone: a banner in any other space would never be shown.
+     * The project ships no seed data: the advertising zone is created from the
+     * panel, so a fresh install has no zone and therefore no carousel behind the
+     * hero.
      */
-    public function testOnlyTheHeroZoneIsSeeded(): void
+    public function testAFreshInstallHasNoBannerZone(): void
     {
-        $this->seed(BannerZonesSeeder::class);
-
-        $this->assertSame(
-            ['home-hero'],
-            BannerZone::query()->orderBy('key')->pluck('key')->all(),
-            'the seeder must declare the hero zone only',
-        );
+        $this->assertDatabaseCount('banner_zones', 0);
     }
 
     public function testHeroKeepsTheFrontisFirstAndListsTheActiveBannersInOrder(): void
@@ -115,9 +109,10 @@ class PublicHeroCarouselTest extends TestCase
      */
     private function banner(string $title, array $attributes = []): Banner
     {
-        $this->seed(BannerZonesSeeder::class);
-
-        $zone = BannerZone::query()->where('key', 'home-hero')->firstOrFail();
+        $zone = BannerZone::query()->firstOrCreate(
+            ['key' => 'home-hero'],
+            ['name' => 'Hero principal', 'width' => 1600, 'height' => 400],
+        );
 
         return Banner::query()->create(\array_merge([
             'banner_zone_id' => $zone->getKey(),
