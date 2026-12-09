@@ -302,6 +302,18 @@
                                 @error('image') aria-invalid="true" @enderror
                             >
                             @if (filled($article->image_path))
+                                @if (filled($preview = $article->imageUrl()))
+                                    <img
+                                        id="image-preview"
+                                        src="{{ $preview }}"
+                                        alt=""
+                                        width="640"
+                                        height="360"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="mt-2 aspect-video w-full max-w-md rounded-lg border border-ink-300 object-cover"
+                                    >
+                                @endif
                                 <p class="help" id="image-help">Imagen actual: {{ $article->image_path }}. Subir otra la reemplaza.</p>
                             @else
                                 <p class="help" id="image-help">Opcional. JPG, PNG o WebP de hasta 5 MB. Medida recomendada 1600 × 900 px (16:9); mínimo 1200 × 675 px. Se recorta a 16:9 en la tarjeta y en la nota y se convierte a WebP. Sin imagen, la tarjeta usa la figura decorativa.</p>
