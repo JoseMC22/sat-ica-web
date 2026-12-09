@@ -59,7 +59,7 @@
         $roleScope = 'permite editar y publicar cualquier artículo de la redacción';
     @endphp
 
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="satica-admin">
 <header class="topbar">

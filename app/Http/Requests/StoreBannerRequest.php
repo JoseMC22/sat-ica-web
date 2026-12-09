@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Rules\UploadedImage;
+
 /**
  * Validation for creating a banner (S8).
  *
@@ -13,26 +15,29 @@ namespace App\Http\Requests;
 class StoreBannerRequest extends BannerRequest
 {
     /**
-     * Get custom messages for validator errors.
+     * Keep the image attribute in the payload when no file was submitted.
      *
-     * @return array<string, string>
+     * The rule that reports a missing or failed image cannot be `required`
+     * (Laravel would answer with one generic sentence instead of the cause), so
+     * the request makes sure the attribute is present for it to see.
      */
-    public function messages(): array
+    protected function prepareForValidation(): void
     {
-        return parent::messages() + [
-            'image.required' => 'La imagen del banner es obligatoria.',
-            'image.file'     => 'La imagen del banner no es válida.',
-            'image.max'      => 'La imagen del banner es demasiado grande.',
-        ];
+        if (! $this->hasFile('image')) {
+            $this->merge(['image' => null]);
+        }
     }
 
     /**
      * Rules for the banner image on creation.
      *
+     * App\Rules\UploadedImage owns the transfer, the weight and the missing
+     * image: `required` cannot stay on the attribute without hiding the cause.
+     *
      * @return array<int, mixed>
      */
     protected function imageRules(): array
     {
-        return ['required', 'file', 'max:' . (int) \config('image.max_size', 5120)];
+        return [new UploadedImage(requiredMessage: 'La imagen del banner es obligatoria.')];
     }
 }

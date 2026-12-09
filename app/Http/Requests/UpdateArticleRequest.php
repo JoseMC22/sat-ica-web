@@ -7,6 +7,7 @@ namespace App\Http\Requests;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Models\Article;
 use App\Rules\SafeInput;
+use App\Rules\UploadedImage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -63,8 +64,9 @@ class UpdateArticleRequest extends FormRequest
             'archive' => ['nullable', 'boolean'],
             // Featured photograph (S5): a submitted file replaces the stored
             // one; omitting it keeps the current image untouched. The real MIME
-            // and magic-byte checks live in App\Services\SecureFileUpload.
-            'image' => ['nullable', 'file', 'max:' . (int) \config('image.max_size', 5120)],
+            // and magic-byte checks live in App\Services\SecureFileUpload, and
+            // UploadedImage names why a transfer did not arrive.
+            'image' => ['nullable', new UploadedImage],
         ];
 
         $article = $this->article();
@@ -99,8 +101,6 @@ class UpdateArticleRequest extends FormRequest
             'slug.max'            => 'El slug no puede exceder 200 caracteres.',
             'excerpt.max'         => 'El resumen no puede exceder 500 caracteres.',
             'content.required'    => 'El contenido es obligatorio.',
-            'image.file'          => 'La imagen no es un archivo válido.',
-            'image.max'           => 'La imagen no puede superar los 5 MB.',
             'status.in'           => 'El estado debe ser borrador, publicado o archivado.',
             'category_id.integer' => 'La categoría no es válida.',
             'published_at.date'   => 'La fecha de publicación no es válida.',
