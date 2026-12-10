@@ -28,13 +28,12 @@
     // `route` is optional: anchored placeholders have no route name yet, so only
     // real pages receive aria-current="page". The institutional pages of T8 are
     // real routes; the remaining anchors still point at the home sections.
+    // Only the entries that are decided and published: the institutional pages
+    // (quiénes somos, organigrama, normativa, transparencia) are built but not
+    // announced yet, so they stay out of the menu until the institution decides.
     $navigation = [
         ['label' => 'Inicio', 'url' => $homeUrl, 'route' => 'home'],
-        ['label' => 'Quiénes Somos', 'url' => route('about.public'), 'route' => 'about.public'],
         ['label' => 'Noticias', 'url' => route('noticias.index'), 'route' => 'noticias.*'],
-        ['label' => 'Organigrama', 'url' => route('organigrama.public'), 'route' => 'organigrama.public'],
-        ['label' => 'Normativa', 'url' => route('normativa.public'), 'route' => 'normativa.public'],
-        ['label' => 'Transparencia', 'url' => route('transparencia.public'), 'route' => 'transparencia.public'],
         ['label' => 'Contacto', 'url' => $homeUrl.'#contacto'],
     ];
 @endphp
@@ -135,14 +134,6 @@
             <div class="space-y-3">
                 <h2 class="text-fluid-sm font-semibold uppercase tracking-widest text-ink-600">Transparencia y acceso</h2>
                 <ul class="space-y-2">
-                    <li>
-                        <a href="{{ route('transparencia.public') }}"
-                           class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">Portal de transparencia</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('normativa.public') }}"
-                           class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">Normativa institucional</a>
-                    </li>
                     <li>
                         <a href="{{ url('/admin') }}"
                            class="inline-flex rounded text-fluid-sm font-medium text-brand-800 underline-offset-4 hover:underline">Acceso administrativo</a>

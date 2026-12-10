@@ -32,7 +32,7 @@ class AdminArticlesListingTest extends TestCase
 
         $response->assertSee(\route('admin.articles.index'), false)
             ->assertSee(\route('admin.banners.index'), false)
-            ->assertSee(\route('admin.org-units.index'), false)
+            ->assertDontSee(\route('admin.org-units.index'), false)
             ->assertDontSee('/admin/about-pages', false);
 
         // The current module is marked for assistive tech.

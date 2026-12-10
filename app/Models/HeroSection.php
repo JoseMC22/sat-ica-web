@@ -75,8 +75,10 @@ class HeroSection extends Model implements AuditableContract
             'title' => 'Administración tributaria transparente al servicio de Ica',
             'lead'  => 'Información institucional, normativa, noticias y servicios del SAT Ica en un solo lugar, '
                 . 'con contenido accesible para todas las personas.',
-            'primary_cta_label'   => 'Conoce la institución',
-            'primary_cta_url'     => \route('about.public', [], false),
+            'primary_cta_label' => 'Conoce la institución',
+            // The institutional pages are built but not announced yet; the button
+            // leads to the official gob.pe page through an internal redirect.
+            'primary_cta_url'     => '/institucional/sitio-oficial',
             'secondary_cta_label' => 'Últimas noticias',
             'secondary_cta_url'   => '#noticias',
         ];

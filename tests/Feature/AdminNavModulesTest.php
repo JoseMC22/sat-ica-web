@@ -55,7 +55,7 @@ class AdminNavModulesTest extends TestCase
             $bar = $this->moduleBar($html, $uri);
 
             $this->assertSame(
-                ['Noticias', 'Banners', 'Organigrama'],
+                ['Noticias', 'Banners'],
                 $this->moduleLabels($bar, $uri),
                 "module bar differs on {$uri}",
             );
@@ -76,7 +76,6 @@ class AdminNavModulesTest extends TestCase
             '/admin/articles'         => 'Noticias',
             '/admin/banners'          => 'Banners',
             '/admin/banner-principal' => 'Banners',
-            '/admin/org-units'        => 'Organigrama',
         ];
 
         foreach ($expected as $uri => $label) {
@@ -88,6 +87,31 @@ class AdminNavModulesTest extends TestCase
                 [$label],
                 $this->currentLabels($bar, $uri),
                 "wrong active module on {$uri}",
+            );
+        }
+
+        // The org chart is not a module of the bar any more: its screen still
+        // opens, but no entry claims it.
+        $html = (string) $this->actingAs($editor)->get('/admin/org-units')->assertOk()->getContent();
+
+        $this->assertSame([], $this->currentLabels($this->moduleBar($html, '/admin/org-units'), '/admin/org-units'));
+    }
+
+    /**
+     * The org chart module is built but not announced yet: it has no entry in the
+     * bar, so the screen is not reachable from the panel.
+     */
+    public function testTheOrgChartIsNotAEntryOfTheModuleBar(): void
+    {
+        $editor = $this->editor();
+
+        foreach (['/admin/articles', '/admin/banners', '/admin/org-units'] as $uri) {
+            $html = (string) $this->actingAs($editor)->get($uri)->assertOk()->getContent();
+
+            $this->assertNotContains(
+                'Organigrama',
+                $this->moduleLabels($this->moduleBar($html, $uri), $uri),
+                "the org chart must not be a module entry on {$uri}",
             );
         }
     }
@@ -160,7 +184,7 @@ class AdminNavModulesTest extends TestCase
     {
         \preg_match_all('~<a\s[^>]*>(.*?)</a>~s', $bar, $matches);
 
-        $this->assertCount(3, $matches[1], "module bar does not list three modules on {$uri}");
+        $this->assertCount(2, $matches[1], "module bar does not list the two modules on {$uri}");
 
         return \array_map('trim', $matches[1]);
     }
@@ -171,8 +195,6 @@ class AdminNavModulesTest extends TestCase
     private function currentLabels(string $bar, string $uri): array
     {
         \preg_match_all('~<a\s[^>]*aria-current="page"[^>]*>(.*?)</a>~s', $bar, $matches);
-
-        $this->assertCount(1, $matches[1], "module bar marks no single module on {$uri}");
 
         return \array_map('trim', $matches[1]);
     }

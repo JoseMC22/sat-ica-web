@@ -61,6 +61,20 @@ Route::get('/contacto/mapa', static fn () => redirect()->away(
 
 /*
 |--------------------------------------------------------------------------
+| Institutional site (gob.pe)
+|--------------------------------------------------------------------------
+|
+| «Conoce más» of the home points here. Same reason as the map: the public
+| <main> may not carry an external URL, so the jump outside the site is a
+| same-tab redirect behind an internal path.
+|
+*/
+Route::get('/institucional/sitio-oficial', static fn () => redirect()->away(
+    'https://www.gob.pe/servicio-de-administracion-tributaria-de-ica-sat-ica',
+))->name('institutional.site');
+
+/*
+|--------------------------------------------------------------------------
 | Public news listing and detail (articles module read side)
 |--------------------------------------------------------------------------
 |

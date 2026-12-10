@@ -28,7 +28,7 @@ use Tests\TestCase;
  */
 class AdminInstitutionalModuleRemovedTest extends TestCase
 {
-    public function testModuleBarKeepsOnlyNewsAdvertisingAndOrgChart(): void
+    public function testModuleBarKeepsOnlyNewsAndAdvertising(): void
     {
         $editor  = $this->editor();
         $article = Article::factory()->create(['user_id' => $editor->id]);
@@ -46,7 +46,6 @@ class AdminInstitutionalModuleRemovedTest extends TestCase
                 ->assertOk()
                 ->assertSee(\route('admin.articles.index'), false)
                 ->assertSee(\route('admin.banners.index'), false)
-                ->assertSee(\route('admin.org-units.index'), false)
                 ->assertDontSee('/admin/about-pages', false);
         }
     }

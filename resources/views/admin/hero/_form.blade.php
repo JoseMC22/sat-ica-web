@@ -106,8 +106,8 @@
             :value="$hero->primary_cta_url"
             :required="true"
             autocomplete="off"
-            placeholder="/quienes-somos"
-            help="Una ruta del sitio (/quienes-somos), un ancla (#noticias) o una dirección http/https."
+            placeholder="/noticias"
+            help="Una ruta del sitio (/noticias), un ancla (#noticias) o una dirección http/https."
         />
 
         <x-accessible-field
