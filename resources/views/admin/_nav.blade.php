@@ -10,13 +10,15 @@
     the `home-hero` zone, so it belongs to the Banners module: its screen passes
     `admin.banners.index` as the current route and no entry of its own.
 
+    The org chart module is built but not announced yet: its screen still opens by
+    URL, but it has no entry in the bar until the institution decides.
+
     Props: `current` — route name of the module in use, marked for assistive tech.
 --}}
 @php
     $modules = [
         ['label' => 'Noticias',    'route' => 'admin.articles.index'],
         ['label' => 'Banners',     'route' => 'admin.banners.index'],
-        ['label' => 'Organigrama', 'route' => 'admin.org-units.index'],
     ];
 @endphp
 

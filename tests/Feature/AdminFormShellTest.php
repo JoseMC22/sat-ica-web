@@ -47,8 +47,7 @@ class AdminFormShellTest extends TestCase
             // The module bar is there, so the form is not a dead end.
             $response->assertSee('topnav', false)
                 ->assertSee(\route('admin.articles.index'), false)
-                ->assertSee(\route('admin.banners.index'), false)
-                ->assertSee(\route('admin.org-units.index'), false);
+                ->assertSee(\route('admin.banners.index'), false);
         }
     }
 

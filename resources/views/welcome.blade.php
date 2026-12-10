@@ -75,9 +75,8 @@
             <div class="hero-panel">
                 <h2>Accesos institucionales</h2>
                 <div class="quick">
-                    <a href="{{ route('about.public') }}"><i aria-hidden="true"></i><span>Quiénes somos: misión, visión y valores</span></a>
                     <a href="{{ route('noticias.index') }}"><i aria-hidden="true"></i><span>Noticias y comunicados oficiales</span></a>
-                    <a href="{{ route('transparencia.public') }}"><i aria-hidden="true"></i><span>Portal de transparencia</span></a>
+                    <a href="{{ route('institutional.site') }}"><i aria-hidden="true"></i><span>Conoce más</span></a>
                 </div>
             </div>
         </div>
