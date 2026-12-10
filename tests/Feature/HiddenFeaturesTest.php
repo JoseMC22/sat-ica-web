@@ -43,12 +43,19 @@ class HiddenFeaturesTest extends TestCase
         $this->assertStringContainsString('#contacto', $html);
     }
 
-    public function testTheHeroShortcutsOfferTheInstitutionalSiteInsteadOfTransparency(): void
+    /**
+     * The second shortcut of the hero takes the citizen to the contact band of
+     * the same page, like the menu entry does.
+     */
+    public function testTheHeroShortcutsLeadToNewsAndContact(): void
     {
         $html = (string) $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('Conoce más', $html);
-        $this->assertStringContainsString('href="' . \route('institutional.site') . '"', $html);
+        $quick = $this->quickLinks($html);
+
+        $this->assertStringContainsString('Noticias y comunicados oficiales', $quick);
+        $this->assertStringContainsString('Contáctanos', $quick);
+        $this->assertStringContainsString('href="#contacto"', $quick);
         $this->assertStringNotContainsString('Portal de transparencia', $html);
         $this->assertStringNotContainsString('Quiénes somos: misión, visión y valores', $html);
     }
@@ -76,5 +83,18 @@ class HiddenFeaturesTest extends TestCase
     {
         $this->get(\route('institutional.site'))
             ->assertRedirect('https://www.gob.pe/servicio-de-administracion-tributaria-de-ica-sat-ica');
+    }
+
+    /**
+     * The markup of the hero shortcuts, so an anchor of the page is not confused
+     * with the menu entry that carries the same destination.
+     */
+    private function quickLinks(string $html): string
+    {
+        \preg_match('~<div class="quick">.*?</div>~s', $html, $matches);
+
+        $this->assertNotEmpty($matches, 'the hero has no shortcuts block');
+
+        return $matches[0];
     }
 }

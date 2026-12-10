@@ -76,7 +76,7 @@
                 <h2>Accesos institucionales</h2>
                 <div class="quick">
                     <a href="{{ route('noticias.index') }}"><i aria-hidden="true"></i><span>Noticias y comunicados oficiales</span></a>
-                    <a href="{{ route('institutional.site') }}"><i aria-hidden="true"></i><span>Conoce más</span></a>
+                    <a href="#contacto"><i aria-hidden="true"></i><span>Contáctanos</span></a>
                 </div>
             </div>
         </div>
