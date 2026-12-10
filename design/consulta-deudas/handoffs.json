@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "02-asistente-pasos.html",
+  "handoffs": {
+    "02-asistente-pasos.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-10T05:13:32.398Z",
+      "startedAt": "2026-12-10T05:13:38.664Z",
+      "implementedAt": "2026-12-10T05:18:45.112Z",
+      "note": "Implementada en /consulta-deudas con las clases y valores del artboard (steps, card, tipos, grid, field, actions, btn, summary, banner), scoped a .consulta-deudas; el comportamiento pasa al bundle por el CSP sin inline",
+      "previewUrl": "http://127.0.0.1:8000/consulta-deudas"
+    }
+  }
+}

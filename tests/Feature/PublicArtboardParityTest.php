@@ -25,7 +25,7 @@ class PublicArtboardParityTest extends TestCase
     {
         $this->seedContent();
 
-        foreach (['/', '/quienes-somos', '/organigrama', '/normativa', '/transparencia', '/noticias', '/noticias/home-a'] as $uri) {
+        foreach (['/', '/quienes-somos', '/organigrama', '/normativa', '/transparencia', '/noticias', '/noticias/home-a', '/consulta-deudas'] as $uri) {
             $main = $this->main($uri);
             $this->assertStringNotContainsString('style="', $main, "inline style in <main> on {$uri}");
             $this->assertStringNotContainsString('<script', $main, "script in <main> on {$uri}");

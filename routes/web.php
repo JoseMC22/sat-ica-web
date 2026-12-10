@@ -19,6 +19,7 @@ use App\Models\LegalDocument;
 use App\Models\TransparencyItem;
 use App\Services\BannerRotationService;
 use App\Services\OrgChartService;
+use App\Support\Deudas;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -117,6 +118,24 @@ Route::get('/noticias/{article:slug}', static function (Article $article) {
 
     return view('news.show', ['article' => $article, 'related' => $related]);
 })->name('noticias.show');
+
+/*
+|--------------------------------------------------------------------------
+| Debt consultation (design/consulta-deudas/02-asistente-pasos.html)
+|--------------------------------------------------------------------------
+|
+| The form is the whole contract with the citizen; the query itself will be
+| resolved by an API that is not connected yet. The steps and the field
+| behaviour (the arbitrios concept appears only for Arbitrios) live in the
+| bundled script, never inline, because the public layout runs a nonce CSP.
+|
+*/
+Route::get('/consulta-deudas', static fn () => view('consultas.deudas', [
+    'tipos'         => Deudas::tipos(),
+    'conceptos'     => Deudas::conceptosArbitrios(),
+    'anios'         => Deudas::anios(),
+    'tipoArbitrios' => Deudas::tipoArbitrios(),
+]))->name('deudas.index');
 
 /*
 |--------------------------------------------------------------------------

@@ -34,6 +34,7 @@
     $navigation = [
         ['label' => 'Inicio', 'url' => $homeUrl, 'route' => 'home'],
         ['label' => 'Noticias', 'url' => route('noticias.index'), 'route' => 'noticias.*'],
+        ['label' => 'Consulta Deudas', 'url' => route('deudas.index'), 'route' => 'deudas.index'],
         ['label' => 'Contacto', 'url' => $homeUrl.'#contacto'],
     ];
 @endphp

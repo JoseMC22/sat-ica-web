@@ -1,0 +1,27 @@
+{
+  "title": "Consulta Deudas — sitio público del SAT Ica",
+  "brief": "Pantalla pública de consulta de deudas junto a Noticias: tipo de deuda (Predial 02.01, Arbitrios 11.00, Impuesto vehicular 25.00, Papeleta 12.85, Alcabala 38.00), código de texto, año desde el actual hasta 1998 y, sólo con Arbitrios, el concepto (Barrido 11.01, Serenazgo 11.02, Colector de basura 11.03, Parques y jardín 11.04). Las consultas se resolverán por API más adelante.",
+  "artboards": [
+    {
+      "file": "01-formulario-directo.html",
+      "title": "Consulta A — Formulario directo",
+      "tradeoff": "Todos los campos a la vista y el resultado debajo: escaneable y sin pasos; en pantallas chicas el resultado queda lejos del botón.",
+      "width": 1440,
+      "height": 1100
+    },
+    {
+      "file": "02-asistente-pasos.html",
+      "title": "Consulta B — Asistente en pasos",
+      "tradeoff": "Tipo de deuda, datos y resultado en tres pasos: menos errores y más guía; tres interacciones para una consulta simple.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-formulario-fijo.html",
+      "title": "Consulta C — Formulario fijo con resultado al costado",
+      "tradeoff": "Formulario pegajoso a la izquierda y resultado a la derecha: el monto queda a la vista mientras se corrige el código; menos ancho para explicaciones largas.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
