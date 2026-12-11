@@ -23,6 +23,7 @@
 import Alpine from '@alpinejs/csp';
 import htmx from 'htmx.org';
 import Sortable from 'sortablejs';
+import { initDeudas } from './deudas';
 
 /**
  * Read a `<meta name="…">` value without assuming the tag exists.
@@ -427,6 +428,7 @@ const startAlpine = () => {
     initOrgChartSorting();
     initHeroCarousel();
     initFileSizeHints();
+    initDeudas();
     Alpine.start();
 };
 

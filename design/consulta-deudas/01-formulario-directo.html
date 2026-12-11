@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta Deudas A — Formulario directo</title>
+<style>
+  :root {
+    --brand-50: oklch(97.4% 0.015 250);
+    --brand-100: oklch(94.2% 0.032 250);
+    --brand-200: oklch(88.6% 0.062 250);
+    --brand-300: oklch(79.8% 0.096 250);
+    --brand-600: oklch(46.8% 0.136 255);
+    --brand-700: oklch(39.5% 0.118 255);
+    --brand-800: oklch(32.4% 0.096 255);
+    --brand-900: oklch(26.1% 0.075 255);
+    --accent-100: oklch(94.4% 0.038 195);
+    --accent-700: oklch(43.2% 0.062 199);
+    --ink-50: oklch(98.6% 0.002 250);
+    --ink-100: oklch(96.4% 0.003 250);
+    --ink-200: oklch(92.2% 0.005 250);
+    --ink-300: oklch(86.4% 0.007 250);
+    --ink-500: oklch(57.6% 0.012 250);
+    --ink-600: oklch(47.4% 0.013 250);
+    --ink-700: oklch(37.8% 0.014 252);
+    --ink-800: oklch(28.2% 0.014 252);
+    --ink-900: oklch(21.4% 0.014 254);
+    --focus: oklch(52% 0.16 255);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: clamp(1rem, 0.94rem + 0.4vw, 1.125rem);
+    line-height: 1.65;
+    color: var(--ink-800);
+    background: #fff;
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  a { color: var(--brand-800); }
+  .wrap { width: min(1100px, 100%); margin-inline: auto; padding-inline: 1rem; }
+
+  /* Header sticky, misma pieza que el sitio público */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgb(255 255 255 / 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--ink-200);
+  }
+  .nav { display: flex; align-items: center; gap: 1.5rem; padding-block: 0.75rem; }
+  .logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink-900); font-weight: 700; }
+  .logo-mark {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 8px;
+    background: var(--brand-700); color: #fff;
+    font-size: 0.75rem; line-height: 1; font-weight: 700; letter-spacing: 0.02em;
+  }
+  .logo-legal { font-size: 0.75rem; font-weight: 500; color: var(--ink-600); display: block; }
+  nav[aria-label="Navegación principal"] { margin-left: auto; }
+  nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  nav a {
+    display: inline-block; padding: 0.5rem 0.75rem; border-radius: 8px;
+    font-size: 0.95rem; font-weight: 600; text-decoration: none; color: var(--ink-700);
+  }
+  nav a:hover { background: var(--brand-50); color: var(--brand-800); }
+  nav a[aria-current="page"] { background: var(--brand-100); color: var(--brand-800); }
+
+  main { background: var(--ink-50); padding-block: 3rem 4rem; }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; font-weight: 700; color: var(--brand-700); margin: 0 0 0.5rem; }
+  h1 { font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.25rem); line-height: 1.2; margin: 0 0 0.5rem; color: var(--ink-900); }
+  .lead { font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem); color: var(--ink-700); margin: 0 0 2rem; max-width: 62ch; }
+
+  .card {
+    background: #fff; border: 1px solid var(--ink-200); border-radius: 12px;
+    box-shadow: 0 1px 2px rgb(35 38 41 / 0.06); padding: 1.5rem;
+  }
+  .card + .card { margin-top: 1.5rem; }
+  .card h2 { font-size: 1.15rem; margin: 0 0 0.25rem; color: var(--ink-900); }
+  .hint { font-size: 0.9rem; color: var(--ink-600); margin: 0 0 1.25rem; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .grid .full { grid-column: 1 / -1; }
+  [hidden] { display: none !important; }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  label { font-weight: 600; font-size: 0.95rem; color: var(--ink-800); }
+  .help { font-size: 0.85rem; color: var(--ink-600); margin: 0; }
+  select, input {
+    font: inherit; color: var(--ink-900); background: #fff;
+    border: 1px solid var(--ink-300); border-radius: 10px;
+    padding: 0.7rem 0.75rem; min-height: 44px; width: 100%;
+  }
+  input::placeholder { color: var(--ink-500); }
+  .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em; }
+  .code-tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; color: var(--ink-600); font-weight: 500; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.5rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 44px; padding: 0.7rem 1.1rem; border-radius: 10px;
+    font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+    border: 1px solid var(--brand-700); background: var(--brand-700); color: #fff;
+  }
+  .btn:hover { background: var(--brand-800); }
+  .btn-secondary { background: #fff; color: var(--brand-800); }
+  .btn-secondary:hover { background: var(--brand-50); }
+  .note { font-size: 0.85rem; color: var(--ink-600); }
+
+  /* Resultado */
+  .result-head { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: baseline; justify-content: space-between; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    border: 1px solid var(--ink-300); border-radius: 999px;
+    padding: 0.15rem 0.6rem; font-size: 0.8rem; font-weight: 600; color: var(--ink-700);
+  }
+  .pill .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent-700); }
+  table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.95rem; }
+  caption { text-align: left; font-size: 0.85rem; color: var(--ink-600); padding-bottom: 0.5rem; }
+  th, td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--ink-200); vertical-align: top; }
+  th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-600); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tfoot td { font-weight: 700; color: var(--ink-900); border-bottom: 0; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--ink-200); }
+  .total strong { font-size: 1.35rem; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+  .empty {
+    border: 1px dashed var(--ink-300); border-radius: 12px; background: var(--brand-50);
+    padding: 1.25rem; color: var(--ink-700);
+  }
+  .empty strong { display: block; color: var(--ink-900); margin-bottom: 0.15rem; }
+
+  footer { background: var(--ink-50); border-top: 1px solid var(--ink-200); padding-block: 1.5rem; font-size: 0.9rem; color: var(--ink-600); }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+    nav a { padding: 0.45rem 0.55rem; }
+    .nav { flex-wrap: wrap; }
+    nav[aria-label="Navegación principal"] { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">
+      <span class="logo-mark" aria-hidden="true">SAT<br>ICA</span>
+      <span><span class="logo-legal">Servicio de Administración Tributaria de Ica</span></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <ul>
+        <li><a href="#">Inicio</a></li>
+        <li><a href="#">Noticias</a></li>
+        <li><a href="#" aria-current="page">Consulta Deudas</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <p class="eyebrow">Atención al contribuyente</p>
+    <h1>Consulta de deudas</h1>
+    <p class="lead">Elegí el tipo de deuda, el código del contribuyente y el año para ver qué está pendiente de pago.</p>
+
+    <section class="card" aria-labelledby="datos-h">
+      <h2 id="datos-h">Datos de la consulta</h2>
+      <p class="hint">Los cinco tipos de deuda que administra el SAT Ica. El año va del actual a 1998.</p>
+
+      <form novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="tipo">Tipo de deuda</label>
+            <select id="tipo" name="tipo">
+              <option value="02.01" selected>Predial — 02.01</option>
+              <option value="11.00">Arbitrios — 11.00</option>
+              <option value="25.00">Impuesto vehicular — 25.00</option>
+              <option value="12.85">Papeleta — 12.85</option>
+              <option value="38.00">Alcabala — 38.00</option>
+            </select>
+            <p class="help">Cada tipo tiene su propio código de concepto.</p>
+          </div>
+
+          <div class="field">
+            <label for="codigo">Código</label>
+            <input id="codigo" name="codigo" type="text" class="code" inputmode="text" autocomplete="off"
+                   placeholder="Ej. 1037452" value="1037452" aria-describedby="codigo-help">
+            <p class="help" id="codigo-help">El código impreso en tu declaración o en tu papeleta.</p>
+          </div>
+
+          <div class="field">
+            <label for="anio">Año</label>
+            <select id="anio" name="anio">
+              <option selected>2026</option><option>2025</option><option>2024</option><option>2023</option>
+              <option>2022</option><option>2021</option><option>2020</option><option>2019</option>
+              <option>2018</option><option>2017</option><option>2016</option><option>2015</option>
+              <option>2014</option><option>2013</option><option>2012</option><option>2011</option>
+              <option>2010</option><option>2009</option><option>2008</option><option>2007</option>
+              <option>2006</option><option>2005</option><option>2004</option><option>2003</option>
+              <option>2002</option><option>2001</option><option>2000</option><option>1999</option>
+              <option>1998</option>
+            </select>
+          </div>
+
+          <!-- Aparece sólo con Arbitrios (11.00) -->
+          <div class="field" id="concepto-arbitrios" hidden>
+            <label for="arbitrio">Concepto de arbitrios</label>
+            <select id="arbitrio" name="arbitrio">
+              <option value="11.01" selected>Barrido de calles — 11.01</option>
+              <option value="11.02">Serenazgo — 11.02</option>
+              <option value="11.03">Colector de basura — 11.03</option>
+              <option value="11.04">Parques y jardín — 11.04</option>
+            </select>
+            <p class="help">Arbitrios se cobra por concepto; elegí el que corresponde.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="submit">Consultar deuda</button>
+          <a class="btn btn-secondary" href="#resultado">Ver un ejemplo de resultado</a>
+          <span class="note">La consulta no reserva ni genera deuda.</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" id="resultado" aria-labelledby="resultado-h">
+      <div class="result-head">
+        <div>
+          <h2 id="resultado-h">Resultado</h2>
+          <p class="hint">Predial 02.01 · código 1037452 · año 2025</p>
+        </div>
+        <span class="pill"><span class="dot" aria-hidden="true"></span>2 conceptos pendientes</span>
+      </div>
+
+      <table>
+        <caption>Deuda pendiente al 9 de diciembre de 2026</caption>
+        <thead>
+          <tr>
+            <th scope="col">Concepto</th>
+            <th scope="col">Periodo</th>
+            <th scope="col" class="num">Monto</th>
+            <th scope="col" class="num">Reajuste</th>
+            <th scope="col" class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Impuesto predial</td>
+            <td>1.er trimestre 2025</td>
+            <td class="num">S/ 148.60</td>
+            <td class="num">S/ 9.30</td>
+            <td class="num">S/ 157.90</td>
+          </tr>
+          <tr>
+            <td>Impuesto predial</td>
+            <td>2.º trimestre 2025</td>
+            <td class="num">S/ 148.60</td>
+            <td class="num">S/ 6.10</td>
+            <td class="num">S/ 154.70</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="total">
+        <span>Total a pagar</span>
+        <strong>S/ 312.60</strong>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="#">Cómo pagar</a>
+        <span class="note">El monto se recalcula al día del pago.</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sin-deuda-h">
+      <h2 id="sin-deuda-h">Cuando no hay deuda</h2>
+      <div class="empty" role="status">
+        <strong>No se encontraron deudas para este código y año.</strong>
+        Verificá el código y el año elegido. Si el pago fue reciente, puede tardar hasta 24 horas en reflejarse.
+      </div>
+    </section>
+
+    <section id="contacto" class="card" aria-labelledby="contacto-h">
+      <h2 id="contacto-h">¿Necesitás ayuda?</h2>
+      <p class="hint">Mesa de partes atiende de lunes a viernes de 8:00 a. m. a 4:30 p. m. en la Sede Central, Av. José Matías Manzanilla Nro 421, Urb. San Miguel, Ica.</p>
+      <p class="help">Correo: <a href="mailto:sgerencia@satica.gob.pe">sgerencia@satica.gob.pe</a></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Servicio de Administración Tributaria de Ica · Ica, Perú</div>
+</footer>
+
+<script>
+  (function () {
+    var tipo = document.getElementById('tipo');
+    var arb = document.getElementById('concepto-arbitrios');
+    function sync() {
+      var esArbitrios = tipo.value === '11.00';
+      arb.hidden = !esArbitrios;
+      if (!esArbitrios) { document.getElementById('arbitrio').value = '11.01'; }
+    }
+    tipo.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+</body>
+</html>

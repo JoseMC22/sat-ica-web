@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulta Deudas C — Formulario fijo y resultado a la vista</title>
+<style>
+  :root {
+    --brand-50: oklch(97.4% 0.015 250);
+    --brand-100: oklch(94.2% 0.032 250);
+    --brand-200: oklch(88.6% 0.062 250);
+    --brand-600: oklch(46.8% 0.136 255);
+    --brand-700: oklch(39.5% 0.118 255);
+    --brand-800: oklch(32.4% 0.096 255);
+    --brand-900: oklch(26.1% 0.075 255);
+    --accent-100: oklch(94.4% 0.038 195);
+    --accent-700: oklch(43.2% 0.062 199);
+    --ink-50: oklch(98.6% 0.002 250);
+    --ink-100: oklch(96.4% 0.003 250);
+    --ink-200: oklch(92.2% 0.005 250);
+    --ink-300: oklch(86.4% 0.007 250);
+    --ink-500: oklch(57.6% 0.012 250);
+    --ink-600: oklch(47.4% 0.013 250);
+    --ink-700: oklch(37.8% 0.014 252);
+    --ink-800: oklch(28.2% 0.014 252);
+    --ink-900: oklch(21.4% 0.014 254);
+    --focus: oklch(52% 0.16 255);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans); font-size: clamp(1rem, 0.94rem + 0.4vw, 1.125rem); line-height: 1.65; color: var(--ink-800); background: var(--ink-50); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+  a { color: var(--brand-800); }
+  .wrap { width: min(1180px, 100%); margin-inline: auto; padding-inline: 1rem; }
+  [hidden] { display: none !important; }
+
+  header { position: sticky; top: 0; z-index: 40; background: rgb(255 255 255 / 0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ink-200); }
+  .nav { display: flex; align-items: center; gap: 1.5rem; padding-block: 0.75rem; }
+  .logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink-900); font-weight: 700; }
+  .logo-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: var(--brand-700); color: #fff; font-size: 0.75rem; line-height: 1; font-weight: 700; }
+  .logo-legal { font-size: 0.75rem; font-weight: 500; color: var(--ink-600); display: block; }
+  nav[aria-label="Navegación principal"] { margin-left: auto; }
+  nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  nav a { display: inline-block; padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 0.95rem; font-weight: 600; text-decoration: none; color: var(--ink-700); }
+  nav a:hover { background: var(--brand-50); color: var(--brand-800); }
+  nav a[aria-current="page"] { background: var(--brand-100); color: var(--brand-800); }
+
+  /* Banda de marca compacta */
+  .band { background: linear-gradient(160deg, var(--brand-900), var(--brand-700)); color: #fff; padding-block: 2rem; }
+  .band h1 { margin: 0 0 0.35rem; font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.25rem); line-height: 1.2; }
+  .band p { margin: 0; color: oklch(92% 0.02 250); max-width: 60ch; }
+  .band .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; font-weight: 700; color: oklch(85% 0.05 200); margin: 0 0 0.5rem; }
+
+  .grid2 { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); gap: 1.5rem; align-items: start; padding-block: 2rem 4rem; }
+  .panel { background: #fff; border: 1px solid var(--ink-200); border-radius: 12px; box-shadow: 0 1px 2px rgb(35 38 41 / 0.06); padding: 1.5rem; }
+  .sticky { position: sticky; top: 5.25rem; }
+  .panel h2 { font-size: 1.1rem; margin: 0 0 0.25rem; color: var(--ink-900); }
+  .hint { font-size: 0.9rem; color: var(--ink-600); margin: 0 0 1.25rem; }
+
+  .field { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.1rem; }
+  label { font-weight: 600; font-size: 0.95rem; color: var(--ink-800); }
+  .help { font-size: 0.85rem; color: var(--ink-600); margin: 0; }
+  select, input[type="text"] { font: inherit; color: var(--ink-900); background: #fff; border: 1px solid var(--ink-300); border-radius: 10px; padding: 0.7rem 0.75rem; min-height: 44px; width: 100%; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.7rem 1.1rem; border-radius: 10px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--brand-700); background: var(--brand-700); color: #fff; width: 100%; }
+  .btn:hover { background: var(--brand-800); }
+  .btn-secondary { background: #fff; color: var(--brand-800); width: auto; }
+  .btn-secondary:hover { background: var(--brand-50); }
+  .note { font-size: 0.85rem; color: var(--ink-600); margin: 0.75rem 0 0; }
+
+  /* Resultado */
+  .result-head { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .amount { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); font-weight: 700; color: var(--ink-900); font-variant-numeric: tabular-nums; margin: 0.15rem 0 0; }
+  .amount small { display: block; font-size: 0.8rem; font-weight: 500; color: var(--ink-600); }
+  .pill { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--ink-300); border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.8rem; font-weight: 600; color: var(--ink-700); background: #fff; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent-700); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  caption { text-align: left; font-size: 0.85rem; color: var(--ink-600); padding-bottom: 0.5rem; }
+  th, td { text-align: left; padding: 0.7rem 0.5rem; border-bottom: 1px solid var(--ink-200); vertical-align: top; }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-600); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tfoot td { font-weight: 700; color: var(--ink-900); border-bottom: 0; }
+
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .list li { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.92rem; color: var(--ink-700); }
+  .list .mark { flex: none; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; background: var(--accent-100); color: var(--accent-700); font-size: 0.75rem; font-weight: 700; }
+
+  .empty { border: 1px dashed var(--ink-300); border-radius: 12px; padding: 1rem; background: var(--brand-50); color: var(--ink-700); }
+  .empty strong { display: block; color: var(--ink-900); }
+
+  .flush { margin: 0; }
+  .tight { margin: 0.15rem 0 0; }
+  .row-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+  .mt-lg { margin-top: 1.5rem; }
+  footer { background: #fff; border-top: 1px solid var(--ink-200); padding-block: 1.5rem; font-size: 0.9rem; color: var(--ink-600); }
+
+  @media (max-width: 900px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .sticky { position: static; }
+    .nav { flex-wrap: wrap; }
+    nav[aria-label="Navegación principal"] { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">
+      <span class="logo-mark" aria-hidden="true">SAT<br>ICA</span>
+      <span><span class="logo-legal">Servicio de Administración Tributaria de Ica</span></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <ul>
+        <li><a href="#">Inicio</a></li>
+        <li><a href="#">Noticias</a></li>
+        <li><a href="#" aria-current="page">Consulta Deudas</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <p class="eyebrow">Atención al contribuyente</p>
+    <h1>Consulta de deudas</h1>
+    <p>Elegí el tipo de deuda, el código y el año; el resultado se arma al costado sin cambiar de página.</p>
+  </div>
+</section>
+
+<div class="wrap grid2">
+  <!-- Formulario fijo -->
+  <section class="panel sticky" aria-labelledby="form-h">
+    <h2 id="form-h">Datos de la consulta</h2>
+    <p class="hint">Todos los campos son obligatorios.</p>
+
+    <form novalidate>
+      <div class="field">
+        <label for="tipo">Tipo de deuda</label>
+        <select id="tipo" name="tipo">
+          <option value="02.01" selected>Predial — 02.01</option>
+          <option value="11.00">Arbitrios — 11.00</option>
+          <option value="25.00">Impuesto vehicular — 25.00</option>
+          <option value="12.85">Papeleta — 12.85</option>
+          <option value="38.00">Alcabala — 38.00</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="codigo">Código</label>
+          <input id="codigo" name="codigo" type="text" class="mono" value="1037452" placeholder="Ej. 1037452" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="anio">Año</label>
+          <select id="anio" name="anio">
+            <option selected>2026</option><option>2025</option><option>2024</option><option>2023</option>
+            <option>2022</option><option>2021</option><option>2020</option><option>2019</option>
+            <option>2018</option><option>2017</option><option>2016</option><option>2015</option>
+            <option>2014</option><option>2013</option><option>2012</option><option>2011</option>
+            <option>2010</option><option>2009</option><option>2008</option><option>2007</option>
+            <option>2006</option><option>2005</option><option>2004</option><option>2003</option>
+            <option>2002</option><option>2001</option><option>2000</option><option>1999</option>
+            <option>1998</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" id="concepto-arbitrios" hidden>
+        <label for="arbitrio">Concepto de arbitrios</label>
+        <select id="arbitrio" name="arbitrio">
+          <option value="11.01" selected>Barrido de calles — 11.01</option>
+          <option value="11.02">Serenazgo — 11.02</option>
+          <option value="11.03">Colector de basura — 11.03</option>
+          <option value="11.04">Parques y jardín — 11.04</option>
+        </select>
+        <p class="help">Aparece sólo cuando el tipo de deuda es Arbitrios.</p>
+      </div>
+
+      <button class="btn" type="submit">Consultar deuda</button>
+      <p class="note">La consulta es informativa: no genera ni fracciona deuda.</p>
+    </form>
+  </section>
+
+  <!-- Resultado a la vista -->
+  <div>
+    <section class="panel" aria-labelledby="res-h">
+      <div class="result-head">
+        <div>
+          <h2 id="res-h" class="flush">Resultado</h2>
+          <p class="hint tight" id="res-meta">Predial 02.01 · código 1037452 · año 2025</p>
+          <p class="amount">S/ 312.60<small>Total a pagar al 9 de diciembre de 2026</small></p>
+        </div>
+        <span class="pill"><span class="dot" aria-hidden="true"></span>2 conceptos pendientes</span>
+      </div>
+
+      <table id="res-tabla">
+        <caption>Deuda pendiente, ordenada por periodo</caption>
+        <thead>
+          <tr><th scope="col">Concepto</th><th scope="col">Periodo</th><th scope="col" class="num">Monto</th><th scope="col" class="num">Reajuste</th><th scope="col" class="num">Total</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Impuesto predial</td><td>1.er trimestre 2025</td><td class="num">148.60</td><td class="num">9.30</td><td class="num">157.90</td></tr>
+          <tr><td>Impuesto predial</td><td>2.º trimestre 2025</td><td class="num">148.60</td><td class="num">6.10</td><td class="num">154.70</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="4">Total</td><td class="num">312.60</td></tr></tfoot>
+      </table>
+
+      <div class="row-actions">
+        <a class="btn btn-secondary" href="#">Cómo pagar</a>
+        <a class="btn btn-secondary" href="#">Imprimir</a>
+      </div>
+    </section>
+
+    <section class="panel mt-lg" aria-labelledby="ayuda-h">
+      <h2 id="ayuda-h">Antes de consultar</h2>
+      <ul class="list">
+        <li><span class="mark" aria-hidden="true">1</span><span>El código es el de tu declaración, no el de la papeleta que vence.</span></li>
+        <li><span class="mark" aria-hidden="true">2</span><span>Los pagos de las últimas 24 horas pueden no aparecer todavía.</span></li>
+        <li><span class="mark" aria-hidden="true">3</span><span>Arbitrios se consulta por concepto: barrido, serenazgo, colector de basura o parques y jardín.</span></li>
+      </ul>
+    </section>
+
+    <section class="panel mt-lg" aria-labelledby="sin-h">
+      <h2 id="sin-h">Si no aparece deuda</h2>
+      <div class="empty" role="status">
+        <strong>No se encontraron deudas para este código y año.</strong>
+        Verificá el código y el año. Si el pago fue reciente, esperá 24 horas antes de volver a consultar.
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer><div class="wrap">Servicio de Administración Tributaria de Ica · Ica, Perú</div></footer>
+
+<script>
+  (function () {
+    var tipo = document.getElementById('tipo');
+    var concepto = document.getElementById('concepto-arbitrios');
+    var meta = document.getElementById('res-meta');
+    var anio = document.getElementById('anio');
+    var codigo = document.getElementById('codigo');
+    var nombres = { '02.01': 'Predial 02.01', '11.00': 'Arbitrios 11.00', '25.00': 'Impuesto vehicular 25.00', '12.85': 'Papeleta 12.85', '38.00': 'Alcabala 38.00' };
+
+
+    var muestras = {
+      '02.01': { filas: [['Impuesto predial', '1.er trimestre 2025', 148.60, 9.30], ['Impuesto predial', '2.º trimestre 2025', 148.60, 6.10]], total: 312.60 },
+      '11.00': { filas: [['Barrido de calles 11.01', 'Enero 2025', 96.40, 12.30], ['Colector de basura 11.03', 'Enero 2025', 82.00, 7.40]], total: 198.10 },
+      '25.00': { filas: [['Impuesto vehicular', 'Ejercicio 2025', 320.00, 24.60]], total: 344.60 },
+      '12.85': { filas: [['Papeleta de infracción', 'N.º 0493-2025', 88.00, 14.20]], total: 102.20 },
+      '38.00': { filas: [['Alcabala', 'Transferencia 2025', 1350.00, 96.40]], total: 1446.40 }
+    };
+    function soles(n) { return 'S/ ' + n.toFixed(2); }
+
+    function pintar(tipo) {
+      var m = muestras[tipo] || muestras['02.01'];
+      document.querySelector('#res-tabla tbody').innerHTML = m.filas.map(function (f) {
+        return '<tr><td>' + f[0] + '</td><td>' + f[1] + '</td><td class="num">' + f[2].toFixed(2) + '</td><td class="num">' + f[3].toFixed(2) + '</td><td class="num">' + (f[2] + f[3]).toFixed(2) + '</td></tr>';
+      }).join('');
+      document.querySelector('#res-tabla tfoot td.num').textContent = m.total.toFixed(2);
+      document.querySelector('.amount').firstChild.textContent = soles(m.total);
+      document.querySelector('.pill').lastChild.textContent = m.filas.length + (m.filas.length === 1 ? ' concepto pendiente' : ' conceptos pendientes');
+    }
+
+    function sync() {
+      concepto.hidden = tipo.value !== '11.00';
+      meta.textContent = nombres[tipo.value] + ' · código ' + (codigo.value || '—') + ' · año ' + anio.value;
+      pintar(tipo.value);
+    }
+
+    [tipo, anio, codigo].forEach(function (el) { el.addEventListener('input', sync); });
+    tipo.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+</body>
+</html>

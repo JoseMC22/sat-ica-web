@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\HeroSectionController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OrgUnitController;
 use App\Http\Controllers\BannerTrackingController;
+use App\Http\Controllers\DeudasController;
 use App\Http\Controllers\TwoFactor\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use App\Http\Middleware\AdvancedRateLimit;
@@ -117,6 +118,24 @@ Route::get('/noticias/{article:slug}', static function (Article $article) {
 
     return view('news.show', ['article' => $article, 'related' => $related]);
 })->name('noticias.show');
+
+/*
+|--------------------------------------------------------------------------
+| Debt consultation (design/consulta-deudas/02-asistente-pasos.html)
+|--------------------------------------------------------------------------
+|
+| The steps and the field behaviour (the arbitrios concept appears only for
+| Arbitrios) live in the bundled script, never inline, because the public
+| layout runs a nonce CSP. The POST asks the institution's BiPay service;
+| without BIPAY_BASE_URL, BIPAY_USERNAME and BIPAY_PASSWORD the last step says
+| the service is not available and offers the in-person alternative.
+|
+*/
+Route::get('/consulta-deudas', [DeudasController::class, 'index'])->name('deudas.index');
+
+Route::post('/consulta-deudas', [DeudasController::class, 'consultar'])
+    ->middleware(AdvancedRateLimit::class . ':deudas')
+    ->name('deudas.consultar');
 
 /*
 |--------------------------------------------------------------------------

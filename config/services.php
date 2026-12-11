@@ -36,4 +36,25 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | BiPay — debt query of the institution (SAT Ica)
+    |--------------------------------------------------------------------------
+    |
+    | Server to server only, with the HTTP client of the framework. The values
+    | come from the environment and are NEVER written in this file: without
+    | BIPAY_USERNAME, BIPAY_PASSWORD and BIPAY_BASE_URL the public consultation
+    | answers with the in-person alternative instead of guessing.
+    |
+    */
+    'bipay' => [
+        'base_url' => env('BIPAY_BASE_URL'),
+        'username' => env('BIPAY_USERNAME'),
+        'password' => env('BIPAY_PASSWORD'),
+        // Party the institution queries with; BiPay documents 0008.
+        'party_id' => env('BIPAY_PARTY_ID', '0008'),
+        // Seconds a request may wait for the service.
+        'timeout' => env('BIPAY_TIMEOUT', 15),
+    ],
+
 ];
