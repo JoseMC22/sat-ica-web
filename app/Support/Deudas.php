@@ -16,6 +16,24 @@ use Illuminate\Support\Carbon;
 final class Deudas
 {
     /**
+     * Identifier the query service understands for each public code.
+     *
+     * The citizen reads the institutional codes of the form; BiPay knows the
+     * same debts as `ServiceId`, and only the papeleta code differs from the
+     * published one (12.85 → 12.25, confirmed by the product owner). This is
+     * the single place to correct it if the service changes its mind.
+     *
+     * @var array<string, string>
+     */
+    private const SERVICE_IDS = [
+        '02.01' => '02.01',
+        '11.00' => '11.00',
+        '25.00' => '00.30',
+        '38.00' => '00.38',
+        '12.85' => '12.25',
+    ];
+
+    /**
      * Every debt type the SAT Ica administers, with the code that identifies it.
      *
      * @return list<array{codigo: string, nombre: string}>
@@ -45,6 +63,72 @@ final class Deudas
             ['codigo' => '11.03', 'nombre' => 'Colector de basura'],
             ['codigo' => '11.04', 'nombre' => 'Parques y jardín'],
         ];
+    }
+
+    /**
+     * Codes of the five debt types, in form order.
+     *
+     * @return list<string>
+     */
+    public static function codigos(): array
+    {
+        return \array_map(static fn (array $tipo): string => (string) $tipo['codigo'], self::tipos());
+    }
+
+    /**
+     * Codes of the arbitrios concepts, as published in the form.
+     *
+     * @return list<string>
+     */
+    public static function codigosConceptos(): array
+    {
+        return \array_map(static fn (array $concepto): string => (string) $concepto['codigo'], self::conceptosArbitrios());
+    }
+
+    /**
+     * `ServiceId` the query service expects for a public code.
+     *
+     * An unknown code travels unchanged: the caller only passes codes the form
+     * already validated against `tipos()`.
+     */
+    public static function serviceId(string $codigo): string
+    {
+        return self::SERVICE_IDS[$codigo] ?? $codigo;
+    }
+
+    /**
+     * Visible name of a public code (the code itself when it is not one of ours).
+     */
+    public static function nombre(string $codigo): string
+    {
+        foreach (self::tipos() as $tipo) {
+            if ($tipo['codigo'] === $codigo) {
+                return $tipo['nombre'];
+            }
+        }
+
+        return $codigo;
+    }
+
+    /**
+     * Amount as the citizen reads it, in the currency the service reported.
+     *
+     * 604 is the sol and 840 the dollar; an unreported currency keeps the plain
+     * number so no symbol is invented.
+     */
+    public static function monto(?float $monto, string $moneda = ''): string
+    {
+        if ($monto === null) {
+            return '—';
+        }
+
+        $simbolo = match ($moneda) {
+            '604'   => 'S/',
+            '840'   => 'US$',
+            default => $moneda,
+        };
+
+        return \trim($simbolo . ' ' . \number_format($monto, 2, '.', ','));
     }
 
     /**

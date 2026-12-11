@@ -34,6 +34,16 @@ return [
         'prefix'  => 'api',
     ],
 
+    // Public debt consultation: every submission costs one call to the BiPay
+    // service, and a seven-character code plus the contributor name is cheap to
+    // enumerate, so this limit is deliberately tight.
+    'deudas' => [
+        'limit'   => env('RATE_LIMIT_DEUDAS', 10),
+        'decay'   => 1,
+        'message' => 'Hiciste demasiadas consultas seguidas. Esperá un minuto y volvé a intentar.',
+        'prefix'  => 'deudas',
+    ],
+
     'public' => [
         'limit'   => env('RATE_LIMIT_PUBLIC', 120),
         'decay'   => 1,

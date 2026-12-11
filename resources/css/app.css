@@ -2262,7 +2262,7 @@
         font-size: 0.9rem; font-weight: 600; color: var(--color-ink-600);
     }
 
-    .consulta-deudas .num {
+    .consulta-deudas .steps .num {
         display: grid; place-items: center; width: 26px; height: 26px;
         border-radius: 999px; border: 1px solid var(--color-ink-300);
         background: #fff; font-size: 0.8rem; color: var(--color-ink-700);
@@ -2389,6 +2389,68 @@
     }
 
     .consulta-deudas .banner strong { display: block; }
+
+    /* Paso 3: contribuyente, recibos y totales */
+    .consulta-deudas .contribuyente {
+        display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; margin: 0 0 1rem;
+    }
+
+    .consulta-deudas .contribuyente span {
+        font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+        color: var(--color-ink-600);
+    }
+
+    .consulta-deudas .contribuyente strong { color: var(--color-ink-900); }
+
+    .consulta-deudas .pill {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        border: 1px solid var(--color-ink-300); border-radius: 999px;
+        padding: 0.15rem 0.65rem; font-size: 0.8rem; font-weight: 600;
+        color: var(--color-ink-700); background: #fff; margin: 0 0 0.75rem;
+    }
+
+    .consulta-deudas .pill .dot {
+        width: 8px; height: 8px; border-radius: 999px; background: var(--color-accent-700);
+    }
+
+    .consulta-deudas .tabla { overflow-x: auto; margin-bottom: 0.25rem; }
+
+    .consulta-deudas table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+
+    .consulta-deudas caption {
+        text-align: left; font-size: 0.85rem; color: var(--color-ink-600); padding-bottom: 0.5rem;
+    }
+
+    .consulta-deudas th,
+    .consulta-deudas td {
+        text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--color-ink-200);
+    }
+
+    .consulta-deudas th {
+        font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em;
+        color: var(--color-ink-600);
+    }
+
+    .consulta-deudas td.num,
+    .consulta-deudas th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .consulta-deudas .total {
+        display: flex; justify-content: space-between; align-items: baseline;
+        gap: 1rem; margin-top: 1rem;
+    }
+
+    .consulta-deudas .total strong {
+        font-size: 1.35rem; color: var(--color-ink-900); font-variant-numeric: tabular-nums;
+    }
+
+    /* El error del servicio se distingue del aviso informativo del artboard. */
+    .consulta-deudas .banner-error {
+        border-color: oklch(58% 0.18 25); background: oklch(96% 0.02 25);
+    }
+
+    .consulta-deudas .errores { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+
+    .consulta-deudas .errores li + li { margin-top: 0.25rem; }
 
     .consulta-deudas [hidden] { display: none !important; }
 

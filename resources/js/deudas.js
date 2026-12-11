@@ -6,9 +6,10 @@
 | Ports the artboard's behaviour to the bundled script: the public layout runs a
 | nonce CSP with no inline script, so nothing here lives in the Blade.
 |
-| The form is the contract with the query API that is not connected yet: the
-| last step names that state and the summary echoes what the citizen typed, so
-| wiring the API later is filling the result table instead of redoing the flow.
+| The form is the contract with the query endpoint: step 2 POSTs
+| /consulta-deudas and the server renders step 3 with the receipts, the "no
+| debt" state or the failure. The summary echoes what the citizen typed, so the
+| server-rendered result and the interactive flow always agree.
 |
 */
 
@@ -24,6 +25,7 @@ export function initDeudas() {
     }
 
     const arbitrios = root.getAttribute('data-tipo-arbitrios');
+    const pasoInicial = Number(root.getAttribute('data-step-activo') ?? '1');
     const steps = Array.from(root.querySelectorAll('[data-step]'));
     const labels = Array.from(root.querySelectorAll('[data-step-label]'));
     const tipos = Array.from(root.querySelectorAll('input[name="tipo"]'));
@@ -69,8 +71,9 @@ export function initDeudas() {
      * Show one step, mark the progress list and echo the data in the last step.
      *
      * @param {number} paso
+     * @param {boolean} desplazar
      */
-    const irA = (paso) => {
+    const irA = (paso, desplazar = true) => {
         steps.forEach((seccion) => {
             seccion.hidden = Number(seccion.getAttribute('data-step')) !== paso;
         });
@@ -107,6 +110,10 @@ export function initDeudas() {
             }
         }
 
+        if (!desplazar) {
+            return;
+        }
+
         const destino = root.querySelector('.head') ?? root;
 
         destino.scrollIntoView({
@@ -130,23 +137,32 @@ export function initDeudas() {
         }
     });
 
-    // Enter inside the code field advances instead of reloading the page: the
-    // form has no action until the API exists.
+    // Enter advances on step 1; on step 2 it sends the form, which is what the
+    // citizen expects from the only screen with an open query.
     root.querySelectorAll('input, select').forEach((campo) => {
         campo.addEventListener('keydown', (evento) => {
             if (evento.key !== 'Enter') {
                 return;
             }
 
-            evento.preventDefault();
-
             const visible = Number(
                 steps.find((seccion) => !seccion.hidden)?.getAttribute('data-step') ?? 1,
             );
 
-            irA(visible === 2 ? 3 : visible + 1);
+            if (visible === 2) {
+                return;
+            }
+
+            evento.preventDefault();
+
+            irA(visible === 1 ? 2 : visible);
         });
     });
 
+    // The server decides the visible step (a validation error keeps step 2, an
+    // answered query opens step 3); the script starts from that decision.
+    const inicio = pasoInicial >= 1 && pasoInicial <= 3 ? pasoInicial : 1;
+
     syncArbitrios();
+    irA(inicio, false);
 }

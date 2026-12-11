@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\HeroSectionController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\OrgUnitController;
 use App\Http\Controllers\BannerTrackingController;
+use App\Http\Controllers\DeudasController;
 use App\Http\Controllers\TwoFactor\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactor\TwoFactorSetupController;
 use App\Http\Middleware\AdvancedRateLimit;
@@ -19,7 +20,6 @@ use App\Models\LegalDocument;
 use App\Models\TransparencyItem;
 use App\Services\BannerRotationService;
 use App\Services\OrgChartService;
-use App\Support\Deudas;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -124,18 +124,18 @@ Route::get('/noticias/{article:slug}', static function (Article $article) {
 | Debt consultation (design/consulta-deudas/02-asistente-pasos.html)
 |--------------------------------------------------------------------------
 |
-| The form is the whole contract with the citizen; the query itself will be
-| resolved by an API that is not connected yet. The steps and the field
-| behaviour (the arbitrios concept appears only for Arbitrios) live in the
-| bundled script, never inline, because the public layout runs a nonce CSP.
+| The steps and the field behaviour (the arbitrios concept appears only for
+| Arbitrios) live in the bundled script, never inline, because the public
+| layout runs a nonce CSP. The POST asks the institution's BiPay service;
+| without BIPAY_BASE_URL, BIPAY_USERNAME and BIPAY_PASSWORD the last step says
+| the service is not available and offers the in-person alternative.
 |
 */
-Route::get('/consulta-deudas', static fn () => view('consultas.deudas', [
-    'tipos'         => Deudas::tipos(),
-    'conceptos'     => Deudas::conceptosArbitrios(),
-    'anios'         => Deudas::anios(),
-    'tipoArbitrios' => Deudas::tipoArbitrios(),
-]))->name('deudas.index');
+Route::get('/consulta-deudas', [DeudasController::class, 'index'])->name('deudas.index');
+
+Route::post('/consulta-deudas', [DeudasController::class, 'consultar'])
+    ->middleware(AdvancedRateLimit::class . ':deudas')
+    ->name('deudas.consultar');
 
 /*
 |--------------------------------------------------------------------------

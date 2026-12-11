@@ -95,16 +95,30 @@ class PublicDeudasTest extends TestCase
     }
 
     /**
-     * Without the query service the last step must say so: no fake amounts reach
-     * the citizen.
+     * The first visit opens step 1 and the last step is empty: the real amounts
+     * only arrive after asking the service, so nothing is invented on the page.
      */
-    public function testTheLastStepNamesThePendingServiceInsteadOfAmounts(): void
+    public function testTheLastStepIsEmptyUntilTheCitizenAsksTheService(): void
     {
         $html = (string) $this->get('/consulta-deudas')->assertOk()->getContent();
 
-        $this->assertStringContainsString('La consulta en línea todavía no está habilitada', $html);
+        $this->assertStringContainsString('Completá los datos del paso 2', $html);
         $this->assertStringNotContainsString('S/', $html, 'the screen must not invent an amount');
         $this->assertStringContainsString('data-step="3"', $html);
+        $this->assertStringContainsString('data-step-activo="1"', $html);
         $this->assertStringContainsString('aria-current="step"', $html);
+    }
+
+    /**
+     * Step 2 posts to the query endpoint (hidden behind a nonce CSP: the token
+     * is the framework's own hidden field, never an inline script).
+     */
+    public function testTheFormPostsToTheQueryEndpoint(): void
+    {
+        $html = (string) $this->get('/consulta-deudas')->assertOk()->getContent();
+
+        $this->assertStringContainsString('method="POST"', $html);
+        $this->assertStringContainsString('action="' . \route('deudas.consultar') . '"', $html);
+        $this->assertMatchesRegularExpression('~name="_token"~', $html);
     }
 }
